@@ -1,10 +1,11 @@
 {
+  "name": "paratus dev-container",
+  "workspaceFolder": "/workspaces/paratus",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".",
   },
   "containerEnv": {
-
   },
   "customizations": {
     "jetbrains": {
@@ -38,7 +39,6 @@
     "source=paratus-bash-history-data,target=/commandhistory,type=volume",
     "source=paratus-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
   ],
-  "name": "paratus Devcontainer",
   "overrideFeatureInstallOrder": [
     "ghcr.docker.bin.sbb.ch/devcontainers/features/common-utils"
   ],
