@@ -1,0 +1,55 @@
+{
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".",
+  },
+  "containerEnv": {
+
+  },
+  "customizations": {
+    "jetbrains": {
+      "plugins": [
+        "com.github.copilot",
+        "org.sonarlint.idea"
+      ]
+    }
+  },
+  "features": {
+    "ghcr.docker.bin.sbb.ch/devcontainers/features/git:1": {},
+    "ghcr.docker.bin.sbb.ch/devcontainers/features/copilot-cli:1": {
+      // renovate: datasource=github-releases depName=github/copilot-cli packageName=github/copilot-cli
+      "version": "1.0.109"
+    },
+    "devcontainer-features.docker.bin.sbb.ch/features/ggshield:0": {
+      // renovate: datasource=github-releases depName=GitGuardian/ggshield packageName=GitGuardian/ggshield
+      "version": "1.56.1"
+    },
+    "devcontainer-features.docker.bin.sbb.ch/features/sdd-at-sbb-setup:0": {
+    },
+    "ghcr.docker.bin.sbb.ch/devcontainers/features/common-utils:2": {
+      "installZsh": "true",
+      "upgradePackages": "true",
+      "username": "lorem",
+      "userUid": "1001",
+      "userGid": "1001",
+    }
+  },
+  "mounts": [
+    "source=paratus-bash-history-data,target=/commandhistory,type=volume",
+    "source=paratus-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
+  ],
+  "name": "paratus Devcontainer",
+  "overrideFeatureInstallOrder": [
+    "ghcr.docker.bin.sbb.ch/devcontainers/features/common-utils"
+  ],
+  "postCreateCommand": {
+    "setup-general": "sudo chmod +x ${containerWorkspaceFolder}/.devcontainer/scripts/setup-general.sh && ${containerWorkspaceFolder}/.devcontainer/scripts/setup-general.sh",
+    "setup-history": "sudo chmod +x ${containerWorkspaceFolder}/.devcontainer/scripts/setup-history.sh && ${containerWorkspaceFolder}/.devcontainer/scripts/setup-history.sh",
+    "setup-nodejs": "sudo chmod +x ${containerWorkspaceFolder}/.devcontainer/scripts/setup-nodejs.sh && ${containerWorkspaceFolder}/.devcontainer/scripts/setup-nodejs.sh",
+  },
+  "postStartCommand": {
+    "init-general": "sudo chmod +x ${containerWorkspaceFolder}/.devcontainer/scripts/init-general.sh && ${containerWorkspaceFolder}/.devcontainer/scripts/init-general.sh",
+  },
+  "remoteUser": "lorem",
+  "forwardPorts": [4200]
+}

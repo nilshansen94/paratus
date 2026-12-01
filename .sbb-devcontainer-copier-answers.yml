@@ -1,0 +1,14 @@
+_commit: 0.6.0
+_src_path: ssh://git@codessh.sbb.ch:7999/kd_security/sbb-devcontainer-template.git
+container_engine: docker
+debian_version: trixie
+intranet_access: true
+language: nodejs
+nodejs_version: '26'
+npm_version: 12.2.3
+project_name: paratus
+remote_user: lorem
+sbb_features:
+- sdd
+user_gid: 1001
+user_uid: 1001
