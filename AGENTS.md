@@ -12,6 +12,14 @@
 - Prefer explicit types and small, cohesive modules. Avoid `any`, duplicated contracts, and unnecessary abstractions.
 - when adding npm dependencies, make sure that they are commonly used and actively maintained
 - Use TypeScript in strict mode.
+- Validate with zod; share schemas/contracts via `libs/shared` so frontend and backend use the same definitions.
+- Version the REST API (`/api/v1/...`). No Swagger/OpenAPI required.
+- Authentication: Google OAuth only (better-auth). Mobile uses bearer tokens, not cookies. Google Drive is used only for optional images, not for login data.
+- Database: TypeORM with migrations only. `synchronize` is forbidden.
+- Tests: Vitest for unit/integration tests, Playwright for E2E. No minimum coverage.
+- UI languages: English and German via `ngx-translate`. No hardcoded UI strings.
+- Barcode scanning: `@capacitor-mlkit/barcode-scanning`, wrapped in a service.
+- Keep the UI simple; use Ionic defaults (adaptive iOS/MD styling).
 
 ## Angular rules
 - Use the pure-component / container-component pattern.
@@ -25,20 +33,30 @@
 ## Product rules
 - Product catalogue data comes from Open Food Facts when a barcode is scanned.
 - If no product is found, allow manual product creation without an image.
-- A stock entry always has a storage location, an expiry date, and a quantity.
-- Remember the last selected storage location and use it as the next-entry default.
+- Every product has an internal UUID. A barcode is optional (products without barcode are allowed).
+- Manually created products can be global (default) or household-private. Only household admins may correct product data (including cached Open Food Facts and global products).
+- Product requires name and unit; category is optional. Quantity is a whole number (integer). Units are a fixed list: `g`, `kg`, `ml`, `l`, `pack` (UI: Packung).
+- A stock entry always has a storage location, an expiry date (MHD), and a quantity.
+- Stock entries with the same product, location, and expiry date are merged into one entry.
+- Remember the last selected storage location per device and use it as the next-entry default.
 - The same product may have multiple stock entries with different expiry dates or storage locations.
 - Removing stock by barcode must let the user select the matching expiry-date entry before decrementing/removing its quantity.
-- Expiry reminders support multiple configurable lead times (for example, 30 and 14 days).
-- Household inventory is shared between household members. Members can be invited/added and removed.
+- When quantity reaches 0, ask whether to delete the entry or keep it at 0 (visible "refill" hint). No shopping list. No history/audit log.
+- A user belongs to exactly one household. Roles: `admin` and `member`. The last admin can only leave or delete their profile when no other members remain (they may remove members first); the household is then deleted after explicit confirmation. Members join via invite link, valid 7 days, reusable until expiry.
+- "Expiring soon" means expiring within 1 month; the threshold is a code constant, not a per-user setting.
+- Default storage locations: Pantry (Vorratskammer) and Freezer (Gefrierer). Households can add custom locations; deleting a location requires moving its stock to another location. Single stock entries can be moved to another location.
+- Expiry reminders: per user, max 3 lead times, at most one bundled local notification per day at 11:00.
+- Data created by a user stays in the household when that user is removed or deletes their account.
+- MVP scope: see `docs/PRODUCT.md`. Images, offline writes, and push notifications are post-MVP.
 
 ## Delivery
-- Keep the app usable offline where practical; queue/retry safe writes if offline support is implemented.
+- Offline is read-only (post-MVP). Do not implement offline write queues. Scanning requires a connection.
+- CI: GitHub Actions builds and tests ARM64 images.
 - Add or update tests for business rules and synchronization-sensitive behavior.
 - Never commit secrets, OAuth tokens, credentials, or real user data.
 - Document configuration using environment-variable names and example placeholders only.
 - Deploy as containers on Raspberry Pi 5 using Podman Quadlet/systemd units. Build/test ARM64 images.
-- The Pi currently boots from microSD: keep database writes and logs controlled, configure backups, and document that an external SSD is recommended for durable database storage.
+- The Pi currently boots from microSD: keep database writes and logs controlled, and document that an external SSD is recommended for durable database storage.
 
 ## Working method
 1. Read this file and the nearest scoped `AGENTS.md` before changing code.

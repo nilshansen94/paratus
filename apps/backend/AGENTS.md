@@ -1,6 +1,16 @@
 # Backend instructions
 
-- Stack: NestJS, TypeScript, PostgreSQL, typeORM, better-auth
+- Stack: NestJS, TypeScript, PostgreSQL, TypeORM, better-auth (Google OAuth only), zod, Vitest.
+- API is versioned (`/api/v1`); validate every request body/query with zod schemas from `libs/shared`. No Swagger.
+- Schema changes only via TypeORM migrations; `synchronize` is forbidden.
+- Mobile clients authenticate with bearer tokens.
+- Household rules: a user belongs to exactly one household; roles `admin`/`member`; invites via link (valid 7 days, reusable until expiry); the last admin cannot be removed and can only leave/delete their profile when no other members remain. In that case delete the household in one transaction (client must confirm); otherwise reject the request.
+- Product ids are UUIDs; barcode is optional and not unique across scopes. Products are `global` (default) or `household`. Cache Open Food Facts results; only admins may correct product data.
+- Stock: whole-number quantity plus product unit (fixed enum: g, kg, ml, l, pack). Enforce a unique constraint on (household, product, location, expiry date) and merge on add. Quantity 0 is allowed (kept as refill hint); deleting is an explicit client choice.
+- Deleting a storage location requires moving its stock to a target location in one transaction. Support moving a single batch.
+- No stock history or audit log.
+- Profile deletion removes personal data but keeps created products/stock (anonymize creator). If the user is the last admin and other members remain, reject; if no members remain, the household is deleted (see household rules).
+- Create default locations (Pantry, Freezer) when a household is created.
 - Organize by domain modules, e.g. auth, households, members, products, stock, reminders, and integrations.
 - The API is the source of truth for household inventory and authorization.
 - Validate all incoming requests. Enforce household membership and role permissions server-side on every household-scoped operation.

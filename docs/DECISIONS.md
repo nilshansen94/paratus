@@ -13,4 +13,13 @@ Images are optional. Manual product creation works without an image. If user-upl
 Reminder lead times are configurable and may contain multiple values. Local notifications are scheduled per device. Reconcile schedules after inventory or preference changes. Consider push delivery separately if reminders must arrive when the app has not recently run.
 
 ## 5. Raspberry Pi deployment
-Use ARM64 container images and Quadlet units. PostgreSQL persistence, backups, HTTPS, secret handling, and microSD write endurance are deployment requirements.
+Use ARM64 container images and Quadlet units. PostgreSQL persistence, HTTPS, secret handling, and microSD write endurance are deployment requirements.
+
+## 6. Tech choices
+Google OAuth only (better-auth), bearer tokens for mobile. zod validation. Versioned API (`/api/v1`), no Swagger. TypeORM migrations only. Vitest + Playwright. ngx-translate (EN/DE). `@capacitor-mlkit/barcode-scanning`.
+
+## 7. Data ownership
+One household per user. Products/stock created by a member stay in the household when the member is removed or deletes their profile; creator reference is anonymized. The last admin can only leave or delete their profile when no other members remain; the household is then deleted. Admins may remove other members. Products are global by default (manual products may be household-private); only admins may correct product data. Backups are out of scope for now.
+
+## 8. Scope
+No shopping list, no stock history. Offline writes, images, and push are post-MVP.

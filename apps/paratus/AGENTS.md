@@ -1,5 +1,14 @@
 # Mobile app instructions
 
+- Add stock via the scan flow; unit and name are product fields, quantity is a whole number (default 1). Handle "delete or keep at 0" prompt when quantity reaches 0.
+- Overview: group by storage location, sort by expiry date or name, search, filter by expired / expiring soon / long-lasting.
+- UI strings via `ngx-translate` (EN, DE); no hardcoded text.
+- Barcode scanning with `@capacitor-mlkit/barcode-scanning` behind a service.
+- Use bearer-token auth with Google sign-in; store tokens securely, not in plain localStorage.
+- Last-used storage location is stored per device.
+- Local reminders: max 3 lead times per user, one bundled notification per day at 11:00. Respect the iOS limit of 64 pending notifications.
+- Offline is read-only and post-MVP; scanning requires a connection.
+- Tests with Vitest; E2E with Playwright.
 - Stack: Angular + Ionic + Capacitor, targeting Android and iOS.
 - Follow the root Angular rules strictly: pure presentational components; single-file containers; signal-based inputs; outputs for user events.
 - A container injects a service, reads its signals, and passes values to child components. Keep container logic minimal.
