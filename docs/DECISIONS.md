@@ -23,3 +23,6 @@ One household per user. Products/stock created by a member stay in the household
 
 ## 8. Scope
 No shopping list, no stock history. Offline writes, images, and push are post-MVP.
+
+## 9. Frontend UI foundation
+Ionic (standalone, root `@ionic/angular` entry) and `@ngx-translate/core` with bundled JSON (`src/app/i18n/{en,de}.json`). The translate pipe is allowed in pure components; domain data (products, locations, members, …) enters only via inputs. View-model types are zod schemas in `libs/shared/src/lib/domain`.

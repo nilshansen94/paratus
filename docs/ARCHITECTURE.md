@@ -29,3 +29,6 @@ Nx monorepo:
 - Build ARM64-compatible images.
 - Keep PostgreSQL data persistent; monitor disk usage. Backups are out of scope for now.
 - Keep secrets in deployment-managed environment/secret files, not in the repository.
+
+## Frontend features
+Each view lives in `apps/paratus/src/app/features/<view>/` with a pure component, a single-file container, an (initially empty) service, Storybook stories and a Vitest spec. Run Storybook with `npx nx storybook paratus`; build with `npx nx build-storybook paratus`.

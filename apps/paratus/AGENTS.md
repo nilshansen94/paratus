@@ -13,6 +13,7 @@
 - Follow the root Angular rules strictly: pure presentational components; single-file containers; signal-based inputs; outputs for user events.
 - A container injects a service, reads its signals, and passes values to child components. Keep container logic minimal.
 - Presentational components must not inject services or perform HTTP, storage, navigation, notification, or other side effects.
+- The ngx-translate pipe is allowed in presentational components; all other data must come in via inputs.
 - Put API calls, local preferences (including last-used storage location), local database access, and notification scheduling behind injectable services.
 - Use the camera barcode-scanning integration through a service. Support common retail formats including EAN-13, EAN-8, and UPC where supported.
 - After scanning, ask the backend for product data (Open Food Facts lookup is backend-owned). If not found, show a manual product form; an image is optional.

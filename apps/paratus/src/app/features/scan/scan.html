@@ -1,0 +1,49 @@
+<section class="scan ion-padding">
+  <h1>{{ 'scan.title.' + mode() | translate }}</h1>
+  <p>{{ 'scan.hint' | translate }}</p>
+
+  @if (error(); as errorKey) {
+  <ion-text color="danger" role="alert">
+    <p>{{ errorKey | translate }}</p>
+  </ion-text>
+  }
+
+  <ion-button
+    expand="block"
+    [disabled]="loading()"
+    (click)="scanRequested.emit()"
+  >
+    @if (loading()) {
+    <ion-spinner name="dots" slot="start" />
+    } {{ 'scan.start' | translate }}
+  </ion-button>
+
+  <ion-input
+    [label]="'scan.manualLabel' | translate"
+    labelPlacement="stacked"
+    fill="outline"
+    inputmode="numeric"
+    [placeholder]="'scan.manualPlaceholder' | translate"
+    [value]="barcode()"
+    (ionInput)="barcode.set(textOf($event))"
+  />
+  <ion-button
+    expand="block"
+    fill="outline"
+    [disabled]="!canSubmit()"
+    (click)="submit()"
+  >
+    {{ 'scan.lookup' | translate }}
+  </ion-button>
+
+  @if (mode() === 'add') {
+  <ion-button
+    expand="block"
+    fill="clear"
+    [disabled]="loading()"
+    (click)="withoutBarcode.emit()"
+  >
+    {{ 'scan.withoutBarcode' | translate }}
+  </ion-button>
+  }
+</section>

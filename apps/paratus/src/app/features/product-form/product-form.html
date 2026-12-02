@@ -1,0 +1,76 @@
+<section class="product-form ion-padding">
+  <h1>
+    {{ (isCorrection() ? 'productForm.titleCorrect' : 'productForm.titleNew') |
+    translate }}
+  </h1>
+
+  @if (barcode() ?? product()?.barcode; as code) {
+  <ion-note
+    >{{ 'productForm.barcode' | translate: { barcode: code } }}</ion-note
+  >
+  } @if (readOnly()) {
+  <ion-note color="warning">{{ 'productForm.adminOnly' | translate }}</ion-note>
+  } @if (error(); as errorKey) {
+  <ion-text color="danger" role="alert">
+    <p>{{ errorKey | translate }}</p>
+  </ion-text>
+  }
+
+  <ion-input
+    [label]="'productForm.name' | translate"
+    labelPlacement="stacked"
+    fill="outline"
+    required
+    [readonly]="readOnly()"
+    [value]="name()"
+    (ionInput)="name.set(textOf($event))"
+  />
+
+  <ion-select
+    [label]="'productForm.unit' | translate"
+    labelPlacement="stacked"
+    fill="outline"
+    interface="popover"
+    [disabled]="readOnly()"
+    [value]="unit()"
+    (ionChange)="setUnit(selectedOf($event))"
+  >
+    @for (option of units; track option) {
+    <ion-select-option [value]="option">
+      {{ 'units.' + option | translate }}
+    </ion-select-option>
+    }
+  </ion-select>
+
+  <ion-input
+    [label]="'productForm.category' | translate"
+    labelPlacement="stacked"
+    fill="outline"
+    [readonly]="readOnly()"
+    [value]="category()"
+    (ionInput)="category.set(textOf($event))"
+  />
+
+  @if (!isCorrection()) {
+  <ion-radio-group
+    [value]="scope()"
+    [attr.aria-label]="'productForm.scope' | translate"
+    (ionChange)="setScope(selectedOf($event))"
+  >
+    @for (option of scopes; track option) {
+    <ion-radio [value]="option" labelPlacement="end">
+      {{ 'productForm.scopes.' + option | translate }}
+    </ion-radio>
+    }
+  </ion-radio-group>
+  }
+
+  <ion-button expand="block" [disabled]="!canSave()" (click)="submit()">
+    @if (loading()) {
+    <ion-spinner name="dots" slot="start" />
+    } {{ 'common.save' | translate }}
+  </ion-button>
+  <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
+    {{ 'common.cancel' | translate }}
+  </ion-button>
+</section>

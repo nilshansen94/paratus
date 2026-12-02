@@ -1,0 +1,72 @@
+<section class="members ion-padding">
+  <h1>{{ 'members.title' | translate }}</h1>
+
+  @if (loading()) {
+  <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+  } @else if (error(); as errorKey) {
+  <ion-text color="danger" role="alert">
+    <p>{{ errorKey | translate }}</p>
+  </ion-text>
+  } @else if (members().length === 0) {
+  <p>{{ 'members.empty' | translate }}</p>
+  } @else {
+  <ion-list>
+    @for (member of members(); track member.id) {
+    <ion-item>
+      <ion-label>{{ member.displayName }}</ion-label>
+      <ion-badge
+        slot="end"
+        [color]="member.role === 'admin' ? 'primary' : 'medium'"
+      >
+        {{ 'roles.' + member.role | translate }}
+      </ion-badge>
+      @if (isAdmin() && member.id !== currentUserId()) {
+      <ion-button
+        slot="end"
+        fill="clear"
+        color="danger"
+        (click)="removeMember.emit(member.id)"
+      >
+        {{ 'members.remove' | translate }}
+      </ion-button>
+      }
+    </ion-item>
+    }
+  </ion-list>
+  } @if (isAdmin()) {
+  <h2>{{ 'members.inviteHeading' | translate }}</h2>
+  @if (inviteLink(); as link) {
+  <ion-item lines="none">
+    <ion-label class="ion-text-wrap">{{ link }}</ion-label>
+  </ion-item>
+  @if (inviteValidUntil(); as validUntil) {
+  <ion-note>
+    {{ 'members.inviteValidUntil' | translate: { date: validUntil } }}
+  </ion-note>
+  }
+  <ion-button fill="outline" (click)="copyInviteLink.emit()">
+    {{ 'members.copyInvite' | translate }}
+  </ion-button>
+  }
+  <ion-button (click)="createInvite.emit()">
+    {{ (inviteLink() ? 'members.newInvite' : 'members.createInvite') | translate
+    }}
+  </ion-button>
+  }
+
+  <h2>{{ 'members.leaveHeading' | translate }}</h2>
+  @if (leaveBlocked()) {
+  <ion-note color="warning">{{ 'members.leaveBlocked' | translate }}</ion-note>
+  } @if (confirmingLeave()) {
+  <ion-text color="danger" role="alert">
+    <p>{{ 'members.deleteHouseholdConfirm' | translate }}</p>
+  </ion-text>
+  <ion-button fill="outline" (click)="confirmingLeave.set(false)">
+    {{ 'common.cancel' | translate }}
+  </ion-button>
+  }
+  <ion-button color="danger" [disabled]="leaveBlocked()" (click)="leave()">
+    {{ (confirmingLeave() ? 'members.confirmLeave' : 'members.leave') |
+    translate }}
+  </ion-button>
+</section>

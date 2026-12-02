@@ -1,0 +1,76 @@
+import { TestBed } from '@angular/core/testing';
+import {
+  buttonByText,
+  host,
+  isDisabled,
+  settle,
+  typeInto,
+} from '../../../testing/dom';
+import { provideViewTesting } from '../../../testing/providers';
+import { Reminders } from './reminders';
+import { RemindersContainer } from './reminders-container';
+
+describe('Reminders', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: provideViewTesting() });
+  });
+
+  it('adds lead times and saves them sorted descending', async () => {
+    const fixture = TestBed.createComponent(Reminders);
+    const saved = vi.fn();
+    fixture.componentInstance.save.subscribe(saved);
+    fixture.componentRef.setInput('leadTimesDays', [14]);
+    await settle(fixture);
+
+    await typeInto(fixture, 'ion-input', '30');
+    buttonByText(host(fixture), 'Add reminder').click();
+    await settle(fixture);
+    buttonByText(host(fixture), 'Save').click();
+
+    expect(saved).toHaveBeenCalledWith([30, 14]);
+  });
+
+  it('allows at most three lead times', async () => {
+    const fixture = TestBed.createComponent(Reminders);
+    fixture.componentRef.setInput('leadTimesDays', [30, 14, 7]);
+    await settle(fixture);
+
+    expect(host(fixture).querySelector('ion-input')).toBeNull();
+    expect(host(fixture).textContent).toContain('up to 3 reminders');
+  });
+
+  it('rejects duplicates and non-positive values', async () => {
+    const fixture = TestBed.createComponent(Reminders);
+    fixture.componentRef.setInput('leadTimesDays', [14]);
+    await settle(fixture);
+
+    await typeInto(fixture, 'ion-input', '14');
+    expect(isDisabled(buttonByText(host(fixture), 'Add reminder'))).toBe(true);
+    await typeInto(fixture, 'ion-input', '0');
+    expect(isDisabled(buttonByText(host(fixture), 'Add reminder'))).toBe(true);
+  });
+
+  it('removes a lead time', async () => {
+    const fixture = TestBed.createComponent(Reminders);
+    const saved = vi.fn();
+    fixture.componentInstance.save.subscribe(saved);
+    fixture.componentRef.setInput('leadTimesDays', [30, 14]);
+    await settle(fixture);
+
+    const removeButtons = Array.from(
+      host(fixture).querySelectorAll<HTMLElement>('ion-item ion-button'),
+    );
+    removeButtons[0].click();
+    await settle(fixture);
+    buttonByText(host(fixture), 'Save').click();
+
+    expect(saved).toHaveBeenCalledWith([14]);
+  });
+
+  it('renders inside its container', async () => {
+    const fixture = TestBed.createComponent(RemindersContainer);
+    await settle(fixture);
+
+    expect(host(fixture).querySelector('app-reminders')).not.toBeNull();
+  });
+});

@@ -1,0 +1,20 @@
+<section class="login ion-padding">
+  <h1>{{ 'login.title' | translate }}</h1>
+  <p>{{ 'login.subtitle' | translate }}</p>
+
+  @if (error(); as errorKey) {
+  <ion-text color="danger" role="alert">
+    <p>{{ errorKey | translate }}</p>
+  </ion-text>
+  }
+
+  <ion-button
+    expand="block"
+    [disabled]="loading()"
+    (click)="googleSignIn.emit()"
+  >
+    @if (loading()) {
+    <ion-spinner name="dots" slot="start" />
+    } {{ 'login.google' | translate }}
+  </ion-button>
+</section>

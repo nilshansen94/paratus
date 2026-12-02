@@ -1,0 +1,75 @@
+<section class="stock-overview">
+  <ion-searchbar
+    [placeholder]="'stockOverview.search' | translate"
+    [value]="query()"
+    (ionInput)="query.set(textOf($event))"
+  />
+
+  <ion-segment
+    [value]="sort()"
+    [attr.aria-label]="'stockOverview.sortLabel' | translate"
+    (ionChange)="setSort(selectedOf($event))"
+  >
+    <ion-segment-button value="expiry">
+      <ion-label>{{ 'stockOverview.sortExpiry' | translate }}</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="name">
+      <ion-label>{{ 'stockOverview.sortName' | translate }}</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-select
+    [label]="'stockOverview.filterLabel' | translate"
+    [value]="filter()"
+    interface="popover"
+    (ionChange)="setFilter(selectedOf($event))"
+  >
+    @for (option of filters; track option) {
+    <ion-select-option [value]="option">
+      {{ 'stockOverview.filter.' + option | translate }}
+    </ion-select-option>
+    }
+  </ion-select>
+
+  @if (loading()) {
+  <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+  } @else if (error(); as errorKey) {
+  <ion-text color="danger" role="alert">
+    <p>{{ errorKey | translate }}</p>
+  </ion-text>
+  } @else if (batches().length === 0) {
+  <div class="empty ion-padding">
+    <p>{{ 'stockOverview.empty' | translate }}</p>
+    <ion-button (click)="scanRequested.emit()">
+      {{ 'stockOverview.scan' | translate }}
+    </ion-button>
+  </div>
+  } @else if (groups().length === 0) {
+  <p class="ion-padding">{{ 'stockOverview.noMatches' | translate }}</p>
+  } @else { @for (group of groups(); track group.location.id) {
+  <ion-list>
+    <ion-list-header>{{ group.location.name }}</ion-list-header>
+    @for (batch of group.batches; track batch.id) {
+    <ion-item button detail (click)="batchSelected.emit(batch.id)">
+      <ion-label>
+        <h2>{{ batch.product.name }}</h2>
+        <p>
+          {{ batch.quantity }} {{ 'units.' + batch.product.unit | translate }} ·
+          {{ batch.expiryDate }}
+        </p>
+        @if (batch.quantity === 0) {
+        <p>
+          <ion-text color="medium">
+            {{ 'stockOverview.refill' | translate }}
+          </ion-text>
+        </p>
+        }
+      </ion-label>
+      <ion-badge slot="end" [color]="statusColors[batch.expiryStatus]">
+        {{ 'expiryStatus.' + batch.expiryStatus | translate }}
+      </ion-badge>
+    </ion-item>
+    }
+  </ion-list>
+  } }
+</section>

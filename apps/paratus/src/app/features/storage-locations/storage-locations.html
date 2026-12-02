@@ -1,0 +1,101 @@
+<section class="storage-locations ion-padding">
+  <h1>{{ 'storageLocations.title' | translate }}</h1>
+
+  @if (error(); as errorKey) {
+  <ion-text color="danger" role="alert">
+    <p>{{ errorKey | translate }}</p>
+  </ion-text>
+  } @if (loading() && locations().length === 0) {
+  <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+  } @else if (locations().length === 0) {
+  <p>{{ 'storageLocations.empty' | translate }}</p>
+  } @else {
+  <ion-list>
+    @for (location of locations(); track location.id) {
+    <ion-item>
+      <ion-label>{{ location.name }}</ion-label>
+      <ion-button
+        slot="end"
+        fill="clear"
+        color="danger"
+        (click)="startDelete(location.id)"
+      >
+        {{ 'storageLocations.delete' | translate }}
+      </ion-button>
+    </ion-item>
+    }
+  </ion-list>
+  } @if (deleting(); as location) {
+  <div
+    role="group"
+    [attr.aria-label]="'storageLocations.deleteHeading' | translate: { name: location.name }"
+  >
+    <h2>
+      {{ 'storageLocations.deleteHeading' | translate: { name: location.name }
+      }}
+    </h2>
+    @if (deletingHasStock()) {
+    <ion-note>{{ 'storageLocations.moveRequired' | translate }}</ion-note>
+    <ion-select
+      [label]="'storageLocations.moveTarget' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      interface="popover"
+      [value]="targetId()"
+      (ionChange)="targetId.set(selectedOf($event) || null)"
+    >
+      @for (target of targets(); track target.id) {
+      <ion-select-option [value]="target.id"
+        >{{ target.name }}</ion-select-option
+      >
+      }
+    </ion-select>
+    }
+    <ion-button
+      color="danger"
+      [disabled]="!canConfirmDelete()"
+      (click)="confirmDelete()"
+    >
+      {{ 'storageLocations.confirmDelete' | translate }}
+    </ion-button>
+    <ion-button fill="clear" (click)="cancelDelete()"
+      >{{ 'common.cancel' | translate }}</ion-button
+    >
+  </div>
+  }
+
+  <ion-input
+    [label]="'storageLocations.newName' | translate"
+    labelPlacement="stacked"
+    fill="outline"
+    [value]="newName()"
+    (ionInput)="newName.set(textOf($event))"
+  />
+  <ion-button expand="block" [disabled]="!canAdd()" (click)="add()">
+    {{ 'storageLocations.add' | translate }}
+  </ion-button>
+
+  @if (batches().length > 0) {
+  <ion-list>
+    <ion-list-header
+      >{{ 'storageLocations.moveHeading' | translate }}</ion-list-header
+    >
+    @for (batch of batches(); track batch.id) {
+    <ion-item>
+      <ion-select
+        [label]="batch.product.name + ' · ' + batch.expiryDate"
+        interface="popover"
+        [value]="batch.locationId"
+        (ionChange)="move(batch, selectedOf($event))"
+      >
+        @for (location of locations(); track location.id) {
+        <ion-select-option [value]="location.id"
+          >{{ location.name }}</ion-select-option
+        >
+        }
+      </ion-select>
+    </ion-item>
+    }
+  </ion-list>
+  }
+</section>

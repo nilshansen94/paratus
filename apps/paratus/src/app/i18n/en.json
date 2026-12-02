@@ -1,0 +1,159 @@
+{
+  "common": {
+    "loading": "Loading",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Remove"
+  },
+  "units": {
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "l",
+    "pack": "Pack"
+  },
+  "roles": {
+    "admin": "Admin",
+    "member": "Member"
+  },
+  "expiryStatus": {
+    "expired": "Expired",
+    "expiring-soon": "Expiring soon",
+    "long-lasting": "Long-lasting"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "No connection to the server.",
+    "forbidden": "You are not allowed to do this."
+  },
+  "login": {
+    "title": "Welcome to Paratus",
+    "subtitle": "Keep track of your household's food supplies.",
+    "google": "Sign in with Google"
+  },
+  "householdSetup": {
+    "title": "Your household",
+    "createHeading": "Create a household",
+    "nameLabel": "Household name",
+    "namePlaceholder": "e.g. The Smiths",
+    "create": "Create household",
+    "joinHeading": "Join with an invite link",
+    "inviteLabel": "Invite link",
+    "invitePlaceholder": "Paste the invite link",
+    "join": "Join household"
+  },
+  "members": {
+    "title": "Members",
+    "empty": "No members found.",
+    "remove": "Remove",
+    "inviteHeading": "Invite link",
+    "inviteValidUntil": "Valid until {{date}}",
+    "copyInvite": "Copy link",
+    "newInvite": "Create new link",
+    "createInvite": "Create invite link",
+    "leaveHeading": "Leave household",
+    "leaveBlocked": "You are the last admin. Remove all other members before you leave.",
+    "deleteHouseholdConfirm": "You are the last member. Leaving deletes the household and all its stock.",
+    "confirmLeave": "Leave and delete household",
+    "leave": "Leave household"
+  },
+  "stockOverview": {
+    "search": "Search products",
+    "sortLabel": "Sort by",
+    "sortExpiry": "Expiry date",
+    "sortName": "Name",
+    "filterLabel": "Filter",
+    "filter": {
+      "all": "All",
+      "expired": "Expired",
+      "expiring-soon": "Expiring soon",
+      "long-lasting": "Long-lasting"
+    },
+    "empty": "Your stock is empty.",
+    "scan": "Scan a product",
+    "noMatches": "No entries match your search or filter.",
+    "refill": "Empty – refill"
+  },
+  "scan": {
+    "title": {
+      "add": "Add stock",
+      "remove": "Remove stock"
+    },
+    "hint": "Scan the barcode of the product.",
+    "start": "Scan barcode",
+    "manualLabel": "Enter barcode manually",
+    "manualPlaceholder": "e.g. 4001234567890",
+    "lookup": "Look up",
+    "withoutBarcode": "Add product without barcode"
+  },
+  "productForm": {
+    "titleNew": "New product",
+    "titleCorrect": "Correct product",
+    "barcode": "Barcode: {{barcode}}",
+    "adminOnly": "Only household admins can correct product data.",
+    "name": "Name",
+    "unit": "Unit",
+    "category": "Category (optional)",
+    "scope": "Visibility",
+    "scopes": {
+      "global": "Global (all households)",
+      "household": "Only my household"
+    }
+  },
+  "stockAdd": {
+    "title": "Add to stock",
+    "noProduct": "No product selected.",
+    "location": "Storage location",
+    "locationRequired": "Please choose a storage location.",
+    "expiryDate": "Best before",
+    "expiryRequired": "Please enter a valid date.",
+    "quantity": "Quantity",
+    "quantityInvalid": "Please enter a whole number of at least 1.",
+    "add": "Add"
+  },
+  "stockRemove": {
+    "title": "Remove from stock",
+    "zeroTitle": "Nothing left",
+    "zeroHint": "The entry ({{date}}, {{location}}) is now at 0. Delete it or keep it as a refill hint?",
+    "deleteEntry": "Delete entry",
+    "keepEntry": "Keep at 0",
+    "empty": "This product is not in stock.",
+    "choose": "Choose the entry to remove from",
+    "selectRequired": "Please choose an entry.",
+    "amount": "Amount to remove",
+    "amountInvalid": "Enter a whole number between 1 and the available quantity.",
+    "remove": "Remove"
+  },
+  "storageLocations": {
+    "title": "Storage locations",
+    "empty": "No storage locations yet.",
+    "delete": "Delete",
+    "deleteHeading": "Delete {{name}}",
+    "moveRequired": "This location still holds stock. Choose where to move it.",
+    "moveTarget": "Move stock to",
+    "confirmDelete": "Delete location",
+    "newName": "New location",
+    "add": "Add location",
+    "moveHeading": "Move single entries"
+  },
+  "reminders": {
+    "title": "Expiry reminders",
+    "description": "Get one combined notification per day at 11:00 before products expire.",
+    "empty": "No reminders set.",
+    "daysBefore": "{{count}} days before expiry",
+    "limitReached": "You can set up to {{max}} reminders.",
+    "newLabel": "Days before expiry",
+    "add": "Add reminder"
+  },
+  "profile": {
+    "title": "Profile",
+    "signOut": "Sign out",
+    "deleteHeading": "Delete profile",
+    "deleteHint": "Your personal data is deleted. Products and stock you created stay in the household.",
+    "deleteBlocked": "You are the last admin. Remove all other members first.",
+    "deleteHouseholdConfirm": "You are the last member. Deleting your profile also deletes the household.",
+    "deleteConfirm": "Do you really want to delete your profile?",
+    "confirmDelete": "Yes, delete",
+    "delete": "Delete profile"
+  }
+}

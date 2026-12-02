@@ -1,0 +1,159 @@
+{
+  "common": {
+    "loading": "Wird geladen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "remove": "Entfernen"
+  },
+  "units": {
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "l",
+    "pack": "Packung"
+  },
+  "roles": {
+    "admin": "Admin",
+    "member": "Mitglied"
+  },
+  "expiryStatus": {
+    "expired": "Abgelaufen",
+    "expiring-soon": "Bald abgelaufen",
+    "long-lasting": "Lange haltbar"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "network": "Keine Verbindung zum Server.",
+    "forbidden": "Dazu hast du keine Berechtigung."
+  },
+  "login": {
+    "title": "Willkommen bei Paratus",
+    "subtitle": "Behalte die Vorräte deines Haushalts im Blick.",
+    "google": "Mit Google anmelden"
+  },
+  "householdSetup": {
+    "title": "Dein Haushalt",
+    "createHeading": "Haushalt erstellen",
+    "nameLabel": "Name des Haushalts",
+    "namePlaceholder": "z. B. Familie Müller",
+    "create": "Haushalt erstellen",
+    "joinHeading": "Mit Einladungslink beitreten",
+    "inviteLabel": "Einladungslink",
+    "invitePlaceholder": "Einladungslink einfügen",
+    "join": "Haushalt beitreten"
+  },
+  "members": {
+    "title": "Mitglieder",
+    "empty": "Keine Mitglieder gefunden.",
+    "remove": "Entfernen",
+    "inviteHeading": "Einladungslink",
+    "inviteValidUntil": "Gültig bis {{date}}",
+    "copyInvite": "Link kopieren",
+    "newInvite": "Neuen Link erstellen",
+    "createInvite": "Einladungslink erstellen",
+    "leaveHeading": "Haushalt verlassen",
+    "leaveBlocked": "Du bist der letzte Admin. Entferne zuerst alle anderen Mitglieder, bevor du gehst.",
+    "deleteHouseholdConfirm": "Du bist das letzte Mitglied. Wenn du gehst, werden der Haushalt und alle Vorräte gelöscht.",
+    "confirmLeave": "Verlassen und Haushalt löschen",
+    "leave": "Haushalt verlassen"
+  },
+  "stockOverview": {
+    "search": "Produkte suchen",
+    "sortLabel": "Sortieren nach",
+    "sortExpiry": "MHD",
+    "sortName": "Name",
+    "filterLabel": "Filter",
+    "filter": {
+      "all": "Alle",
+      "expired": "Abgelaufen",
+      "expiring-soon": "Bald abgelaufen",
+      "long-lasting": "Lange haltbar"
+    },
+    "empty": "Dein Vorrat ist leer.",
+    "scan": "Produkt scannen",
+    "noMatches": "Keine Einträge passen zu Suche oder Filter.",
+    "refill": "Leer – nachkaufen"
+  },
+  "scan": {
+    "title": {
+      "add": "Vorrat hinzufügen",
+      "remove": "Vorrat entnehmen"
+    },
+    "hint": "Scanne den Barcode des Produkts.",
+    "start": "Barcode scannen",
+    "manualLabel": "Barcode manuell eingeben",
+    "manualPlaceholder": "z. B. 4001234567890",
+    "lookup": "Suchen",
+    "withoutBarcode": "Produkt ohne Barcode anlegen"
+  },
+  "productForm": {
+    "titleNew": "Neues Produkt",
+    "titleCorrect": "Produkt korrigieren",
+    "barcode": "Barcode: {{barcode}}",
+    "adminOnly": "Nur Haushalts-Admins können Produktdaten korrigieren.",
+    "name": "Name",
+    "unit": "Einheit",
+    "category": "Kategorie (optional)",
+    "scope": "Sichtbarkeit",
+    "scopes": {
+      "global": "Global (alle Haushalte)",
+      "household": "Nur mein Haushalt"
+    }
+  },
+  "stockAdd": {
+    "title": "Zum Vorrat hinzufügen",
+    "noProduct": "Kein Produkt ausgewählt.",
+    "location": "Lagerort",
+    "locationRequired": "Bitte wähle einen Lagerort.",
+    "expiryDate": "Mindestens haltbar bis",
+    "expiryRequired": "Bitte gib ein gültiges Datum ein.",
+    "quantity": "Menge",
+    "quantityInvalid": "Bitte gib eine ganze Zahl von mindestens 1 ein.",
+    "add": "Hinzufügen"
+  },
+  "stockRemove": {
+    "title": "Aus dem Vorrat entnehmen",
+    "zeroTitle": "Nichts mehr übrig",
+    "zeroHint": "Der Eintrag ({{date}}, {{location}}) steht jetzt bei 0. Löschen oder als Nachkauf-Hinweis behalten?",
+    "deleteEntry": "Eintrag löschen",
+    "keepEntry": "Bei 0 behalten",
+    "empty": "Dieses Produkt ist nicht vorrätig.",
+    "choose": "Wähle den Eintrag, von dem entnommen wird",
+    "selectRequired": "Bitte wähle einen Eintrag.",
+    "amount": "Zu entnehmende Menge",
+    "amountInvalid": "Gib eine ganze Zahl zwischen 1 und der vorhandenen Menge ein.",
+    "remove": "Entnehmen"
+  },
+  "storageLocations": {
+    "title": "Lagerorte",
+    "empty": "Noch keine Lagerorte.",
+    "delete": "Löschen",
+    "deleteHeading": "{{name}} löschen",
+    "moveRequired": "An diesem Lagerort liegt noch Vorrat. Wähle, wohin er verschoben wird.",
+    "moveTarget": "Vorrat verschieben nach",
+    "confirmDelete": "Lagerort löschen",
+    "newName": "Neuer Lagerort",
+    "add": "Lagerort hinzufügen",
+    "moveHeading": "Einzelne Einträge verschieben"
+  },
+  "reminders": {
+    "title": "Ablauf-Erinnerungen",
+    "description": "Erhalte täglich um 11:00 Uhr eine gebündelte Benachrichtigung, bevor Produkte ablaufen.",
+    "empty": "Keine Erinnerungen eingestellt.",
+    "daysBefore": "{{count}} Tage vor Ablauf",
+    "limitReached": "Du kannst bis zu {{max}} Erinnerungen einstellen.",
+    "newLabel": "Tage vor Ablauf",
+    "add": "Erinnerung hinzufügen"
+  },
+  "profile": {
+    "title": "Profil",
+    "signOut": "Abmelden",
+    "deleteHeading": "Profil löschen",
+    "deleteHint": "Deine persönlichen Daten werden gelöscht. Von dir angelegte Produkte und Vorräte bleiben im Haushalt.",
+    "deleteBlocked": "Du bist der letzte Admin. Entferne zuerst alle anderen Mitglieder.",
+    "deleteHouseholdConfirm": "Du bist das letzte Mitglied. Wenn du dein Profil löschst, wird auch der Haushalt gelöscht.",
+    "deleteConfirm": "Möchtest du dein Profil wirklich löschen?",
+    "confirmDelete": "Ja, löschen",
+    "delete": "Profil löschen"
+  }
+}
