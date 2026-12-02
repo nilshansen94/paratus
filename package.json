@@ -3,7 +3,14 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "nx": "nx"
+    "nx": "nx",
+    "frontend:serve": "nx serve paratus",
+    "backend:serve": "nx serve backend",
+    "frontend:build": "nx build paratus",
+    "backend:build": "nx build backend",
+    "build": "nx run-many -t build -p paratus backend",
+    "storybook:start": "nx storybook paratus",
+    "storybook:build": "nx build-storybook paratus"
   },
   "private": true,
   "dependencies": {

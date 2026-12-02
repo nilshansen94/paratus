@@ -51,5 +51,5 @@
     "init-general": "sudo chmod +x ${containerWorkspaceFolder}/.devcontainer/scripts/init-general.sh && ${containerWorkspaceFolder}/.devcontainer/scripts/init-general.sh",
   },
   "remoteUser": "lorem",
-  "forwardPorts": [4200]
+  "forwardPorts": [4200, 3000, 4400]
 }
