@@ -81,6 +81,63 @@
         "staticFilePath": "dist/apps/paratus/browser",
         "spa": true
       }
+    },
+    "storybook": {
+      "executor": "@storybook/angular:start-storybook",
+      "continuous": true,
+      "readyWhen": {
+        "port": "{env.SBCONFIG_PORT ?? options.port ?? 9009}",
+        "host": "{env.SBCONFIG_HOSTNAME ?? options.host ?? localhost}"
+      },
+      "options": {
+        "port": 4400,
+        "configDir": "apps/paratus/.storybook",
+        "browserTarget": "paratus:build",
+        "compodoc": false
+      },
+      "configurations": {
+        "ci": {
+          "quiet": true
+        }
+      }
+    },
+    "build-storybook": {
+      "executor": "@storybook/angular:build-storybook",
+      "outputs": ["{options.outputDir}"],
+      "options": {
+        "outputDir": "dist/storybook/paratus",
+        "configDir": "apps/paratus/.storybook",
+        "browserTarget": "paratus:build",
+        "compodoc": false
+      },
+      "configurations": {
+        "ci": {
+          "quiet": true
+        }
+      }
+    },
+    "test-storybook": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "test-storybook -c apps/paratus/.storybook --url=http://localhost:4400"
+      }
+    },
+    "static-storybook": {
+      "executor": "@nx/web:file-server",
+      "dependsOn": ["build-storybook"],
+      "readyWhen": {
+        "signal": true
+      },
+      "options": {
+        "buildTarget": "paratus:build-storybook",
+        "staticFilePath": "dist/storybook/paratus",
+        "spa": true
+      },
+      "configurations": {
+        "ci": {
+          "buildTarget": "paratus:build-storybook:ci"
+        }
+      }
     }
   }
 }
