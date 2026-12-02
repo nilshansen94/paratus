@@ -1,6 +1,6 @@
 import { inject, Service, signal } from '@angular/core';
 import { Product, StorageLocation } from '@paratus/shared';
-import { errorKeyOf, StockApi } from '../../core/api';
+import { errorKeyOf } from '../../core/api';
 import { StockApi } from '../../core/stock-api';
 import { StockAddValue } from './stock-add';
 
