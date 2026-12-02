@@ -20,5 +20,3 @@ export const Empty: Story = { args: { locations: [], batches: [] } };
 export const Loading: Story = {
   args: { locations: [], batches: [], loading: true },
 };
-
-export const WithError: Story = { args: { error: 'errors.generic' } };

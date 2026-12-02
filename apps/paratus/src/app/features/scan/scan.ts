@@ -6,15 +6,23 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonButton, IonInput, IonSpinner, IonText } from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonSpinner } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { textOf } from '../ionic-events';
+import { PageHeader } from '../page-header/page-header';
 
 export type ScanMode = 'add' | 'remove';
 
 @Component({
   selector: 'app-scan',
-  imports: [IonButton, IonInput, IonSpinner, IonText, TranslatePipe],
+  imports: [
+    IonButton,
+    IonContent,
+    IonInput,
+    IonSpinner,
+    PageHeader,
+    TranslatePipe,
+  ],
   templateUrl: './scan.html',
   styleUrl: './scan.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,12 +31,13 @@ export class Scan {
   readonly mode = input<ScanMode>('add');
   /** True while the camera is scanning or the backend looks up a code. */
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
   readonly scanRequested = output<void>();
   readonly barcodeEntered = output<string>();
   readonly withoutBarcode = output<void>();
+  /** Remove mode: pick the product from the stock instead of scanning. */
+  readonly chooseFromStock = output<void>();
+  readonly back = output<void>();
 
   protected readonly textOf = textOf;
   protected readonly barcode = signal('');

@@ -12,7 +12,8 @@ const preview: Preview = {
     applicationConfig({ providers: provideViewTesting() }),
     moduleMetadata({ imports: [StoryLocale] }),
     componentWrapperDecorator(
-      (story) => `<app-story-locale [lang]="lang"></app-story-locale>${story}`,
+      (story) =>
+        `<app-story-locale [lang]="lang"></app-story-locale><div class="ion-page">${story}</div>`,
       ({ globals }) => ({ lang: globals['locale'] === 'de' ? 'de' : 'en' }),
     ),
   ],

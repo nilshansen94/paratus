@@ -14,5 +14,3 @@ export const Add: Story = { args: { mode: 'add' } };
 export const Remove: Story = { args: { mode: 'remove' } };
 
 export const Scanning: Story = { args: { loading: true } };
-
-export const WithError: Story = { args: { error: 'errors.generic' } };

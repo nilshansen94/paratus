@@ -12,5 +12,3 @@ type Story = StoryObj<HouseholdSetup>;
 export const Default: Story = {};
 
 export const Loading: Story = { args: { loading: true } };
-
-export const WithError: Story = { args: { error: 'errors.generic' } };

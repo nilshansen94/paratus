@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import {
   IonButton,
+  IonContent,
   IonInput,
   IonNote,
   IonRadio,
@@ -15,7 +16,6 @@ import {
   IonSelect,
   IonSelectOption,
   IonSpinner,
-  IonText,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
@@ -27,6 +27,7 @@ import {
   unitSchema,
 } from '@paratus/shared';
 import { selectedOf, textOf } from '../ionic-events';
+import { PageHeader } from '../page-header/page-header';
 
 export type ProductFormValue = Omit<Product, 'id' | 'source'>;
 
@@ -34,6 +35,7 @@ export type ProductFormValue = Omit<Product, 'id' | 'source'>;
   selector: 'app-product-form',
   imports: [
     IonButton,
+    IonContent,
     IonInput,
     IonNote,
     IonRadio,
@@ -41,7 +43,7 @@ export type ProductFormValue = Omit<Product, 'id' | 'source'>;
     IonSelect,
     IonSelectOption,
     IonSpinner,
-    IonText,
+    PageHeader,
     TranslatePipe,
   ],
   templateUrl: './product-form.html',
@@ -55,8 +57,6 @@ export class ProductForm {
   readonly barcode = input<string | null>(null);
   readonly isAdmin = input(false);
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
   readonly save = output<ProductFormValue>();
   readonly cancelled = output<void>();

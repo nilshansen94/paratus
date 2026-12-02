@@ -4,5 +4,6 @@ export * from './product';
 export * from './reminder';
 export * from './role';
 export * from './stock-batch';
+export * from './stock-summary';
 export * from './storage-location';
 export * from './unit';

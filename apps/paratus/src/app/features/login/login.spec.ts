@@ -20,16 +20,6 @@ describe('Login', () => {
     expect(emitted).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the translated error', async () => {
-    const fixture = TestBed.createComponent(Login);
-    fixture.componentRef.setInput('error', 'errors.generic');
-    await settle(fixture);
-
-    expect(
-      host(fixture).querySelector('[role="alert"]')?.textContent,
-    ).toContain('Something went wrong');
-  });
-
   it('renders inside its container', async () => {
     const fixture = TestBed.createComponent(LoginContainer);
     await settle(fixture);

@@ -11,8 +11,8 @@ A shared household pantry/freezer inventory for tracking food and receiving conf
 5. Add a stock batch with expiry date, storage location, and quantity (default: 1). Identical product + location + expiry date merges into the existing batch.
 6. Storage location is mandatory. Remember the last-used location per device and preselect it next time.
 7. To consume/remove stock, scan the barcode and choose the correct batch by expiry date (and location if needed); decrement quantity. At quantity 0, ask: delete the batch or keep it at 0 as a refill hint.
-8. Stock overview: grouped by storage location first; sortable by expiry date or name; searchable; filterable by expiry status.
-9. Move a single batch to another location. Deleting a location requires moving its stock to another location.
+8. Stock overview: one row per product with total quantity and a status dot (red = a batch is expired, yellow = a batch expires soon, green = ok). Searchable; sort and filter (by expiry status) are icon buttons next to the search bar that open a dropdown. A single floating action button expands to + (add) and − (remove); both open the scan page (`/scan?mode=add|remove`). In add mode, "without barcode" opens the manual product form; in remove mode, "choose from stock" returns to the overview.
+9. Tapping a product opens the product detail view: Open Food Facts details, all batches with expiry date and location, +/− per batch without scanning (at 0: delete or keep), moving a batch to another location, and "Add stock". Deleting a storage location requires moving its stock to another location (single batches are moved in the detail view, not in the location list).
 10. Household members see the same shared stock state.
 11. Admins invite members via invite link and can remove members. Invite links are valid for 7 days and reusable until expiry. Members can leave. The last admin cannot be removed and can only leave or delete their profile when no other members remain (they may remove members first); the household is then deleted after explicit confirmation.
 12. Each user configures up to 3 expiry reminder lead times (e.g. 30 and 14 days).
@@ -50,3 +50,8 @@ Never: shopping list, stock history/audit log.
 - Barcode lookup is not guaranteed to find every product; manual entry is a first-class path.
 - Expiry date is a calendar date, not a timestamp.
 - Do not silently remove stock when a barcode matches multiple batches.
+
+## Navigation
+- Signed out: only the login page. Signed in without household: only household setup. With household: all screens.
+- Bottom navigation bar: stock overview and settings. Settings lists members, profile, reminders, and storage locations.
+- Errors are shown as dismissible red toasts (`ion-toast`).

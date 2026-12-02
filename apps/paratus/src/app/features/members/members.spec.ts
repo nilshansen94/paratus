@@ -20,8 +20,9 @@ describe('Members', () => {
 
     const buttons = Array.from(
       host(fixture).querySelectorAll<HTMLElement>('ion-button'),
-    ).filter((button) => button.textContent?.trim() === 'Remove');
+    ).filter((button) => button.getAttribute('aria-label') === 'Remove');
     expect(buttons).toHaveLength(1);
+    expect(buttons[0].querySelector('ion-icon')).not.toBeNull();
     buttons[0].click();
 
     expect(removed).toHaveBeenCalledWith(MEMBERS[1].id);
@@ -33,7 +34,32 @@ describe('Members', () => {
     fixture.componentRef.setInput('currentUserId', MEMBERS[1].id);
     await settle(fixture);
 
-    expect(host(fixture).textContent).not.toContain('Create invite link');
+    expect(host(fixture).textContent).not.toContain('Copy link');
+  });
+
+  it('only offers a copy button for the invite link', async () => {
+    const fixture = TestBed.createComponent(Members);
+    const copied = vi.fn();
+    fixture.componentInstance.copyInviteLink.subscribe(copied);
+    fixture.componentRef.setInput('members', MEMBERS);
+    fixture.componentRef.setInput('currentUserId', MEMBERS[0].id);
+    await settle(fixture);
+
+    expect(host(fixture).textContent).not.toContain('http');
+    buttonByText(host(fixture), 'Copy link').click();
+
+    expect(copied).toHaveBeenCalledTimes(1);
+  });
+
+  it('always shows the leave button, also for regular members', async () => {
+    const fixture = TestBed.createComponent(Members);
+    fixture.componentRef.setInput('members', MEMBERS);
+    fixture.componentRef.setInput('currentUserId', MEMBERS[1].id);
+    await settle(fixture);
+
+    expect(isDisabled(buttonByText(host(fixture), 'Leave household'))).toBe(
+      false,
+    );
   });
 
   it('blocks leaving for the last admin while others remain', async () => {

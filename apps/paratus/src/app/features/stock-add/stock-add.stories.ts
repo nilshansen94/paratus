@@ -22,5 +22,3 @@ export const Saving: Story = {
 };
 
 export const NoProduct: Story = { args: { product: null } };
-
-export const WithError: Story = { args: { error: 'errors.generic' } };

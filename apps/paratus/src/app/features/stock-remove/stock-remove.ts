@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import {
   IonButton,
+  IonContent,
   IonInput,
   IonItem,
   IonList,
@@ -16,11 +17,11 @@ import {
   IonRadio,
   IonRadioGroup,
   IonSpinner,
-  IonText,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Product, StockBatchDetail } from '@paratus/shared';
 import { selectedOf, textOf } from '../ionic-events';
+import { PageHeader } from '../page-header/page-header';
 
 export interface StockRemoveValue {
   batchId: string;
@@ -31,6 +32,7 @@ export interface StockRemoveValue {
   selector: 'app-stock-remove',
   imports: [
     IonButton,
+    IonContent,
     IonInput,
     IonItem,
     IonList,
@@ -38,7 +40,7 @@ export interface StockRemoveValue {
     IonRadio,
     IonRadioGroup,
     IonSpinner,
-    IonText,
+    PageHeader,
     TranslatePipe,
   ],
   templateUrl: './stock-remove.html',
@@ -52,8 +54,6 @@ export class StockRemove {
   /** Batch whose quantity just reached 0 and awaits a delete/keep decision. */
   readonly zeroBatchId = input<string | null>(null);
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
   readonly remove = output<StockRemoveValue>();
   readonly deleteBatch = output<string>();

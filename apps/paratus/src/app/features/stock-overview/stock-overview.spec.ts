@@ -1,14 +1,30 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BATCHES } from '../../../testing/fixtures';
-import { choose, host, settle, typeInto } from '../../../testing/dom';
+import { host, settle, typeInto } from '../../../testing/dom';
 import { provideViewTesting } from '../../../testing/providers';
 import { StockOverview } from './stock-overview';
 import { StockOverviewContainer } from './stock-overview-container';
 
 function itemNames(root: HTMLElement): string[] {
-  return Array.from(root.querySelectorAll('ion-item h2')).map(
+  return Array.from(root.querySelectorAll('ion-content ion-item h2')).map(
     (element) => element.textContent?.trim() ?? '',
   );
+}
+
+async function clickOption(
+  fixture: ComponentFixture<StockOverview>,
+  menu: string,
+  index: number,
+): Promise<void> {
+  const root = host(fixture);
+  root
+    .querySelector<HTMLElement>(`#stock-${menu.replace('-menu', '')}-trigger`)
+    ?.click();
+  await settle(fixture);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  root
+    .querySelectorAll<HTMLElement>(`ion-popover.${menu} ion-item`)
+    [index].click();
 }
 
 describe('StockOverview', () => {
@@ -16,78 +32,96 @@ describe('StockOverview', () => {
     TestBed.configureTestingModule({ providers: provideViewTesting() });
   });
 
-  it('groups batches by storage location', async () => {
+  async function setup(batches = BATCHES) {
     const fixture = TestBed.createComponent(StockOverview);
-    fixture.componentRef.setInput('batches', BATCHES);
+    fixture.componentRef.setInput('batches', batches);
     await settle(fixture);
+    return fixture;
+  }
 
-    const headers = Array.from(
-      host(fixture).querySelectorAll('ion-list-header'),
-    ).map((element) => element.textContent?.trim());
-    expect(headers).toEqual(['Gefrierer', 'Keller', 'Vorratskammer']);
+  it('shows one entry per product with total quantity and status dot', async () => {
+    const fixture = await setup();
+
+    expect(itemNames(host(fixture))).toEqual(['Frozen Peas', 'Basmati Rice']);
+    const rows = host(fixture).querySelectorAll('ion-content ion-item');
+    expect(rows[0].querySelector('.quantity')?.textContent?.trim()).toBe(
+      '3 Pack',
+    );
+    expect(rows[0].querySelector('.dot.expired')).not.toBeNull();
+    expect(rows[1].querySelector('.quantity')?.textContent?.trim()).toBe(
+      '3 kg',
+    );
+    expect(rows[1].querySelector('.dot.expiring-soon')).not.toBeNull();
   });
 
-  it('filters by expiry status', async () => {
-    const fixture = TestBed.createComponent(StockOverview);
-    fixture.componentRef.setInput('batches', BATCHES);
-    await settle(fixture);
+  it('shows no dot and a refill hint for products without stock', async () => {
+    const fixture = await setup([BATCHES[3]]);
 
-    await choose(fixture, 'ion-select', 'expired');
+    expect(host(fixture).querySelector('.dot')).toBeNull();
+    expect(host(fixture).textContent).toContain('Empty – refill');
+  });
+
+  it('offers sort and filter as icon buttons next to the search bar', async () => {
+    const fixture = await setup();
+
+    const row = host(fixture).querySelector('.search-row');
+    expect(row?.querySelector('ion-searchbar')).not.toBeNull();
+    expect(row?.querySelectorAll('ion-button ion-icon')).toHaveLength(2);
+  });
+
+  it('filters by expiry status via the dropdown', async () => {
+    const fixture = await setup();
+
+    await clickOption(fixture, 'filter-menu', 1);
+    await settle(fixture);
 
     expect(itemNames(host(fixture))).toEqual(['Frozen Peas']);
   });
 
   it('searches by product name', async () => {
-    const fixture = TestBed.createComponent(StockOverview);
-    fixture.componentRef.setInput('batches', BATCHES);
-    await settle(fixture);
+    const fixture = await setup();
 
     await typeInto(fixture, 'ion-searchbar', 'rice');
 
-    expect(itemNames(host(fixture))).toEqual(['Basmati Rice', 'Basmati Rice']);
+    expect(itemNames(host(fixture))).toEqual(['Basmati Rice']);
   });
 
-  it('sorts by expiry date or name within a group', async () => {
-    const fixture = TestBed.createComponent(StockOverview);
-    fixture.componentRef.setInput('batches', BATCHES);
+  it('sorts by expiry date or name via the dropdown', async () => {
+    const fixture = await setup();
+    expect(itemNames(host(fixture))).toEqual(['Frozen Peas', 'Basmati Rice']);
+
+    await clickOption(fixture, 'sort-menu', 1);
     await settle(fixture);
 
-    const dates = (): string[] =>
-      Array.from(
-        host(fixture).querySelectorAll('ion-list:first-of-type ion-item p'),
-      )
-        .map((element) => element.textContent ?? '')
-        .filter((text) => /\d{4}-\d{2}-\d{2}/.test(text))
-        .map((text) => /\d{4}-\d{2}-\d{2}/.exec(text)?.[0] ?? '');
-    expect(dates()).toEqual(['2026-11-01', '2027-03-10']);
-
-    await choose(fixture, 'ion-segment', 'name');
-    expect(dates()).toHaveLength(2);
+    expect(itemNames(host(fixture))).toEqual(['Basmati Rice', 'Frozen Peas']);
   });
 
-  it('shows the refill hint for quantity 0', async () => {
-    const fixture = TestBed.createComponent(StockOverview);
-    fixture.componentRef.setInput('batches', BATCHES);
-    await settle(fixture);
-
-    expect(host(fixture).textContent).toContain('Empty – refill');
-  });
-
-  it('emits the selected batch', async () => {
-    const fixture = TestBed.createComponent(StockOverview);
+  it('emits the selected product', async () => {
+    const fixture = await setup([BATCHES[0]]);
     const selected = vi.fn();
-    fixture.componentInstance.batchSelected.subscribe(selected);
-    fixture.componentRef.setInput('batches', [BATCHES[0]]);
-    await settle(fixture);
+    fixture.componentInstance.productSelected.subscribe(selected);
 
-    host(fixture).querySelector<HTMLElement>('ion-item')?.click();
+    host(fixture).querySelector<HTMLElement>('ion-content ion-item')?.click();
 
-    expect(selected).toHaveBeenCalledWith(BATCHES[0].id);
+    expect(selected).toHaveBeenCalledWith(BATCHES[0].product.id);
+  });
+
+  it('opens the scan view in add or remove mode via the floating buttons', async () => {
+    const fixture = await setup();
+    const requested = vi.fn();
+    fixture.componentInstance.scanRequested.subscribe(requested);
+
+    const buttons = host(fixture).querySelectorAll<HTMLElement>(
+      'ion-fab-list ion-fab-button',
+    );
+    buttons[0].click();
+    buttons[1].click();
+
+    expect(requested.mock.calls).toEqual([['add'], ['remove']]);
   });
 
   it('shows the empty state', async () => {
-    const fixture = TestBed.createComponent(StockOverview);
-    await settle(fixture);
+    const fixture = await setup([]);
 
     expect(host(fixture).textContent).toContain('Your stock is empty.');
   });

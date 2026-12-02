@@ -1,0 +1,15 @@
+<ion-header>
+  <ion-toolbar>
+    @if (backButton()) {
+    <ion-buttons slot="start">
+      <ion-button
+        [attr.aria-label]="'common.back' | translate"
+        (click)="back.emit()"
+      >
+        <ion-icon slot="icon-only" name="chevron-back" />
+      </ion-button>
+    </ion-buttons>
+    }
+    <ion-title>{{ title() | translate }}</ion-title>
+  </ion-toolbar>
+</ion-header>

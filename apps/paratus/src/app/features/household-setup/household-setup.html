@@ -1,42 +1,37 @@
-<section class="household-setup ion-padding">
-  <h1>{{ 'householdSetup.title' | translate }}</h1>
+<app-page-header title="householdSetup.title" />
+<ion-content>
+  <section class="household-setup ion-padding">
+    <h2>{{ 'householdSetup.createHeading' | translate }}</h2>
+    <ion-input
+      [label]="'householdSetup.nameLabel' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [placeholder]="'householdSetup.namePlaceholder' | translate"
+      [value]="householdName()"
+      (ionInput)="householdName.set(textOf($event))"
+    />
+    <ion-button expand="block" [disabled]="!canCreate()" (click)="create()">
+      @if (loading()) {
+      <ion-spinner name="dots" slot="start" />
+      } {{ 'householdSetup.create' | translate }}
+    </ion-button>
 
-  @if (error(); as errorKey) {
-  <ion-text color="danger" role="alert">
-    <p>{{ errorKey | translate }}</p>
-  </ion-text>
-  }
-
-  <h2>{{ 'householdSetup.createHeading' | translate }}</h2>
-  <ion-input
-    [label]="'householdSetup.nameLabel' | translate"
-    labelPlacement="stacked"
-    fill="outline"
-    [placeholder]="'householdSetup.namePlaceholder' | translate"
-    [value]="householdName()"
-    (ionInput)="householdName.set(textOf($event))"
-  />
-  <ion-button expand="block" [disabled]="!canCreate()" (click)="create()">
-    @if (loading()) {
-    <ion-spinner name="dots" slot="start" />
-    } {{ 'householdSetup.create' | translate }}
-  </ion-button>
-
-  <h2>{{ 'householdSetup.joinHeading' | translate }}</h2>
-  <ion-input
-    [label]="'householdSetup.inviteLabel' | translate"
-    labelPlacement="stacked"
-    fill="outline"
-    [placeholder]="'householdSetup.invitePlaceholder' | translate"
-    [value]="inviteLink()"
-    (ionInput)="inviteLink.set(textOf($event))"
-  />
-  <ion-button
-    expand="block"
-    fill="outline"
-    [disabled]="!canJoin()"
-    (click)="join()"
-  >
-    {{ 'householdSetup.join' | translate }}
-  </ion-button>
-</section>
+    <h2>{{ 'householdSetup.joinHeading' | translate }}</h2>
+    <ion-input
+      [label]="'householdSetup.inviteLabel' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [placeholder]="'householdSetup.invitePlaceholder' | translate"
+      [value]="inviteLink()"
+      (ionInput)="inviteLink.set(textOf($event))"
+    />
+    <ion-button
+      expand="block"
+      fill="outline"
+      [disabled]="!canJoin()"
+      (click)="join()"
+    >
+      {{ 'householdSetup.join' | translate }}
+    </ion-button>
+  </section>
+</ion-content>

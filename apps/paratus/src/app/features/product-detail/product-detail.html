@@ -1,0 +1,118 @@
+<app-page-header title="productDetail.title" backButton (back)="back.emit()" />
+<ion-content>
+  @if (product(); as current) {
+  <section class="product ion-padding">
+    <h2>{{ current.name }}</h2>
+    <p>
+      {{ 'units.' + current.unit | translate }} @if (current.category) { · {{
+      current.category }} }
+    </p>
+  </section>
+
+  @if (facts().length > 0) {
+  <ion-list class="facts">
+    @for (fact of facts(); track fact.key) {
+    <ion-item lines="none">
+      <ion-label class="ion-text-wrap">
+        <p>{{ 'productDetail.' + fact.key | translate }}</p>
+        <h3>{{ fact.value }}</h3>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  }
+
+  <ion-list>
+    <ion-list-header
+      >{{ 'productDetail.stockHeading' | translate }}</ion-list-header
+    >
+    @if (zeroBatch(); as zero) {
+    <div
+      class="zero ion-padding"
+      role="alertdialog"
+      [attr.aria-label]="'productDetail.zeroTitle' | translate"
+    >
+      <h3>{{ 'productDetail.zeroTitle' | translate }}</h3>
+      <p>
+        {{ 'productDetail.zeroHint' | translate: { date: zero.expiryDate,
+        location: zero.location.name } }}
+      </p>
+      <ion-button color="danger" (click)="delete(zero)">
+        {{ 'productDetail.deleteEntry' | translate }}
+      </ion-button>
+      <ion-button fill="outline" (click)="keep(zero)">
+        {{ 'productDetail.keepEntry' | translate }}
+      </ion-button>
+      <ion-button fill="clear" (click)="zeroBatchId.set(null)">
+        {{ 'common.cancel' | translate }}
+      </ion-button>
+    </div>
+    } @if (loading() && batches().length === 0) {
+    <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+    } @else if (batches().length === 0) {
+    <ion-note class="ion-padding"
+      >{{ 'productDetail.empty' | translate }}</ion-note
+    >
+    } @else { @for (batch of sortedBatches(); track batch.id) {
+    <ion-item class="batch">
+      <span
+        slot="start"
+        class="dot"
+        [class]="batch.quantity === 0 ? 'none' : batch.expiryStatus"
+        role="img"
+        [attr.aria-label]="'expiryStatus.' + batch.expiryStatus | translate"
+      ></span>
+      <ion-select
+        [label]="batch.expiryDate"
+        labelPlacement="stacked"
+        interface="popover"
+        [value]="batch.locationId"
+        (ionChange)="move(batch, selectedOf($event))"
+      >
+        @for (location of locations(); track location.id) {
+        <ion-select-option [value]="location.id"
+          >{{ location.name }}</ion-select-option
+        >
+        }
+      </ion-select>
+      <div slot="end" class="stepper">
+        <ion-button
+          fill="clear"
+          [disabled]="batch.quantity === 0"
+          [attr.aria-label]="'productDetail.decrease' | translate"
+          (click)="decrease(batch)"
+        >
+          <ion-icon slot="icon-only" name="remove" />
+        </ion-button>
+        <span class="quantity">
+          {{ batch.quantity }} {{ 'units.' + batch.product.unit | translate }}
+        </span>
+        <ion-button
+          fill="clear"
+          [attr.aria-label]="'productDetail.increase' | translate"
+          (click)="increase(batch)"
+        >
+          <ion-icon slot="icon-only" name="add" />
+        </ion-button>
+      </div>
+    </ion-item>
+    } }
+  </ion-list>
+  } @else if (loading()) {
+  <div class="ion-padding">
+    <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+  </div>
+  }
+</ion-content>
+
+<ion-footer>
+  <div class="ion-padding">
+    <ion-button
+      expand="block"
+      [disabled]="!product()"
+      (click)="addStock.emit()"
+    >
+      {{ 'productDetail.addStock' | translate }}
+    </ion-button>
+  </div>
+</ion-footer>

@@ -1,0 +1,32 @@
+.stepper {
+  display: flex;
+  align-items: center;
+}
+
+.quantity {
+  min-width: 56px;
+  text-align: center;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.expired {
+    background: var(--ion-color-danger);
+  }
+
+  &.expiring-soon {
+    background: var(--ion-color-warning);
+  }
+
+  &.long-lasting {
+    background: var(--ion-color-success);
+  }
+
+  &.none {
+    background: var(--ion-color-medium);
+  }
+}

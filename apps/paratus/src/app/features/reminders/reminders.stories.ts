@@ -16,7 +16,3 @@ export const Empty: Story = { args: { leadTimesDays: [] } };
 export const LimitReached: Story = { args: { leadTimesDays: [30, 14, 7] } };
 
 export const Loading: Story = { args: { loading: true } };
-
-export const WithError: Story = {
-  args: { leadTimesDays: [30], error: 'errors.generic' },
-};

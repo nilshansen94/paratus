@@ -90,6 +90,7 @@ describe('StockRemove', () => {
 
   it('renders inside its container', async () => {
     const fixture = TestBed.createComponent(StockRemoveContainer);
+    fixture.componentRef.setInput('productId', 'product-1');
     await settle(fixture);
 
     expect(host(fixture).querySelector('app-stock-remove')).not.toBeNull();

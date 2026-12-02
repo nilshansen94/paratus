@@ -32,3 +32,10 @@ Nx monorepo:
 
 ## Frontend features
 Each view lives in `apps/paratus/src/app/features/<view>/` with a pure component, a single-file container, an (initially empty) service, Storybook stories and a Vitest spec. Run Storybook with `npx nx storybook paratus`; build with `npx nx build-storybook paratus`.
+
+### Routing, layout and notifications
+- Routes point directly at the single-file containers (`loadComponent`). `provideRouter` uses `withComponentInputBinding()` so `productId`/`mode` bind to container inputs.
+- Guards (`core/guards.ts`): `guestGuard` (login), `householdSetupGuard`, `householdGuard`; state comes from `SessionService`. A `ShellContainer` adds the bottom tab bar for all screens behind the household guard.
+- Pages are `app-page-header` + `ion-content` (+ optional `ion-footer`), so content scrolls only on overflow.
+- Errors go through `NotificationService` (red `ion-toast` with close button); containers call `notifyOnError(service.error)`.
+- Stock endpoints the frontend expects (`StockApi`, not yet implemented in the backend): `GET /api/v1/stock-batches[?productId]`, `GET /api/v1/storage-locations`, `GET /api/v1/products/:id`, `POST /api/v1/stock-batches`, `PATCH /api/v1/stock-batches/:id` (quantity and/or locationId), `DELETE /api/v1/stock-batches/:id`. Request schemas live in `libs/shared`.

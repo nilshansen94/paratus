@@ -1,63 +1,95 @@
-<section class="stock-overview">
-  <ion-searchbar
-    [placeholder]="'stockOverview.search' | translate"
-    [value]="query()"
-    (ionInput)="query.set(textOf($event))"
-  />
+<ion-header>
+  <ion-toolbar>
+    <div class="search-row">
+      <ion-searchbar
+        [placeholder]="'stockOverview.search' | translate"
+        [value]="query()"
+        (ionInput)="query.set(textOf($event))"
+      />
+      <ion-buttons>
+        <ion-button
+          id="stock-sort-trigger"
+          [attr.aria-label]="'stockOverview.sortLabel' | translate"
+        >
+          <ion-icon slot="icon-only" name="swap-vertical" />
+        </ion-button>
+        <ion-button
+          id="stock-filter-trigger"
+          [color]="filter() === 'all' ? undefined : 'primary'"
+          [attr.aria-label]="'stockOverview.filterLabel' | translate"
+        >
+          <ion-icon slot="icon-only" name="funnel" />
+        </ion-button>
+      </ion-buttons>
+    </div>
+  </ion-toolbar>
+</ion-header>
 
-  <ion-segment
-    [value]="sort()"
-    [attr.aria-label]="'stockOverview.sortLabel' | translate"
-    (ionChange)="setSort(selectedOf($event))"
-  >
-    <ion-segment-button value="expiry">
-      <ion-label>{{ 'stockOverview.sortExpiry' | translate }}</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="name">
-      <ion-label>{{ 'stockOverview.sortName' | translate }}</ion-label>
-    </ion-segment-button>
-  </ion-segment>
+<ion-popover
+  class="sort-menu"
+  trigger="stock-sort-trigger"
+  dismissOnSelect
+  keepContentsMounted
+>
+  <ng-template>
+    <ion-list>
+      @for (option of sorts; track option) {
+      <ion-item button detail="false" (click)="sort.set(option)">
+        <ion-label>{{ 'stockOverview.sort.' + option | translate }}</ion-label>
+        @if (sort() === option) {
+        <ion-icon slot="end" name="checkmark" />
+        }
+      </ion-item>
+      }
+    </ion-list>
+  </ng-template>
+</ion-popover>
 
-  <ion-select
-    [label]="'stockOverview.filterLabel' | translate"
-    [value]="filter()"
-    interface="popover"
-    (ionChange)="setFilter(selectedOf($event))"
-  >
-    @for (option of filters; track option) {
-    <ion-select-option [value]="option">
-      {{ 'stockOverview.filter.' + option | translate }}
-    </ion-select-option>
-    }
-  </ion-select>
+<ion-popover
+  class="filter-menu"
+  trigger="stock-filter-trigger"
+  dismissOnSelect
+  keepContentsMounted
+>
+  <ng-template>
+    <ion-list>
+      @for (option of filters; track option) {
+      <ion-item button detail="false" (click)="filter.set(option)">
+        <ion-label
+          >{{ 'stockOverview.filter.' + option | translate }}</ion-label
+        >
+        @if (filter() === option) {
+        <ion-icon slot="end" name="checkmark" />
+        }
+      </ion-item>
+      }
+    </ion-list>
+  </ng-template>
+</ion-popover>
 
+<ion-content>
   @if (loading()) {
-  <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
-  } @else if (error(); as errorKey) {
-  <ion-text color="danger" role="alert">
-    <p>{{ errorKey | translate }}</p>
-  </ion-text>
+  <div class="ion-padding">
+    <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+  </div>
   } @else if (batches().length === 0) {
   <div class="empty ion-padding">
     <p>{{ 'stockOverview.empty' | translate }}</p>
-    <ion-button (click)="scanRequested.emit()">
+    <ion-button (click)="scanRequested.emit('add')">
       {{ 'stockOverview.scan' | translate }}
     </ion-button>
   </div>
-  } @else if (groups().length === 0) {
+  } @else if (products().length === 0) {
   <p class="ion-padding">{{ 'stockOverview.noMatches' | translate }}</p>
-  } @else { @for (group of groups(); track group.location.id) {
+  } @else {
   <ion-list>
-    <ion-list-header>{{ group.location.name }}</ion-list-header>
-    @for (batch of group.batches; track batch.id) {
-    <ion-item button detail (click)="batchSelected.emit(batch.id)">
+    @for (summary of products(); track summary.product.id) {
+    <ion-item button detail (click)="productSelected.emit(summary.product.id)">
       <ion-label>
-        <h2>{{ batch.product.name }}</h2>
-        <p>
-          {{ batch.quantity }} {{ 'units.' + batch.product.unit | translate }} ·
-          {{ batch.expiryDate }}
-        </p>
-        @if (batch.quantity === 0) {
+        <h2>{{ summary.product.name }}</h2>
+        @if (summary.product.category) {
+        <p>{{ summary.product.category }}</p>
+        } @if (summary.totalQuantity === 0) {
         <p>
           <ion-text color="medium">
             {{ 'stockOverview.refill' | translate }}
@@ -65,11 +97,43 @@
         </p>
         }
       </ion-label>
-      <ion-badge slot="end" [color]="statusColors[batch.expiryStatus]">
-        {{ 'expiryStatus.' + batch.expiryStatus | translate }}
-      </ion-badge>
+      <div slot="end" class="amount">
+        <span class="quantity">
+          {{ summary.totalQuantity }} {{ 'units.' + summary.product.unit |
+          translate }}
+        </span>
+        @if (summary.status; as status) {
+        <span
+          class="dot"
+          [class]="status"
+          role="img"
+          [attr.aria-label]="'expiryStatus.' + status | translate"
+        ></span>
+        }
+      </div>
     </ion-item>
     }
   </ion-list>
-  } }
-</section>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button [attr.aria-label]="'stockOverview.fab' | translate">
+      <ion-icon name="add" />
+    </ion-fab-button>
+    <ion-fab-list side="top">
+      <ion-fab-button
+        [attr.aria-label]="'stockOverview.addStock' | translate"
+        (click)="scanRequested.emit('add')"
+      >
+        <ion-icon name="add" />
+      </ion-fab-button>
+      <ion-fab-button
+        color="danger"
+        [attr.aria-label]="'stockOverview.removeStock' | translate"
+        (click)="scanRequested.emit('remove')"
+      >
+        <ion-icon name="remove" />
+      </ion-fab-button>
+    </ion-fab-list>
+  </ion-fab>
+</ion-content>

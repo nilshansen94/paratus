@@ -9,6 +9,9 @@ import {
 import {
   IonBadge,
   IonButton,
+  IonContent,
+  IonFooter,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -17,19 +20,26 @@ import {
   IonText,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
+import { addIcons } from 'ionicons';
+import { copy, trash } from 'ionicons/icons';
 import { ExpiryDate, Member } from '@paratus/shared';
+import { PageHeader } from '../page-header/page-header';
 
 @Component({
   selector: 'app-members',
   imports: [
     IonBadge,
     IonButton,
+    IonContent,
+    IonFooter,
+    IonIcon,
     IonItem,
     IonLabel,
     IonList,
     IonNote,
     IonSpinner,
     IonText,
+    PageHeader,
     TranslatePipe,
   ],
   templateUrl: './members.html',
@@ -39,22 +49,23 @@ import { ExpiryDate, Member } from '@paratus/shared';
 export class Members {
   readonly members = input<Member[]>([]);
   readonly currentUserId = input<string | null>(null);
-  /** Active invite link, if one exists. */
-  readonly inviteLink = input<string | null>(null);
-  /** Last valid day of the invite link (`YYYY-MM-DD`). */
+  /** Last valid day of the current invite link (`YYYY-MM-DD`). */
   readonly inviteValidUntil = input<ExpiryDate | null>(null);
   /** True for the last admin while other members remain. */
   readonly leaveBlocked = input(false);
   /** True if leaving deletes the household (last admin, nobody else left). */
   readonly householdWillBeDeleted = input(false);
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
-  readonly createInvite = output<void>();
+  /** The container creates a new invite link if none is valid and copies it. */
   readonly copyInviteLink = output<void>();
   readonly removeMember = output<string>();
   readonly leaveHousehold = output<void>();
+  readonly back = output<void>();
+
+  constructor() {
+    addIcons({ copy, trash });
+  }
 
   protected readonly confirmingLeave = signal(false);
   protected readonly isAdmin = computed(

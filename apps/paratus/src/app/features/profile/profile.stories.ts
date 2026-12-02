@@ -27,5 +27,3 @@ export const LastAdminDeletesHousehold: Story = {
 export const Loading: Story = {
   args: { displayName: null, email: null, role: null, loading: true },
 };
-
-export const WithError: Story = { args: { error: 'errors.generic' } };

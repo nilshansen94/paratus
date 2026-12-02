@@ -6,21 +6,27 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { IonButton, IonInput, IonSpinner, IonText } from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonSpinner } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { textOf } from '../ionic-events';
+import { PageHeader } from '../page-header/page-header';
 
 @Component({
   selector: 'app-household-setup',
-  imports: [IonButton, IonInput, IonSpinner, IonText, TranslatePipe],
+  imports: [
+    IonButton,
+    IonContent,
+    IonInput,
+    IonSpinner,
+    PageHeader,
+    TranslatePipe,
+  ],
   templateUrl: './household-setup.html',
   styleUrl: './household-setup.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HouseholdSetup {
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
   readonly createHousehold = output<string>();
   readonly joinHousehold = output<string>();
 

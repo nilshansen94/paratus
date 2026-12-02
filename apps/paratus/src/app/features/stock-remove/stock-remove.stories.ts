@@ -22,5 +22,3 @@ export const ZeroPrompt: Story = { args: { zeroBatchId: riceBatches[1].id } };
 export const NotInStock: Story = { args: { batches: [] } };
 
 export const Loading: Story = { args: { batches: [], loading: true } };
-
-export const WithError: Story = { args: { error: 'errors.generic' } };

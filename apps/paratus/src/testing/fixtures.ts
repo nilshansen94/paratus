@@ -25,6 +25,11 @@ export const RICE: Product = {
   name: 'Basmati Rice',
   unit: 'kg',
   category: 'Grains',
+  brand: 'Golden Fields',
+  quantityText: '1 kg',
+  nutriScore: 'a',
+  allergens: [],
+  ingredients: 'Basmati rice',
   scope: 'global',
   source: 'open-food-facts',
 };

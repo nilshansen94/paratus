@@ -1,7 +1,8 @@
 # Mobile app instructions
 
 - Add stock via the scan flow; unit and name are product fields, quantity is a whole number (default 1). Handle "delete or keep at 0" prompt when quantity reaches 0.
-- Overview: group by storage location, sort by expiry date or name, search, filter by expired / expiring soon / long-lasting.
+- Overview: one row per product (total quantity + status dot), search, sort and filter as icon dropdowns next to the search bar, FAB with add/remove to `/scan?mode=`. Product detail handles per-batch +/−, moving batches and adding stock.
+- Show errors via `NotificationService` (red, dismissible `ion-toast`), never inline.
 - UI strings via `ngx-translate` (EN, DE); no hardcoded text.
 - Barcode scanning with `@capacitor-mlkit/barcode-scanning` behind a service.
 - Use bearer-token auth with Google sign-in; store tokens securely, not in plain localStorage.

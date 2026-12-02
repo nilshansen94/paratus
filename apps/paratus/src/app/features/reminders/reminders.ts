@@ -9,29 +9,31 @@ import {
 } from '@angular/core';
 import {
   IonButton,
+  IonContent,
   IonInput,
   IonItem,
   IonLabel,
   IonList,
   IonNote,
   IonSpinner,
-  IonText,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MAX_REMINDER_LEAD_TIMES } from '@paratus/shared';
 import { textOf } from '../ionic-events';
+import { PageHeader } from '../page-header/page-header';
 
 @Component({
   selector: 'app-reminders',
   imports: [
     IonButton,
+    IonContent,
     IonInput,
     IonItem,
     IonLabel,
     IonList,
     IonNote,
     IonSpinner,
-    IonText,
+    PageHeader,
     TranslatePipe,
   ],
   templateUrl: './reminders.html',
@@ -42,10 +44,9 @@ export class Reminders {
   /** Saved lead times in days before expiry. */
   readonly leadTimesDays = input<number[]>([]);
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
   readonly save = output<number[]>();
+  readonly back = output<void>();
 
   protected readonly textOf = textOf;
   protected readonly maxLeadTimes = MAX_REMINDER_LEAD_TIMES;

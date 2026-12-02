@@ -1,0 +1,11 @@
+<app-page-header title="settings.title" />
+<ion-content>
+  <ion-list>
+    @for (entry of entries; track entry.id) {
+    <ion-item button detail (click)="entrySelected.emit(entry.id)">
+      <ion-icon slot="start" [name]="entry.icon" />
+      <ion-label>{{ 'settings.entries.' + entry.id | translate }}</ion-label>
+    </ion-item>
+    }
+  </ion-list>
+</ion-content>

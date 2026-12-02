@@ -16,7 +16,3 @@ export const Default: Story = {};
 export const Empty: Story = { args: { batches: [] } };
 
 export const Loading: Story = { args: { batches: [], loading: true } };
-
-export const WithError: Story = {
-  args: { batches: [], error: 'errors.network' },
-};

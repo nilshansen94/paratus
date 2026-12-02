@@ -4,6 +4,7 @@ import {
   buttonByText,
   choose,
   host,
+  isDisabled,
   settle,
   typeInto,
 } from '../../../testing/dom';
@@ -84,8 +85,23 @@ describe('StockAdd', () => {
     );
   });
 
+  it('disables all fields while no product is selected', async () => {
+    const { fixture, saved } = setup(PANTRY.id);
+    fixture.componentRef.setInput('product', null);
+    await settle(fixture);
+
+    const fields = host(fixture).querySelectorAll<HTMLElement>(
+      'ion-select, ion-input',
+    );
+    expect(fields).toHaveLength(3);
+    fields.forEach((field) => expect(isDisabled(field)).toBe(true));
+    expect(isDisabled(buttonByText(host(fixture), 'Add'))).toBe(true);
+    expect(saved).not.toHaveBeenCalled();
+  });
+
   it('renders inside its container', async () => {
     const fixture = TestBed.createComponent(StockAddContainer);
+    fixture.componentRef.setInput('productId', 'product-1');
     await settle(fixture);
 
     expect(host(fixture).querySelector('app-stock-add')).not.toBeNull();

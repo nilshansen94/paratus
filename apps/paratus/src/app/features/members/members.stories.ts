@@ -12,10 +12,7 @@ export default meta;
 type Story = StoryObj<Members>;
 
 export const AdminWithInvite: Story = {
-  args: {
-    inviteLink: 'https://paratus.example/invite/abc123',
-    inviteValidUntil: '2026-12-09',
-  },
+  args: { inviteValidUntil: '2026-12-09' },
 };
 
 export const AdminWithoutInvite: Story = {};
@@ -34,7 +31,5 @@ export const LastAdminDeletesHousehold: Story = {
 };
 
 export const Loading: Story = { args: { loading: true } };
-
-export const WithError: Story = { args: { error: 'errors.generic' } };
 
 export const Empty: Story = { args: { members: [] } };

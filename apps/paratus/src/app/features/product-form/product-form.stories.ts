@@ -25,7 +25,3 @@ export const CorrectionAsMember: Story = {
 export const Saving: Story = {
   args: { product: RICE, isAdmin: true, loading: true },
 };
-
-export const WithError: Story = {
-  args: { barcode: '4001234567890', error: 'errors.generic' },
-};

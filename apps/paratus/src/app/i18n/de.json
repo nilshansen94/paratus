@@ -3,7 +3,9 @@
     "loading": "Wird geladen",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "remove": "Entfernen"
+    "remove": "Entfernen",
+    "close": "Schließen",
+    "back": "Zurück"
   },
   "units": {
     "g": "g",
@@ -46,11 +48,8 @@
     "title": "Mitglieder",
     "empty": "Keine Mitglieder gefunden.",
     "remove": "Entfernen",
-    "inviteHeading": "Einladungslink",
     "inviteValidUntil": "Gültig bis {{date}}",
     "copyInvite": "Link kopieren",
-    "newInvite": "Neuen Link erstellen",
-    "createInvite": "Einladungslink erstellen",
     "leaveHeading": "Haushalt verlassen",
     "leaveBlocked": "Du bist der letzte Admin. Entferne zuerst alle anderen Mitglieder, bevor du gehst.",
     "deleteHouseholdConfirm": "Du bist das letzte Mitglied. Wenn du gehst, werden der Haushalt und alle Vorräte gelöscht.",
@@ -60,8 +59,6 @@
   "stockOverview": {
     "search": "Produkte suchen",
     "sortLabel": "Sortieren nach",
-    "sortExpiry": "MHD",
-    "sortName": "Name",
     "filterLabel": "Filter",
     "filter": {
       "all": "Alle",
@@ -72,7 +69,14 @@
     "empty": "Dein Vorrat ist leer.",
     "scan": "Produkt scannen",
     "noMatches": "Keine Einträge passen zu Suche oder Filter.",
-    "refill": "Leer – nachkaufen"
+    "refill": "Leer – nachkaufen",
+    "sort": {
+      "expiry": "MHD",
+      "name": "Name"
+    },
+    "fab": "Vorrat ändern",
+    "addStock": "Vorrat hinzufügen",
+    "removeStock": "Vorrat entnehmen"
   },
   "scan": {
     "title": {
@@ -84,7 +88,8 @@
     "manualLabel": "Barcode manuell eingeben",
     "manualPlaceholder": "z. B. 4001234567890",
     "lookup": "Suchen",
-    "withoutBarcode": "Produkt ohne Barcode anlegen"
+    "withoutBarcode": "Produkt ohne Barcode anlegen",
+    "chooseFromStock": "Produkt aus Vorrat wählen"
   },
   "productForm": {
     "titleNew": "Neues Produkt",
@@ -133,8 +138,7 @@
     "moveTarget": "Vorrat verschieben nach",
     "confirmDelete": "Lagerort löschen",
     "newName": "Neuer Lagerort",
-    "add": "Lagerort hinzufügen",
-    "moveHeading": "Einzelne Einträge verschieben"
+    "add": "Lagerort hinzufügen"
   },
   "reminders": {
     "title": "Ablauf-Erinnerungen",
@@ -155,5 +159,35 @@
     "deleteConfirm": "Möchtest du dein Profil wirklich löschen?",
     "confirmDelete": "Ja, löschen",
     "delete": "Profil löschen"
+  },
+  "nav": {
+    "stock": "Vorrat",
+    "settings": "Einstellungen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "entries": {
+      "members": "Mitglieder",
+      "profile": "Profil",
+      "reminders": "Ablauf-Erinnerungen",
+      "storage-locations": "Lagerorte"
+    }
+  },
+  "productDetail": {
+    "title": "Produkt",
+    "stockHeading": "Vorrat",
+    "empty": "Kein Vorrat von diesem Produkt.",
+    "addStock": "Vorrat hinzufügen",
+    "increase": "Eins hinzufügen",
+    "decrease": "Eins entfernen",
+    "brand": "Marke",
+    "quantityText": "Packungsgröße",
+    "nutriScore": "Nutri-Score",
+    "allergens": "Allergene",
+    "ingredients": "Zutaten",
+    "zeroTitle": "Nichts mehr da",
+    "zeroHint": "Der Eintrag ({{date}}, {{location}}) steht dann bei 0. Löschen oder als Nachkauf-Hinweis behalten?",
+    "deleteEntry": "Eintrag löschen",
+    "keepEntry": "Bei 0 behalten"
   }
 }

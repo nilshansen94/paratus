@@ -3,7 +3,9 @@
     "loading": "Loading",
     "cancel": "Cancel",
     "save": "Save",
-    "remove": "Remove"
+    "remove": "Remove",
+    "close": "Close",
+    "back": "Back"
   },
   "units": {
     "g": "g",
@@ -46,11 +48,8 @@
     "title": "Members",
     "empty": "No members found.",
     "remove": "Remove",
-    "inviteHeading": "Invite link",
     "inviteValidUntil": "Valid until {{date}}",
     "copyInvite": "Copy link",
-    "newInvite": "Create new link",
-    "createInvite": "Create invite link",
     "leaveHeading": "Leave household",
     "leaveBlocked": "You are the last admin. Remove all other members before you leave.",
     "deleteHouseholdConfirm": "You are the last member. Leaving deletes the household and all its stock.",
@@ -60,8 +59,6 @@
   "stockOverview": {
     "search": "Search products",
     "sortLabel": "Sort by",
-    "sortExpiry": "Expiry date",
-    "sortName": "Name",
     "filterLabel": "Filter",
     "filter": {
       "all": "All",
@@ -72,7 +69,14 @@
     "empty": "Your stock is empty.",
     "scan": "Scan a product",
     "noMatches": "No entries match your search or filter.",
-    "refill": "Empty – refill"
+    "refill": "Empty – refill",
+    "sort": {
+      "expiry": "Expiry date",
+      "name": "Name"
+    },
+    "fab": "Change stock",
+    "addStock": "Add stock",
+    "removeStock": "Remove stock"
   },
   "scan": {
     "title": {
@@ -84,7 +88,8 @@
     "manualLabel": "Enter barcode manually",
     "manualPlaceholder": "e.g. 4001234567890",
     "lookup": "Look up",
-    "withoutBarcode": "Add product without barcode"
+    "withoutBarcode": "Add product without barcode",
+    "chooseFromStock": "Choose product from stock"
   },
   "productForm": {
     "titleNew": "New product",
@@ -133,8 +138,7 @@
     "moveTarget": "Move stock to",
     "confirmDelete": "Delete location",
     "newName": "New location",
-    "add": "Add location",
-    "moveHeading": "Move single entries"
+    "add": "Add location"
   },
   "reminders": {
     "title": "Expiry reminders",
@@ -155,5 +159,35 @@
     "deleteConfirm": "Do you really want to delete your profile?",
     "confirmDelete": "Yes, delete",
     "delete": "Delete profile"
+  },
+  "nav": {
+    "stock": "Stock",
+    "settings": "Settings"
+  },
+  "settings": {
+    "title": "Settings",
+    "entries": {
+      "members": "Members",
+      "profile": "Profile",
+      "reminders": "Expiry reminders",
+      "storage-locations": "Storage locations"
+    }
+  },
+  "productDetail": {
+    "title": "Product",
+    "stockHeading": "Stock",
+    "empty": "No stock of this product.",
+    "addStock": "Add stock",
+    "increase": "Add one",
+    "decrease": "Remove one",
+    "brand": "Brand",
+    "quantityText": "Package size",
+    "nutriScore": "Nutri-Score",
+    "allergens": "Allergens",
+    "ingredients": "Ingredients",
+    "zeroTitle": "Nothing left",
+    "zeroHint": "The entry ({{date}}, {{location}}) will be at 0. Delete it or keep it as a refill hint?",
+    "deleteEntry": "Delete entry",
+    "keepEntry": "Keep at 0"
   }
 }

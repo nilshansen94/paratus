@@ -9,12 +9,12 @@ import {
 } from '@angular/core';
 import {
   IonButton,
+  IonContent,
   IonInput,
   IonNote,
   IonSelect,
   IonSelectOption,
   IonSpinner,
-  IonText,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
@@ -24,6 +24,7 @@ import {
   expiryDateSchema,
 } from '@paratus/shared';
 import { selectedOf, textOf } from '../ionic-events';
+import { PageHeader } from '../page-header/page-header';
 
 export interface StockAddValue {
   locationId: string;
@@ -35,12 +36,13 @@ export interface StockAddValue {
   selector: 'app-stock-add',
   imports: [
     IonButton,
+    IonContent,
     IonInput,
     IonNote,
     IonSelect,
     IonSelectOption,
     IonSpinner,
-    IonText,
+    PageHeader,
     TranslatePipe,
   ],
   templateUrl: './stock-add.html',
@@ -53,8 +55,6 @@ export class StockAdd {
   /** Last-used location of this device, preselected if still available. */
   readonly defaultLocationId = input<string | null>(null);
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
   readonly save = output<StockAddValue>();
   readonly cancelled = output<void>();
@@ -84,6 +84,7 @@ export class StockAdd {
     const locationId = this.locationId();
     if (
       this.loading() ||
+      this.product() === null ||
       locationId === null ||
       !this.expiryValid() ||
       !this.quantityValid()

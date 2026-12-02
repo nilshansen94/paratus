@@ -8,20 +8,20 @@ import {
 } from '@angular/core';
 import {
   IonButton,
+  IonContent,
   IonInput,
   IonItem,
   IonLabel,
   IonList,
-  IonListHeader,
   IonNote,
   IonSelect,
   IonSelectOption,
   IonSpinner,
-  IonText,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StockBatchDetail, StorageLocation } from '@paratus/shared';
 import { selectedOf, textOf } from '../ionic-events';
+import { PageHeader } from '../page-header/page-header';
 
 export interface DeleteLocationValue {
   locationId: string;
@@ -29,25 +29,20 @@ export interface DeleteLocationValue {
   targetLocationId: string | null;
 }
 
-export interface MoveBatchValue {
-  batchId: string;
-  locationId: string;
-}
-
 @Component({
   selector: 'app-storage-locations',
   imports: [
     IonButton,
+    IonContent,
     IonInput,
     IonItem,
     IonLabel,
     IonList,
-    IonListHeader,
     IonNote,
     IonSelect,
     IonSelectOption,
     IonSpinner,
-    IonText,
+    PageHeader,
     TranslatePipe,
   ],
   templateUrl: './storage-locations.html',
@@ -56,14 +51,13 @@ export interface MoveBatchValue {
 })
 export class StorageLocations {
   readonly locations = input<StorageLocation[]>([]);
+  /** Needed to detect whether a location to delete still holds stock. */
   readonly batches = input<StockBatchDetail[]>([]);
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
   readonly addLocation = output<string>();
   readonly deleteLocation = output<DeleteLocationValue>();
-  readonly moveBatch = output<MoveBatchValue>();
+  readonly back = output<void>();
 
   protected readonly textOf = textOf;
   protected readonly selectedOf = selectedOf;
@@ -119,11 +113,5 @@ export class StorageLocations {
       targetLocationId: this.deletingHasStock() ? this.targetId() : null,
     });
     this.cancelDelete();
-  }
-
-  protected move(batch: StockBatchDetail, locationId: string): void {
-    if (locationId !== '' && locationId !== batch.locationId) {
-      this.moveBatch.emit({ batchId: batch.id, locationId });
-    }
   }
 }

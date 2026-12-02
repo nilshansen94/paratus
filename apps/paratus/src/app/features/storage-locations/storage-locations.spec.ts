@@ -88,18 +88,12 @@ describe('StorageLocations', () => {
     });
   });
 
-  it('moves a single batch to another location', async () => {
+  it('does not offer moving single batches', async () => {
     const fixture = setup();
-    const moved = vi.fn();
-    fixture.componentInstance.moveBatch.subscribe(moved);
     await settle(fixture);
 
-    await choose(fixture, 'ion-list:last-of-type ion-select', CELLAR.id, 0);
-
-    expect(moved).toHaveBeenCalledWith({
-      batchId: BATCHES[0].id,
-      locationId: CELLAR.id,
-    });
+    expect(host(fixture).querySelector('ion-list-header')).toBeNull();
+    expect(host(fixture).querySelectorAll('ion-select')).toHaveLength(0);
   });
 
   it('renders inside its container', async () => {

@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import {
   IonButton,
+  IonContent,
   IonItem,
   IonLabel,
   IonList,
@@ -16,17 +17,20 @@ import {
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Role } from '@paratus/shared';
+import { PageHeader } from '../page-header/page-header';
 
 @Component({
   selector: 'app-profile',
   imports: [
     IonButton,
+    IonContent,
     IonItem,
     IonLabel,
     IonList,
     IonNote,
     IonSpinner,
     IonText,
+    PageHeader,
     TranslatePipe,
   ],
   templateUrl: './profile.html',
@@ -42,10 +46,9 @@ export class Profile {
   /** True if deleting the profile also deletes the household. */
   readonly householdWillBeDeleted = input(false);
   readonly loading = input(false);
-  /** Translation key of the error to show. */
-  readonly error = input<string | null>(null);
 
   readonly signOut = output<void>();
+  readonly back = output<void>();
   readonly deleteProfile = output<void>();
 
   protected readonly confirming = signal(false);
