@@ -61,6 +61,7 @@
     "leave": "Leave household"
   },
   "stockOverview": {
+    "location": "Location",
     "search": "Search products",
     "sortLabel": "Sort by",
     "filterLabel": "Filter",

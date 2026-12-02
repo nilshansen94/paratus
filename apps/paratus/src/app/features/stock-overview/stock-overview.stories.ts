@@ -1,11 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/angular';
-import { BATCHES } from '../../../testing/fixtures';
+import { BATCHES, LOCATIONS } from '../../../testing/fixtures';
 import { StockOverview } from './stock-overview';
 
 const meta: Meta<StockOverview> = {
   component: StockOverview,
   title: 'Views/StockOverview',
-  args: { batches: BATCHES },
+  args: {
+    batches: BATCHES,
+    locations: LOCATIONS,
+    selectedLocationId: LOCATIONS[1].id,
+  },
 };
 export default meta;
 

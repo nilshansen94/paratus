@@ -67,12 +67,32 @@
   </ng-template>
 </ion-popover>
 
+<div class="location-bar">
+  <ion-select
+    class="location-select"
+    fill="solid"
+    interface="popover"
+    color="primary"
+    [label]="'stockOverview.location' | translate"
+    labelPlacement="stacked"
+    [value]="selectedLocationId()"
+    (ionChange)="locationSelected.emit(selectedOf($event))"
+  >
+    <ion-icon slot="start" name="location" aria-hidden="true" />
+    @for (location of locations(); track location.id) {
+    <ion-select-option [value]="location.id">{{
+      location.name
+    }}</ion-select-option>
+    }
+  </ion-select>
+</div>
+
 <ion-content>
   @if (loading()) {
   <div class="ion-padding">
     <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
   </div>
-  } @else if (batches().length === 0) {
+  } @else if (locationBatches().length === 0) {
   <div class="empty ion-padding">
     <p>{{ 'stockOverview.empty' | translate }}</p>
     <ion-button (click)="scanRequested.emit('add')">

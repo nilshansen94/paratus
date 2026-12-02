@@ -10,7 +10,10 @@ import { StockOverviewService } from './stock-overview-service';
   imports: [StockOverview],
   template: `<app-stock-overview
     [batches]="service.batches()"
+    [locations]="service.locations()"
+    [selectedLocationId]="service.selectedLocationId()"
     [loading]="service.loading()"
+    (locationSelected)="service.selectLocation($event)"
     (productSelected)="openProduct($event)"
     (scanRequested)="openScan($event)"
   />`,

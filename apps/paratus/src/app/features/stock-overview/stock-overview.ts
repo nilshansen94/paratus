@@ -21,6 +21,8 @@ import {
   IonPopover,
   IonSearchbar,
   IonSpinner,
+  IonSelect,
+  IonSelectOption,
   IonText,
   IonToolbar,
 } from '@ionic/angular';
@@ -30,11 +32,12 @@ import {
   ExpiryStatus,
   ProductStockSummary,
   StockBatchDetail,
+  StorageLocation,
   summarizeStockByProduct,
 } from '@paratus/shared';
 import { addIcons } from 'ionicons';
-import { add, checkmark, funnel, remove, swapVertical } from 'ionicons/icons';
-import { textOf } from '../ionic-events';
+import { add, checkmark, funnel, location, remove, swapVertical } from 'ionicons/icons';
+import { selectedOf, textOf } from '../ionic-events';
 import { ScanMode } from '../scan/scan';
 
 export type StockSort = 'expiry' | 'name';
@@ -57,6 +60,8 @@ export type StockFilter = 'all' | ExpiryStatus;
     IonPopover,
     IonSearchbar,
     IonSpinner,
+    IonSelect,
+    IonSelectOption,
     IonText,
     IonToolbar,
     TranslatePipe,
@@ -67,13 +72,17 @@ export type StockFilter = 'all' | ExpiryStatus;
 })
 export class StockOverview {
   readonly batches = input<StockBatchDetail[]>([]);
+  readonly locations = input<StorageLocation[]>([]);
+  readonly selectedLocationId = input<string | null>(null);
   readonly loading = input(false);
 
+  readonly locationSelected = output<string>();
   readonly productSelected = output<string>();
   /** Plus (add) or minus (remove) was chosen in the floating action menu. */
   readonly scanRequested = output<ScanMode>();
 
   protected readonly textOf = textOf;
+  protected readonly selectedOf = selectedOf;
   protected readonly sorts: readonly StockSort[] = ['expiry', 'name'];
   protected readonly filters: readonly StockFilter[] = [
     'all',
@@ -82,6 +91,14 @@ export class StockOverview {
   protected readonly query = signal('');
   protected readonly sort = signal<StockSort>('expiry');
   protected readonly filter = signal<StockFilter>('all');
+
+  /** Strict separation: only batches of the selected location are shown. */
+  protected readonly locationBatches = computed(() => {
+    const locationId = this.selectedLocationId();
+    return locationId === null
+      ? this.batches()
+      : this.batches().filter((batch) => batch.locationId === locationId);
+  });
 
   protected readonly products = computed<ProductStockSummary[]>(() => {
     const query = this.query().trim().toLowerCase();
@@ -99,7 +116,7 @@ export class StockOverview {
       }
       return a.product.name.localeCompare(b.product.name);
     };
-    return summarizeStockByProduct(this.batches())
+    return summarizeStockByProduct(this.locationBatches())
       .filter(
         ({ product, statuses }) =>
           (filter === 'all' || statuses.includes(filter)) &&
@@ -111,6 +128,6 @@ export class StockOverview {
   });
 
   constructor() {
-    addIcons({ add, checkmark, funnel, remove, swapVertical });
+    addIcons({ add, checkmark, funnel, location, remove, swapVertical });
   }
 }

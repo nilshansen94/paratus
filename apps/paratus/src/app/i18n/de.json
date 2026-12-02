@@ -61,6 +61,7 @@
     "leave": "Haushalt verlassen"
   },
   "stockOverview": {
+    "location": "Lagerort",
     "search": "Produkte suchen",
     "sortLabel": "Sortieren nach",
     "filterLabel": "Filter",

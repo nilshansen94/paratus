@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BATCHES } from '../../../testing/fixtures';
+import { BATCHES, FREEZER, LOCATIONS, PANTRY } from '../../../testing/fixtures';
 import { host, settle, typeInto } from '../../../testing/dom';
 import { provideViewTesting } from '../../../testing/providers';
 import { StockOverview } from './stock-overview';
@@ -32,9 +32,11 @@ describe('StockOverview', () => {
     TestBed.configureTestingModule({ providers: provideViewTesting() });
   });
 
-  async function setup(batches = BATCHES) {
+  async function setup(batches = BATCHES, locationId: string | null = null) {
     const fixture = TestBed.createComponent(StockOverview);
     fixture.componentRef.setInput('batches', batches);
+    fixture.componentRef.setInput('locations', LOCATIONS);
+    fixture.componentRef.setInput('selectedLocationId', locationId);
     await settle(fixture);
     return fixture;
   }
@@ -52,6 +54,30 @@ describe('StockOverview', () => {
       '3 kg',
     );
     expect(rows[1].querySelector('.dot.expiring-soon')).not.toBeNull();
+  });
+
+  it('shows only products of the selected location', async () => {
+    const fixture = await setup(BATCHES, FREEZER.id);
+
+    expect(itemNames(host(fixture))).toEqual(['Frozen Peas']);
+    const select = host(fixture).querySelector('ion-select');
+    expect(select?.querySelectorAll('ion-select-option')).toHaveLength(
+      LOCATIONS.length,
+    );
+  });
+
+  it('emits the chosen location', async () => {
+    const fixture = await setup(BATCHES, FREEZER.id);
+    const selected = vi.fn();
+    fixture.componentInstance.locationSelected.subscribe(selected);
+
+    host(fixture)
+      .querySelector('ion-select')
+      ?.dispatchEvent(
+        new CustomEvent('ionChange', { detail: { value: PANTRY.id } }),
+      );
+
+    expect(selected).toHaveBeenCalledWith(PANTRY.id);
   });
 
   it('shows no dot and a refill hint for products without stock', async () => {

@@ -37,3 +37,17 @@ ion-searchbar {
     background: var(--ion-color-success);
   }
 }
+
+.location-bar {
+  background: var(--ion-color-primary-tint);
+}
+
+.location-select {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  --label-color: var(--ion-color-primary-contrast);
+  --border-radius: 8px;
+  --highlight-color-focused: var(--ion-color-primary-contrast);
+  color: var(--ion-color-primary-contrast);
+  font-weight: 600;
+}
