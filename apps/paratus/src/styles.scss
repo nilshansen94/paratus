@@ -20,7 +20,8 @@ app-root {
  * presentational component inside it must not add a box, so that
  * `ion-header`/`ion-content`/`ion-footer` are direct flex children.
  */
-.ion-page > :where(:not(ion-header, ion-content, ion-footer, ion-tabs)) {
+.ion-page:not(ion-app)
+  > :where(:not(ion-header, ion-content, ion-footer, ion-tabs)) {
   display: contents;
 }
 
