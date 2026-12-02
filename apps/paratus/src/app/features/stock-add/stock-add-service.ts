@@ -1,6 +1,7 @@
-import { Service, inject, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { Product, StorageLocation } from '@paratus/shared';
-import { StockApi, errorKeyOf } from '../../core/stock-api';
+import { errorKeyOf, StockApi } from '../../core/api';
+import { StockApi } from '../../core/stock-api';
 import { StockAddValue } from './stock-add';
 
 const LAST_LOCATION_KEY = 'paratus.lastStorageLocationId';

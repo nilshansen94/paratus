@@ -5,6 +5,7 @@ import {
   input,
   linkedSignal,
   output,
+  signal,
 } from '@angular/core';
 import {
   IonButton,
@@ -21,9 +22,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import {
   Product,
   ProductScope,
-  UNITS,
-  Unit,
   productScopeSchema,
+  Unit,
+  UNITS,
   unitSchema,
 } from '@paratus/shared';
 import { selectedOf, textOf } from '../ionic-events';
@@ -60,6 +61,8 @@ export class ProductForm {
 
   readonly save = output<ProductFormValue>();
   readonly cancelled = output<void>();
+  /** Only offered to admins when correcting an existing product. */
+  readonly deleteProduct = output<void>();
 
   protected readonly textOf = textOf;
   protected readonly selectedOf = selectedOf;
@@ -76,6 +79,7 @@ export class ProductForm {
     () => this.product()?.scope ?? 'global',
   );
 
+  protected readonly confirmingDelete = signal(false);
   protected readonly isCorrection = computed(() => this.product() !== null);
   /** Only admins may correct existing product data. */
   protected readonly readOnly = computed(
@@ -88,6 +92,11 @@ export class ProductForm {
       this.name().trim().length > 0 &&
       this.unit() !== null,
   );
+
+  protected confirmDelete(): void {
+    this.confirmingDelete.set(false);
+    this.deleteProduct.emit();
+  }
 
   protected setUnit(value: string): void {
     const parsed = unitSchema.safeParse(value);

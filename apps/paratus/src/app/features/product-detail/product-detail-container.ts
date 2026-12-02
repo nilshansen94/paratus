@@ -17,9 +17,11 @@ import { ProductDetailService } from './product-detail-service';
     [product]="service.product()"
     [batches]="service.batches()"
     [locations]="service.locations()"
+    [isAdmin]="service.isAdmin()"
     [loading]="service.loading()"
     (back)="back()"
     (addStock)="addStock()"
+    (editProduct)="editProduct()"
     (changeQuantity)="service.changeQuantity($event.batchId, $event.quantity)"
     (deleteBatch)="service.deleteBatch($event)"
     (moveBatch)="service.moveBatch($event.batchId, $event.locationId)"
@@ -45,5 +47,11 @@ export class ProductDetailContainer {
 
   protected addStock(): void {
     void this.router.navigate(['/stock', this.productId(), 'add']);
+  }
+
+  protected editProduct(): void {
+    void this.router.navigate(['/product-form'], {
+      queryParams: { productId: this.productId() },
+    });
   }
 }

@@ -1,28 +1,18 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
 import {
   CreateStockBatchRequest,
   Product,
-  StockBatchDetail,
-  StorageLocation,
-  UpdateStockBatchRequest,
   productSchema,
+  StockBatchDetail,
   stockBatchDetailSchema,
+  StorageLocation,
   storageLocationSchema,
+  UpdateStockBatchRequest,
 } from '@paratus/shared';
 import { firstValueFrom } from 'rxjs';
 import { z } from 'zod';
-
-const API = '/api/v1';
-
-/** Maps a failed request to the translation key shown in the error toast. */
-export function errorKeyOf(error: unknown): string {
-  if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) return 'errors.network';
-    if (error.status === 403) return 'errors.forbidden';
-  }
-  return 'errors.generic';
-}
+import { API } from './api';
 
 /** Typed client for the stock-related endpoints of the backend. Responses are validated with the shared zod schemas. */
 @Service()

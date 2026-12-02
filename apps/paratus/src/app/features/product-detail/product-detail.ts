@@ -65,9 +65,12 @@ export class ProductDetail {
   readonly batches = input<StockBatchDetail[]>([]);
   readonly locations = input<StorageLocation[]>([]);
   readonly loading = input(false);
+  /** Only admins may correct product data. */
+  readonly isAdmin = input(false);
 
   readonly back = output<void>();
   readonly addStock = output<void>();
+  readonly editProduct = output<void>();
   readonly changeQuantity = output<ChangeQuantityValue>();
   readonly deleteBatch = output<string>();
   readonly moveBatch = output<MoveBatchValue>();

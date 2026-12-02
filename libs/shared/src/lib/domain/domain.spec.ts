@@ -1,15 +1,20 @@
 import {
-  StockBatchDetail,
-  UNITS,
-  summarizeStockByProduct,
   expiryDateSchema,
   getExpiryStatus,
   memberSchema,
   productSchema,
   reminderLeadTimesSchema,
+  StockBatchDetail,
   stockBatchSchema,
+  summarizeStockByProduct,
+  UNITS,
 } from './index';
-import { updateStockBatchRequestSchema } from '../api';
+import {
+  createHouseholdRequestSchema,
+  createProductRequestSchema,
+  updateProductRequestSchema,
+  updateStockBatchRequestSchema,
+} from '../api';
 
 const uuid = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
 
@@ -150,5 +155,23 @@ describe('updateStockBatchRequestSchema', () => {
     expect(
       updateStockBatchRequestSchema.safeParse({ quantity: -1 }).success,
     ).toBe(false);
+  });
+});
+
+describe('request schemas', () => {
+  it('defaults product scope to global and rejects empty updates', () => {
+    expect(
+      createProductRequestSchema.parse({ name: 'Rice', unit: 'kg' }).scope,
+    ).toBe('global');
+    expect(updateProductRequestSchema.safeParse({}).success).toBe(false);
+    expect(
+      updateProductRequestSchema.safeParse({ category: null }).success,
+    ).toBe(true);
+  });
+
+  it('requires a household name', () => {
+    expect(createHouseholdRequestSchema.safeParse({ name: ' ' }).success).toBe(
+      false,
+    );
   });
 });

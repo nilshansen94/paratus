@@ -72,5 +72,31 @@
     <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
       {{ 'common.cancel' | translate }}
     </ion-button>
+
+    @if (isCorrection() && isAdmin()) { @if (confirmingDelete()) {
+    <ion-note color="danger"
+      >{{ 'productForm.deleteConfirm' | translate }}</ion-note
+    >
+    <ion-button expand="block" color="danger" (click)="confirmDelete()">
+      {{ 'productForm.confirmDelete' | translate }}
+    </ion-button>
+    <ion-button
+      expand="block"
+      fill="clear"
+      (click)="confirmingDelete.set(false)"
+    >
+      {{ 'common.cancel' | translate }}
+    </ion-button>
+    } @else {
+    <ion-button
+      expand="block"
+      fill="outline"
+      color="danger"
+      [disabled]="loading()"
+      (click)="confirmingDelete.set(true)"
+    >
+      {{ 'productForm.delete' | translate }}
+    </ion-button>
+    } }
   </section>
 </ion-content>

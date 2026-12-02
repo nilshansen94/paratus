@@ -26,7 +26,11 @@
   "errors": {
     "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "network": "Keine Verbindung zum Server.",
-    "forbidden": "Dazu hast du keine Berechtigung."
+    "forbidden": "Dazu hast du keine Berechtigung.",
+    "unauthorized": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "notFound": "Der Eintrag wurde nicht gefunden.",
+    "conflict": "Das ist gerade nicht möglich, z. B. weil noch verknüpfte Daten existieren.",
+    "inviteExpired": "Dieser Einladungslink ist abgelaufen."
   },
   "login": {
     "title": "Willkommen bei Paratus",
@@ -103,7 +107,10 @@
     "scopes": {
       "global": "Global (alle Haushalte)",
       "household": "Nur mein Haushalt"
-    }
+    },
+    "delete": "Produkt löschen",
+    "deleteConfirm": "Dieses Produkt für alle löschen, die es sehen können? Produkte mit Bestand können nicht gelöscht werden.",
+    "confirmDelete": "Ja, löschen"
   },
   "stockAdd": {
     "title": "Zum Vorrat hinzufügen",
@@ -188,6 +195,7 @@
     "zeroTitle": "Nichts mehr da",
     "zeroHint": "Der Eintrag ({{date}}, {{location}}) steht dann bei 0. Löschen oder als Nachkauf-Hinweis behalten?",
     "deleteEntry": "Eintrag löschen",
-    "keepEntry": "Bei 0 behalten"
+    "keepEntry": "Bei 0 behalten",
+    "edit": "Produkt bearbeiten"
   }
 }

@@ -1,10 +1,13 @@
-import { Service, inject, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { Product, StockBatchDetail, StorageLocation } from '@paratus/shared';
-import { StockApi, errorKeyOf } from '../../core/stock-api';
+import { errorKeyOf, StockApi } from '../../core/api';
+import { SessionService } from '../../core/session-service';
+import { StockApi } from '../../core/stock-api';
 
 @Service()
 export class ProductDetailService {
   private readonly api = inject(StockApi);
+  private readonly session = inject(SessionService);
   private productId: string | null = null;
 
   private readonly productState = signal<Product | null>(null);
@@ -17,6 +20,7 @@ export class ProductDetailService {
   /** Batches of the current product only. */
   readonly batches = this.batchesState.asReadonly();
   readonly locations = this.locationsState.asReadonly();
+  readonly isAdmin = this.session.isAdmin;
   readonly loading = this.loadingState.asReadonly();
   /** Translation key of the last error, `null` if none. */
   readonly error = this.errorState.asReadonly();

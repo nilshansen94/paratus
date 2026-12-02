@@ -1,6 +1,7 @@
-import { Service, inject, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { StockBatchDetail } from '@paratus/shared';
-import { StockApi, errorKeyOf } from '../../core/stock-api';
+import { errorKeyOf, StockApi } from '../../core/api';
+import { StockApi } from '../../core/stock-api';
 
 @Service()
 export class StockOverviewService {

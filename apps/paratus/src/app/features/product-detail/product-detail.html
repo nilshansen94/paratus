@@ -7,6 +7,11 @@
       {{ 'units.' + current.unit | translate }} @if (current.category) { · {{
       current.category }} }
     </p>
+    @if (isAdmin()) {
+    <ion-button fill="outline" size="small" (click)="editProduct.emit()">
+      {{ 'productDetail.edit' | translate }}
+    </ion-button>
+    }
   </section>
 
   @if (facts().length > 0) {

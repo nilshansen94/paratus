@@ -7,7 +7,12 @@ import { ProfileService } from './profile-service';
 @Component({
   selector: 'app-profile-container',
   imports: [Profile],
-  template: `<app-profile (back)="back()" (signOut)="signOut()" />`,
+  template: `<app-profile
+    [displayName]="service.displayName()"
+    [role]="service.role()"
+    (back)="back()"
+    (signOut)="signOut()"
+  />`,
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

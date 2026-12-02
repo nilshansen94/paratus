@@ -1,30 +1,31 @@
-import { Service, computed, signal } from '@angular/core';
+import { computed, Service, signal } from '@angular/core';
+import { Me } from '@paratus/shared';
 
-/** In-memory sign-in and household state used by the route guards. Token storage is added with the auth integration. */
+/** In-memory sign-in state used by the route guards and the HTTP interceptor. Secure token storage is added with the auth integration. */
 @Service()
 export class SessionService {
-  private readonly signedInState = signal(false);
-  private readonly householdIdState = signal<string | null>(null);
+  private readonly tokenState = signal<string | null>(null);
+  private readonly meState = signal<Me | null>(null);
 
-  readonly signedIn = this.signedInState.asReadonly();
-  readonly householdId = this.householdIdState.asReadonly();
-  readonly hasHousehold = computed(() => this.householdIdState() !== null);
+  readonly token = this.tokenState.asReadonly();
+  readonly me = this.meState.asReadonly();
+  readonly signedIn = computed(() => this.tokenState() !== null);
+  readonly userId = computed(() => this.meState()?.id ?? null);
+  readonly householdId = computed(() => this.meState()?.householdId ?? null);
+  readonly hasHousehold = computed(() => this.householdId() !== null);
+  readonly isAdmin = computed(() => this.meState()?.role === 'admin');
 
-  signIn(householdId: string | null): void {
-    this.signedInState.set(true);
-    this.householdIdState.set(householdId);
+  signIn(token: string): void {
+    this.tokenState.set(token);
   }
 
-  joinHousehold(householdId: string): void {
-    this.householdIdState.set(householdId);
-  }
-
-  leaveHousehold(): void {
-    this.householdIdState.set(null);
+  /** Sets the profile after sign-in and updates it after household changes (create, join, leave). */
+  setMe(me: Me): void {
+    this.meState.set(me);
   }
 
   signOut(): void {
-    this.signedInState.set(false);
-    this.householdIdState.set(null);
+    this.tokenState.set(null);
+    this.meState.set(null);
   }
 }

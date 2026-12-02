@@ -26,7 +26,11 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "network": "No connection to the server.",
-    "forbidden": "You are not allowed to do this."
+    "forbidden": "You are not allowed to do this.",
+    "unauthorized": "Your session has expired. Please sign in again.",
+    "notFound": "The requested item was not found.",
+    "conflict": "This is not possible right now, e.g. because related data still exists.",
+    "inviteExpired": "This invite link has expired."
   },
   "login": {
     "title": "Welcome to Paratus",
@@ -103,7 +107,10 @@
     "scopes": {
       "global": "Global (all households)",
       "household": "Only my household"
-    }
+    },
+    "delete": "Delete product",
+    "deleteConfirm": "Delete this product for everyone who can see it? Products with stock cannot be deleted.",
+    "confirmDelete": "Yes, delete"
   },
   "stockAdd": {
     "title": "Add to stock",
@@ -188,6 +195,7 @@
     "zeroTitle": "Nothing left",
     "zeroHint": "The entry ({{date}}, {{location}}) will be at 0. Delete it or keep it as a refill hint?",
     "deleteEntry": "Delete entry",
-    "keepEntry": "Keep at 0"
+    "keepEntry": "Keep at 0",
+    "edit": "Edit product"
   }
 }
