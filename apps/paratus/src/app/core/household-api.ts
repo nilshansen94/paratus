@@ -1,16 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import {
   Household,
+  householdSchema,
   Invite,
+  inviteSchema,
   Me,
   Member,
-  Role,
-  householdSchema,
-  inviteSchema,
-  meSchema,
   memberSchema,
-  sessionResponseSchema,
+  meSchema,
+  Role,
+  sessionResponseSchema
 } from '@paratus/shared';
 import { firstValueFrom } from 'rxjs';
 import { z } from 'zod';

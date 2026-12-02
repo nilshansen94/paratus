@@ -37,6 +37,9 @@
     "subtitle": "Keep track of your household's food supplies.",
     "google": "Sign in with Google"
   },
+  "authCallback": {
+    "signingIn": "Signing you in…"
+  },
   "householdSetup": {
     "title": "Your household",
     "createHeading": "Create a household",

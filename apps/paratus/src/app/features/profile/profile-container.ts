@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { SessionService } from '../../core/session-service';
+import { AuthSession } from '../../core/auth-session';
 import { Profile } from './profile';
 import { ProfileService } from './profile-service';
 
@@ -19,14 +19,14 @@ import { ProfileService } from './profile-service';
 export class ProfileContainer {
   protected readonly service = inject(ProfileService);
   private readonly router = inject(Router);
-  private readonly session = inject(SessionService);
+  private readonly auth = inject(AuthSession);
 
   protected back(): void {
     void this.router.navigate(['/settings']);
   }
 
-  protected signOut(): void {
-    this.session.signOut();
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
     void this.router.navigate(['/login']);
   }
 }

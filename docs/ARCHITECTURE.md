@@ -48,7 +48,7 @@ Every route requires a bearer token and, unless noted, household membership (`@A
 
 | Area              | Endpoints                                                                                                                                                                                                         |
 |-------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Auth              | `POST /dev/sessions` (public, only with `AUTH_DEV_MODE=true`; placeholder for Google sign-in), `GET /me` (user), `GET /health` (public)                                                                           |
+| Auth              | `POST /dev/sessions` (public, only with `AUTH_DEV_MODE=true`), `POST /auth/session-token` (public; needs the better-auth session cookie), `GET /me` (user), `GET /health` (public)                                |
 | Households        | `POST /households` (user; creator becomes admin, default locations Pantry/Freezer), `GET /households/current`, `PATCH /households/current` (admin), `DELETE /households/current` (admin, only if no other member) |
 | Members           | `GET /members`, `PATCH /members/:id` (admin, role), `DELETE /members/:id` (admin), `POST /members/leave`                                                                                                          |
 | Invites           | `POST /invites` (admin; returns the valid invite or creates one valid 7 days), `POST /invites/:token/accept` (user without household; `404` unknown, `410` expired)                                               |
@@ -67,9 +67,25 @@ Every route requires a bearer token and, unless noted, household membership (`@A
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `DATABASE_URL`      | PostgreSQL connection, e.g. `postgres://USER:PASSWORD@HOST:5432/paratus`                                                                                |
 | `AUTH_DEV_MODE`     | `true` enables `POST /dev/sessions` (never in production)                                                                                               |
+| `BETTER_AUTH_SECRET` | Signing/encryption secret, at least 32 characters, e.g. `openssl rand -base64 32` |
+| `BETTER_AUTH_URL`   | Public origin of the app as seen by the browser, e.g. `http://localhost:4200` locally |
+| `AUTH_TRUSTED_ORIGINS` | Comma-separated origins allowed to call `/api/auth`, e.g. `http://localhost:4200` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth client of type "Web application" (required unless `AUTH_DEV_MODE=true`) |
 | `PORT`              | HTTP port (default `3000`)                                                                                                                              |
 | `DATABASE_URL_TEST` | Throwaway database for the backend integration tests (`apps/backend/src/app/api.spec.ts`; the `public` schema is dropped on each run; skipped if unset) |
 
 An external SSD for the database is recommended on the Raspberry Pi (microSD wear).
 
-Not yet implemented: Google sign-in (better-auth), WebSocket events, Open Food Facts lookup, reminders, profile deletion.
+### Google sign-in (better-auth)
+
+better-auth is mounted at `/api/auth/*` (outside `/api/v1`) with the Google provider and the `bearer` plugin only; it uses the `users`, `sessions`, `accounts` and `verifications` tables (migration `BetterAuth1764100000000`). OAuth tokens are stored encrypted. The API accepts only `Authorization: Bearer`; cookies are never accepted on `/api/v1`.
+
+Browser/redirect flow (implemented): the login page calls `POST /api/auth/sign-in/social` and navigates to Google; Google returns to `/api/auth/callback/google`, better-auth sets a session cookie and redirects to `/auth/callback`, which calls `POST /api/v1/auth/session-token` and keeps the returned bearer token (`TokenStore`: Keychain/Keystore on devices, local storage in the browser). The token is restored on app start (`AuthSession.restore`). Native Google sign-in with an ID token (Android/iOS clients) is not implemented yet.
+
+Local setup: put the variables above in `.env` (git-ignored; Nx loads it) and start `nx serve backend` and `nx serve paratus`. In the Google Cloud Console create an OAuth client "Web application" with
+- authorized JavaScript origin `http://localhost:4200`,
+- authorized redirect URI `http://localhost:4200/api/auth/callback/google` (the dev proxy forwards `/api` to the backend on port 3000).
+
+The OAuth consent screen needs the scopes `openid`, `email`, `profile` and, while in "Testing", your Google account as test user. For production add the HTTPS origin and `https://<domain>/api/auth/callback/google`.
+
+Not yet implemented: WebSocket events, Open Food Facts lookup, reminders, profile deletion.

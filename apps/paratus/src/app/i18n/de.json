@@ -37,6 +37,9 @@
     "subtitle": "Behalte die Vorräte deines Haushalts im Blick.",
     "google": "Mit Google anmelden"
   },
+  "authCallback": {
+    "signingIn": "Du wirst angemeldet …"
+  },
   "householdSetup": {
     "title": "Dein Haushalt",
     "createHeading": "Haushalt erstellen",

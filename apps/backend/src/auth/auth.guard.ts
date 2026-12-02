@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ACCESS_KEY, AccessLevel } from './access';
 import { AuthedRequest } from './auth-context';
@@ -21,7 +27,7 @@ export class AuthGuard implements CanActivate {
     if (level === 'public') return true;
 
     const request = context.switchToHttp().getRequest<AuthedRequest>();
-    const match = /^Bearer (\S+)$/.exec(request.headers.authorization ?? '');
+    const match = /^Bearer (\S+)$/i.exec(request.headers.authorization ?? '');
     const authContext = match ? await this.auth.authenticate(match[1]) : null;
     if (!authContext) throw new UnauthorizedException();
     request.auth = authContext;

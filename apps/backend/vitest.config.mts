@@ -13,6 +13,8 @@ export default defineConfig(() => ({
     environment: 'node',
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     passWithNoTests: true,
+    // Integration specs share one throwaway database.
+    fileParallelism: false,
     reporters: ['default'],
     coverage: {
       reportsDirectory: '../../coverage/apps/backend',

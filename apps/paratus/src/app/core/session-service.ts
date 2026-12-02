@@ -1,7 +1,7 @@
 import { computed, Service, signal } from '@angular/core';
 import { Me } from '@paratus/shared';
 
-/** In-memory sign-in state used by the route guards and the HTTP interceptor. Secure token storage is added with the auth integration. */
+/** In-memory sign-in state used by the route guards and the HTTP interceptor. The token is persisted by `TokenStore` (see `AuthSession`). */
 @Service()
 export class SessionService {
   private readonly tokenState = signal<string | null>(null);

@@ -14,6 +14,13 @@ export const appRoutes: Route[] = [
       import('./features/login/login-container').then((m) => m.LoginContainer),
   },
   {
+    path: 'auth/callback',
+    loadComponent: () =>
+      import('./features/auth-callback/auth-callback-container').then(
+        (m) => m.AuthCallbackContainer,
+      ),
+  },
+  {
     path: 'household-setup',
     canActivate: [householdSetupGuard],
     loadComponent: () =>

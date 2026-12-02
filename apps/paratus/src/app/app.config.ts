@@ -1,11 +1,14 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
 import { appRoutes } from './app.routes';
+import { AuthSession } from './core/auth-session';
 import { authInterceptor } from './core/auth.interceptor';
 import { provideI18n } from './i18n/provide-i18n';
 
@@ -16,5 +19,6 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor])),
     provideIonicAngular(),
     provideI18n(),
+    provideAppInitializer(() => inject(AuthSession).restore()),
   ],
 };

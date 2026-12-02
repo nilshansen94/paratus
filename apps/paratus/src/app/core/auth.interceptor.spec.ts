@@ -8,7 +8,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { authInterceptor } from './auth.interceptor';
 import { SessionService } from './session-service';
 
@@ -30,9 +30,10 @@ describe('authInterceptor', () => {
     session = TestBed.inject(SessionService);
   });
 
-  it('adds the bearer token to API requests only', () => {
+  it('adds the bearer token to API and auth requests only', () => {
     session.signIn('abc');
     http.get('/api/v1/members').subscribe();
+    http.post('/api/auth/sign-out', {}).subscribe();
     http.get('https://other.example/data').subscribe();
 
     expect(
@@ -40,6 +41,11 @@ describe('authInterceptor', () => {
         .expectOne('/api/v1/members')
         .request.headers.get('Authorization'),
     ).toBe('Bearer abc');
+    expect(
+      controller
+        .expectOne('/api/auth/sign-out')
+        .request.headers.has('Authorization'),
+    ).toBe(true);
     expect(
       controller
         .expectOne('https://other.example/data')

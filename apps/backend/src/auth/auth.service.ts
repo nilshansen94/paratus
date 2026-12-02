@@ -1,56 +1,65 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { Me, Role } from '@paratus/shared';
 import { AuthContext } from './auth-context';
-import { SessionEntity, UserEntity } from './auth.entities';
+import { Auth } from './better-auth';
 
-const hash = (token: string) =>
-  createHash('sha256').update(token).digest('hex');
+export const BETTER_AUTH = Symbol('BETTER_AUTH');
 
 interface ContextRow {
-  user_id: string;
-  display_name: string;
   household_id: string | null;
   role: Role | null;
 }
 
-/** Session handling. The Google/better-auth integration replaces `createDevSession` and `authenticate`. */
+const bearerHeaders = (token: string) =>
+  new Headers({ authorization: `Bearer ${token}` });
+
+/** Resolves bearer tokens through better-auth and adds the household membership. */
 @Injectable()
 export class AuthService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
-
-  async createDevSession(displayName: string): Promise<string> {
-    const token = randomBytes(32).toString('base64url');
-    await this.dataSource.transaction(async (manager) => {
-      const user = await manager.save(UserEntity, { displayName });
-      await manager.insert(SessionEntity, {
-        tokenHash: hash(token),
-        userId: user.id,
-      });
-    });
-    return token;
-  }
+  constructor(
+    @Inject(BETTER_AUTH) private readonly auth: Auth,
+    @InjectDataSource() private readonly dataSource: DataSource,
+  ) {}
 
   async authenticate(token: string): Promise<AuthContext | null> {
+    const session = await this.auth.api.getSession({
+      headers: bearerHeaders(token),
+    });
+    if (!session) return null;
     const rows: ContextRow[] = await this.dataSource.query(
-      `SELECT u.id AS user_id, u.display_name, m.household_id, m.role
-         FROM sessions s
-         JOIN users u ON u.id = s.user_id
-         LEFT JOIN household_members m ON m.user_id = u.id
-        WHERE s.token_hash = $1`,
-      [hash(token)],
+      'SELECT household_id, role FROM household_members WHERE user_id = $1',
+      [session.user.id],
     );
-    const row = rows[0];
-    return row
-      ? {
-          userId: row.user_id,
-          displayName: row.display_name,
-          householdId: row.household_id,
-          role: row.role,
-        }
-      : null;
+    return {
+      userId: session.user.id,
+      displayName: session.user.name,
+      householdId: rows[0]?.household_id ?? null,
+      role: rows[0]?.role ?? null,
+    };
+  }
+
+  /** Exchanges the browser session cookie of the Google redirect flow for a bearer token. */
+  async tokenFromCookies(headers: Headers): Promise<string | null> {
+    const session = await this.auth.api.getSession({ headers });
+    return session?.session.token ?? null;
+  }
+
+  /** Development only: creates a user with a better-auth session. */
+  async createDevSession(displayName: string): Promise<string> {
+    const { internalAdapter } = await this.auth.$context;
+    const user = await internalAdapter.createUser(
+      {
+        name: displayName,
+        email: `${randomUUID()}@dev.invalid`,
+        emailVerified: true,
+      },
+      { method: 'dev' },
+    );
+    const session = await internalAdapter.createSession(user.id);
+    return session.token;
   }
 
   toMe(context: AuthContext): Me {

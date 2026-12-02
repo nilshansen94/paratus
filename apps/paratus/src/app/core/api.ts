@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 export const API = '/api/v1';
+/** better-auth endpoints (sign-in redirect, sign-out). */
+export const AUTH_API = '/api/auth';
 
 /** Maps a failed request to the translation key shown in the error toast. */
 export function errorKeyOf(error: unknown): string {
