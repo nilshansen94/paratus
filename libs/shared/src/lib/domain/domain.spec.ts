@@ -1,6 +1,8 @@
 import {
+  barcodeSchema,
   expiryDateSchema,
   getExpiryStatus,
+  hasOtherStock,
   memberSchema,
   productSchema,
   reminderLeadTimesSchema,
@@ -12,6 +14,7 @@ import {
 import {
   createHouseholdRequestSchema,
   createProductRequestSchema,
+  registerOffProductRequestSchema,
   updateProductRequestSchema,
   updateStockBatchRequestSchema,
 } from '../api';
@@ -159,19 +162,73 @@ describe('updateStockBatchRequestSchema', () => {
 });
 
 describe('request schemas', () => {
-  it('defaults product scope to global and rejects empty updates', () => {
+  it('drops a requested product scope and rejects empty updates', () => {
     expect(
-      createProductRequestSchema.parse({ name: 'Rice', unit: 'kg' }).scope,
-    ).toBe('global');
+      createProductRequestSchema.parse({
+        name: 'Rice',
+        unit: 'kg',
+        scope: 'global',
+      }),
+    ).toEqual({ name: 'Rice', unit: 'kg' });
     expect(updateProductRequestSchema.safeParse({}).success).toBe(false);
     expect(
       updateProductRequestSchema.safeParse({ category: null }).success,
     ).toBe(true);
   });
 
+  it('validates barcodes and Open Food Facts registrations', () => {
+    expect(barcodeSchema.safeParse('4001234567890').success).toBe(true);
+    expect(barcodeSchema.safeParse('1234567').success).toBe(false);
+    expect(barcodeSchema.safeParse('12345678a').success).toBe(false);
+    const valid = { barcode: '4001234567890', name: 'Milk', unit: 'l' };
+    expect(registerOffProductRequestSchema.safeParse(valid).success).toBe(true);
+    expect(
+      registerOffProductRequestSchema.safeParse({ ...valid, unit: 'oz' })
+        .success,
+    ).toBe(false);
+    expect(
+      registerOffProductRequestSchema.safeParse({
+        ...valid,
+        allergens: Array.from({ length: 31 }, () => 'milk'),
+      }).success,
+    ).toBe(false);
+  });
+
   it('requires a household name', () => {
     expect(createHouseholdRequestSchema.safeParse({ name: ' ' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('hasOtherStock', () => {
+  const batches = [
+    { id: 'a', quantity: 1 },
+    { id: 'b', quantity: 0 },
+    { id: 'c', quantity: 4 },
+  ];
+
+  it('is true if another batch holds stock', () => {
+    expect(hasOtherStock(batches, 'a')).toBe(true);
+  });
+
+  it('ignores the batch itself and batches at 0', () => {
+    expect(hasOtherStock(batches.slice(0, 2), 'a')).toBe(false);
+    expect(hasOtherStock([{ id: 'a', quantity: 1 }], 'a')).toBe(false);
+  });
+});
+
+describe('product image url', () => {
+  it('accepts https urls only', () => {
+    const base = {
+      barcode: '12345678',
+      name: 'Rice',
+      unit: 'g',
+    };
+    const parse = (imageUrl: string) =>
+      registerOffProductRequestSchema.safeParse({ ...base, imageUrl }).success;
+    expect(parse('https://images.openfoodfacts.org/a.jpg')).toBe(true);
+    expect(parse('http://images.openfoodfacts.org/a.jpg')).toBe(false);
+    expect(parse('javascript:alert(1)')).toBe(false);
   });
 });

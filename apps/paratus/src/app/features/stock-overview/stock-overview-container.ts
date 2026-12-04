@@ -23,10 +23,19 @@ import { StockOverviewService } from './stock-overview-service';
 export class StockOverviewContainer {
   protected readonly service = inject(StockOverviewService);
   private readonly router = inject(Router);
+  private visited = false;
 
   constructor() {
     notifyOnError(this.service.error);
     void this.service.load();
+  }
+
+  /** Ionic caches pages; reload when the cached overview becomes active again (not on its first visit, the constructor loads then). */
+  ionViewWillEnter(): void {
+    if (this.visited) {
+      void this.service.load();
+    }
+    this.visited = true;
   }
 
   protected openProduct(productId: string): void {

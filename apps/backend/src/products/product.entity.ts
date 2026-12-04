@@ -4,7 +4,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { ProductScope, ProductSource, Unit } from '@paratus/shared';
+import { NutriScore, ProductScope, ProductSource, Unit } from '@paratus/shared';
 
 @Entity('products')
 export class ProductEntity {
@@ -22,6 +22,25 @@ export class ProductEntity {
 
   @Column({ type: 'text', nullable: true })
   category!: string | null;
+
+  /** Open Food Facts details; null for manual products. */
+  @Column({ type: 'text', nullable: true })
+  brand!: string | null;
+
+  @Column({ type: 'text', name: 'quantity_text', nullable: true })
+  quantityText!: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  ingredients!: string | null;
+
+  @Column({ type: 'text', name: 'nutri_score', nullable: true })
+  nutriScore!: NutriScore | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  allergens!: string[] | null;
+
+  @Column({ type: 'text', name: 'image_url', nullable: true })
+  imageUrl!: string | null;
 
   @Column({ type: 'text' })
   scope!: ProductScope;

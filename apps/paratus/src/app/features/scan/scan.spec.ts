@@ -26,6 +26,21 @@ describe('Scan', () => {
     expect(requested).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the rate limit hint with the remaining seconds while waiting', async () => {
+    const fixture = TestBed.createComponent(Scan);
+    await settle(fixture);
+    expect(host(fixture).textContent).not.toContain('15 scans per minute');
+
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('waitSeconds', 23);
+    await settle(fixture);
+
+    expect(host(fixture).textContent).toContain(
+      'No more than 15 scans per minute. Please wait … 23 s left',
+    );
+    expect(isDisabled(buttonByText(host(fixture), 'Scan barcode'))).toBe(true);
+  });
+
   it('emits a manually entered barcode', async () => {
     const fixture = TestBed.createComponent(Scan);
     const entered = vi.fn();

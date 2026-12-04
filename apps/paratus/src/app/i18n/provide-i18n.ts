@@ -17,3 +17,17 @@ export function provideI18n(lang: SupportedLanguage = 'en'): Provider[] {
     }),
   ];
 }
+
+export function isSupportedLanguage(
+  value: unknown,
+): value is SupportedLanguage {
+  return SUPPORTED_LANGUAGES.some((language) => language === value);
+}
+
+/** Picks the supported language of a locale like `de-AT`; English if there is none. */
+export function languageOfLocale(
+  locale: string | undefined,
+): SupportedLanguage {
+  const code = locale?.slice(0, 2).toLowerCase();
+  return isSupportedLanguage(code) ? code : 'en';
+}

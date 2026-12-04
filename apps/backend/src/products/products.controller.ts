@@ -14,7 +14,10 @@ import {
   createProductRequestSchema,
   ListProductsQuery,
   listProductsQuerySchema,
+  LookupProductQuery,
+  lookupProductQuerySchema,
   Product,
+  registerOffProductRequestSchema,
   UpdateProductRequest,
   updateProductRequestSchema,
 } from '@paratus/shared';
@@ -35,6 +38,24 @@ export class ProductsController {
     query: ListProductsQuery,
   ): Promise<Product[]> {
     return this.products.list(user, query);
+  }
+
+  @Get('lookup')
+  lookup(
+    @CurrentUser() user: MemberContext,
+    @Query(new ZodValidationPipe(lookupProductQuerySchema))
+    query: LookupProductQuery,
+  ): Promise<Product> {
+    return this.products.lookup(user, query.barcode);
+  }
+
+  @Post('off')
+  registerOff(
+    @CurrentUser() user: MemberContext,
+    @Body(new ZodValidationPipe(registerOffProductRequestSchema))
+    body: z.output<typeof registerOffProductRequestSchema>,
+  ): Promise<Product> {
+    return this.products.registerOff(user, body);
   }
 
   @Get(':id')

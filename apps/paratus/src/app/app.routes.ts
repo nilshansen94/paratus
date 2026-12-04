@@ -97,6 +97,11 @@ export const appRoutes: Route[] = [
           (m) => m.RemindersContainer,
         ),
       ),
+      settingsPage('language', () =>
+        import('./features/language/language-container').then(
+          (m) => m.LanguageContainer,
+        ),
+      ),
       settingsPage('storage-locations', () =>
         import('./features/storage-locations/storage-locations-container').then(
           (m) => m.StorageLocationsContainer,

@@ -31,14 +31,12 @@ describe('ProductFormService', () => {
     const saving = service.save({
       name: 'Rice',
       unit: 'kg',
-      scope: 'household',
     });
     const request = controller.expectOne('/api/v1/products');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       name: 'Rice',
       unit: 'kg',
-      scope: 'household',
     });
     request.flush(product);
 
@@ -53,7 +51,6 @@ describe('ProductFormService', () => {
     const saving = service.save({
       name: 'Basmati',
       unit: 'kg',
-      scope: 'global',
     });
     const request = controller.expectOne(`/api/v1/products/${ID}`);
     expect(request.request.method).toBe('PATCH');

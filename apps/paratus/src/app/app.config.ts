@@ -10,6 +10,7 @@ import { provideIonicAngular } from '@ionic/angular';
 import { appRoutes } from './app.routes';
 import { AuthSession } from './core/auth-session';
 import { authInterceptor } from './core/auth.interceptor';
+import { LanguageService } from './features/language/language-service';
 import { provideI18n } from './i18n/provide-i18n';
 
 export const appConfig: ApplicationConfig = {
@@ -19,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor])),
     provideIonicAngular(),
     provideI18n(),
+    provideAppInitializer(() => inject(LanguageService).init()),
     provideAppInitializer(() => inject(AuthSession).restore()),
   ],
 };

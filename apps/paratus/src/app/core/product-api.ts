@@ -1,12 +1,13 @@
-import { HttpClient } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
 import {
   CreateProductRequest,
   Product,
-  StorageLocation,
-  UpdateProductRequest,
   productSchema,
+  RegisterOffProductRequest,
+  StorageLocation,
   storageLocationSchema,
+  UpdateProductRequest
 } from '@paratus/shared';
 import { firstValueFrom } from 'rxjs';
 import { API } from './api';
@@ -19,6 +20,35 @@ export class ProductApi {
   async createProduct(request: CreateProductRequest): Promise<Product> {
     return productSchema.parse(
       await firstValueFrom(this.http.post<unknown>(`${API}/products`, request)),
+    );
+  }
+
+  /** Database lookup only; `null` if the backend does not know the barcode. */
+  async lookupByBarcode(barcode: string): Promise<Product | null> {
+    try {
+      return productSchema.parse(
+        await firstValueFrom(
+          this.http.get<unknown>(`${API}/products/lookup`, {
+            params: { barcode },
+          }),
+        ),
+      );
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /** Stores data fetched from Open Food Facts; returns the catalogue product. */
+  async registerOffProduct(
+    request: RegisterOffProductRequest,
+  ): Promise<Product> {
+    return productSchema.parse(
+      await firstValueFrom(
+        this.http.post<unknown>(`${API}/products/off`, request),
+      ),
     );
   }
 

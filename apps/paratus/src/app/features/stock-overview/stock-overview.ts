@@ -20,9 +20,9 @@ import {
   IonList,
   IonPopover,
   IonSearchbar,
-  IonSpinner,
   IonSelect,
   IonSelectOption,
+  IonSpinner,
   IonText,
   IonToolbar,
 } from '@ionic/angular';
@@ -36,7 +36,15 @@ import {
   summarizeStockByProduct,
 } from '@paratus/shared';
 import { addIcons } from 'ionicons';
-import { add, checkmark, funnel, location, remove, swapVertical } from 'ionicons/icons';
+import {
+  add,
+  checkmark,
+  funnel,
+  location,
+  remove,
+  scan,
+  swapVertical,
+} from 'ionicons/icons';
 import { selectedOf, textOf } from '../ionic-events';
 import { ScanMode } from '../scan/scan';
 
@@ -128,6 +136,14 @@ export class StockOverview {
   });
 
   constructor() {
-    addIcons({ add, checkmark, funnel, location, remove, swapVertical });
+    addIcons({
+      add,
+      checkmark,
+      funnel,
+      location,
+      remove,
+      scan,
+      swapVertical,
+    });
   }
 }

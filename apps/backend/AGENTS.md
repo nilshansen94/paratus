@@ -5,7 +5,7 @@
 - Schema changes only via TypeORM migrations; `synchronize` is forbidden.
 - Mobile clients authenticate with bearer tokens.
 - Household rules: a user belongs to exactly one household; roles `admin`/`member`; invites via link (valid 7 days, reusable until expiry); the last admin cannot be removed and can only leave/delete their profile when no other members remain. In that case delete the household in one transaction (client must confirm); otherwise reject the request.
-- Product ids are UUIDs; barcode is optional and not unique across scopes. Products are `global` (default) or `household`. Cache Open Food Facts results; only admins may correct product data.
+- Product ids are UUIDs; barcode is optional and not unique across scopes. Products are `global` or `household`: Open Food Facts products registered after a scan are `global`, manual products are always `household`. Store Open Food Facts results sent by the client (`POST /products/off`, trusted, zod-validated, one global entry per barcode); only admins may correct product data.
 - Stock: whole-number quantity plus product unit (fixed enum: g, kg, ml, l, pack). Enforce a unique constraint on (household, product, location, expiry date) and merge on add. Quantity 0 is allowed (kept as refill hint); deleting is an explicit client choice.
 - Deleting a storage location requires moving its stock to a target location in one transaction. Support moving a single batch.
 - No stock history or audit log.
@@ -16,7 +16,7 @@
 - Validate all incoming requests. Enforce household membership and role permissions server-side on every household-scoped operation.
 - Model product catalogue records separately from stock entries/batches. A product can have many stock entries with different expiry dates and locations.
 - Store expiry dates as date-only values; do not introduce timezone shifts.
-- Keep Open Food Facts integration in a backend provider/service. Handle not-found, incomplete data, timeouts, and rate limits. Manual product creation must work without an image.
+- The backend never calls Open Food Facts (its 15 requests/minute limit is per IP). `GET /products/lookup` answers from the database only (404 if unknown); the client queries Open Food Facts and registers the result via `POST /products/off`. Manual product creation must work without an image.
 - Keep Google OAuth and Drive integration in backend services. Encrypt refresh tokens at rest; never expose client secrets or refresh tokens to the mobile app.
 - If user-uploaded images are supported, store image metadata and Drive file references in PostgreSQL; do not make images mandatory for product creation. Do not assume a Drive file is publicly accessible.
 - Use database transactions for stock changes and membership changes. Prevent lost updates with transactions/versioning or another explicit concurrency strategy.

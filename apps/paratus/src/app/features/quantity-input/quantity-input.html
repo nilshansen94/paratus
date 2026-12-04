@@ -1,0 +1,30 @@
+<div class="quantity-input">
+  <ion-button
+    fill="outline"
+    [disabled]="disabled() || !canDecrease()"
+    [attr.aria-label]="'common.decrease' | translate"
+    (click)="step(-1)"
+  >
+    <ion-icon slot="icon-only" name="remove" />
+  </ion-button>
+  <ion-input
+    type="number"
+    inputmode="numeric"
+    step="1"
+    [min]="min()"
+    [label]="label()"
+    labelPlacement="stacked"
+    fill="outline"
+    [disabled]="disabled()"
+    [value]="value()"
+    (ionInput)="valueChange.emit(textOf($event))"
+  />
+  <ion-button
+    fill="outline"
+    [disabled]="disabled() || !canIncrease()"
+    [attr.aria-label]="'common.increase' | translate"
+    (click)="step(1)"
+  >
+    <ion-icon slot="icon-only" name="add" />
+  </ion-button>
+</div>

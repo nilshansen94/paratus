@@ -8,6 +8,7 @@ import {
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -18,12 +19,15 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { Role } from '@paratus/shared';
 import { PageHeader } from '../page-header/page-header';
+import { addIcons } from 'ionicons';
+import { trash } from 'ionicons/icons';
 
 @Component({
   selector: 'app-profile',
   imports: [
     IonButton,
     IonContent,
+    IonIcon,
     IonItem,
     IonLabel,
     IonList,
@@ -38,6 +42,10 @@ import { PageHeader } from '../page-header/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Profile {
+  constructor() {
+    addIcons({ trash });
+  }
+
   readonly displayName = input<string | null>(null);
   readonly email = input<string | null>(null);
   readonly role = input<Role | null>(null);

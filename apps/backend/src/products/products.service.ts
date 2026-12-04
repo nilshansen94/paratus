@@ -9,6 +9,7 @@ import {
   createProductRequestSchema,
   ListProductsQuery,
   Product,
+  registerOffProductRequestSchema,
   UpdateProductRequest,
 } from '@paratus/shared';
 import { z } from 'zod';
@@ -27,6 +28,12 @@ export function toProduct(entity: ProductEntity): Product {
     source: entity.source,
     ...(entity.barcode ? { barcode: entity.barcode } : {}),
     ...(entity.category ? { category: entity.category } : {}),
+    ...(entity.brand ? { brand: entity.brand } : {}),
+    ...(entity.quantityText ? { quantityText: entity.quantityText } : {}),
+    ...(entity.ingredients ? { ingredients: entity.ingredients } : {}),
+    ...(entity.nutriScore ? { nutriScore: entity.nutriScore } : {}),
+    ...(entity.allergens?.length ? { allergens: entity.allergens } : {}),
+    ...(entity.imageUrl ? { imageUrl: entity.imageUrl } : {}),
   };
 }
 
@@ -47,6 +54,28 @@ export function findVisibleProduct(
           .orWhere('product.household_id = :householdId', { householdId }),
       ),
     )
+    .getOne();
+}
+
+/** Finds a visible product by barcode; the household's own product wins over the global one. */
+async function findVisibleByBarcode(
+  manager: EntityManager,
+  householdId: string,
+  barcode: string,
+): Promise<ProductEntity | null> {
+  return manager
+    .getRepository(ProductEntity)
+    .createQueryBuilder('product')
+    .where('product.barcode = :barcode', { barcode })
+    .andWhere(
+      new Brackets((qb) =>
+        qb
+          .where('product.scope = :global', { global: 'global' })
+          .orWhere('product.household_id = :householdId', { householdId }),
+      ),
+    )
+    .orderBy('product.scope', 'DESC')
+    .addOrderBy('product.created_at', 'ASC')
     .getOne();
 }
 
@@ -94,6 +123,64 @@ export class ProductsService {
     return toProduct(product);
   }
 
+  /** Database only; Open Food Facts is queried by the client after a 404. */
+  async lookup(user: MemberContext, barcode: string): Promise<Product> {
+    const product = await findVisibleByBarcode(
+      this.dataSource.manager,
+      user.householdId,
+      barcode,
+    );
+    if (!product) throw new NotFoundException();
+    return toProduct(product);
+  }
+
+  /**
+   * Stores Open Food Facts data fetched by the client as a global catalogue
+   * product. A product the household can already see is returned unchanged.
+   */
+  async registerOff(
+    user: MemberContext,
+    request: z.output<typeof registerOffProductRequestSchema>,
+  ): Promise<Product> {
+    const { manager } = this.dataSource;
+    const existing = await findVisibleByBarcode(
+      manager,
+      user.householdId,
+      request.barcode,
+    );
+    if (existing) return toProduct(existing);
+    await manager
+      .createQueryBuilder()
+      .insert()
+      .into(ProductEntity)
+      .values({
+        barcode: request.barcode,
+        name: request.name,
+        unit: request.unit,
+        category: request.category ?? null,
+        brand: request.brand ?? null,
+        quantityText: request.quantityText ?? null,
+        ingredients: request.ingredients ?? null,
+        nutriScore: request.nutriScore ?? null,
+        allergens: request.allergens ?? null,
+        imageUrl: request.imageUrl ?? null,
+        scope: 'global',
+        householdId: null,
+        source: 'open-food-facts',
+        createdBy: user.userId,
+      })
+      .orIgnore()
+      .execute();
+    // A concurrent request may have won the unique index; read what is stored.
+    const stored = await findVisibleByBarcode(
+      manager,
+      user.householdId,
+      request.barcode,
+    );
+    if (!stored) throw new NotFoundException();
+    return toProduct(stored);
+  }
+
   async create(
     user: MemberContext,
     request: z.output<typeof createProductRequestSchema>,
@@ -103,8 +190,8 @@ export class ProductsService {
       unit: request.unit,
       barcode: request.barcode ?? null,
       category: request.category ?? null,
-      scope: request.scope,
-      householdId: request.scope === 'household' ? user.householdId : null,
+      scope: 'household',
+      householdId: user.householdId,
       source: 'manual',
       createdBy: user.userId,
     });

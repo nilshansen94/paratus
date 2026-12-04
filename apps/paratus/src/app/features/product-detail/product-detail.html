@@ -1,6 +1,16 @@
 <app-page-header title="productDetail.title" backButton (back)="back.emit()" />
 <ion-content>
   @if (product(); as current) {
+    @if (current.imageUrl && !imageFailed()) {
+      <img
+        class="image"
+        [src]="current.imageUrl"
+        [alt]="current.name"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        (error)="imageFailed.set(true)"
+      />
+    }
   <section class="product ion-padding">
     <h2>{{ current.name }}</h2>
     <p>
@@ -42,8 +52,12 @@
         {{ 'productDetail.zeroHint' | translate: { date: zero.expiryDate,
         location: zero.location.name } }}
       </p>
-      <ion-button color="danger" (click)="delete(zero)">
-        {{ 'productDetail.deleteEntry' | translate }}
+      <ion-button
+        color="danger"
+        [attr.aria-label]="'productDetail.deleteEntry' | translate"
+        (click)="delete(zero)"
+      >
+        <ion-icon slot="icon-only" name="trash" />
       </ion-button>
       <ion-button fill="outline" (click)="keep(zero)">
         {{ 'productDetail.keepEntry' | translate }}

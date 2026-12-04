@@ -9,6 +9,7 @@ import {
 import {
   IonButton,
   IonContent,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
@@ -22,6 +23,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { StockBatchDetail, StorageLocation } from '@paratus/shared';
 import { selectedOf, textOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
+import { addIcons } from 'ionicons';
+import { trash } from 'ionicons/icons';
 
 export interface DeleteLocationValue {
   locationId: string;
@@ -34,6 +37,7 @@ export interface DeleteLocationValue {
   imports: [
     IonButton,
     IonContent,
+    IonIcon,
     IonInput,
     IonItem,
     IonLabel,
@@ -50,6 +54,10 @@ export interface DeleteLocationValue {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StorageLocations {
+  constructor() {
+    addIcons({ trash });
+  }
+
   readonly locations = input<StorageLocation[]>([]);
   /** Needed to detect whether a location to delete still holds stock. */
   readonly batches = input<StockBatchDetail[]>([]);

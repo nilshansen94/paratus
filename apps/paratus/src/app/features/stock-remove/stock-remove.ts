@@ -10,7 +10,7 @@ import {
 import {
   IonButton,
   IonContent,
-  IonInput,
+  IonIcon,
   IonItem,
   IonList,
   IonNote,
@@ -20,8 +20,11 @@ import {
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Product, StockBatchDetail } from '@paratus/shared';
-import { selectedOf, textOf } from '../ionic-events';
+import { addIcons } from 'ionicons';
+import { trash } from 'ionicons/icons';
+import { selectedOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
+import { QuantityInput } from '../quantity-input/quantity-input';
 
 export interface StockRemoveValue {
   batchId: string;
@@ -33,7 +36,7 @@ export interface StockRemoveValue {
   imports: [
     IonButton,
     IonContent,
-    IonInput,
+    IonIcon,
     IonItem,
     IonList,
     IonNote,
@@ -41,6 +44,7 @@ export interface StockRemoveValue {
     IonRadioGroup,
     IonSpinner,
     PageHeader,
+    QuantityInput,
     TranslatePipe,
   ],
   templateUrl: './stock-remove.html',
@@ -60,7 +64,6 @@ export class StockRemove {
   readonly keepBatch = output<string>();
   readonly cancelled = output<void>();
 
-  protected readonly textOf = textOf;
   protected readonly selectedOf = selectedOf;
   protected readonly selectedId = linkedSignal<
     StockBatchDetail[],
@@ -74,6 +77,10 @@ export class StockRemove {
   });
   protected readonly amount = signal('1');
   protected readonly submitted = signal(false);
+
+  constructor() {
+    addIcons({ trash });
+  }
 
   protected readonly selectedBatch = computed(
     () =>

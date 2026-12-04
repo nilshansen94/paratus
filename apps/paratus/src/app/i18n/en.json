@@ -1,5 +1,7 @@
 {
   "common": {
+    "decrease": "Decrease",
+    "increase": "Increase",
     "loading": "Loading",
     "cancel": "Cancel",
     "save": "Save",
@@ -97,7 +99,15 @@
     "manualPlaceholder": "e.g. 4001234567890",
     "lookup": "Look up",
     "withoutBarcode": "Add product without barcode",
-    "chooseFromStock": "Choose product from stock"
+    "chooseFromStock": "Choose product from stock",
+    "rateLimit": "No more than 15 scans per minute. Please wait … {{seconds}} s left",
+    "errors": {
+      "unsupported": "Camera scanning is not available on this device. Enter the barcode manually.",
+      "permission": "No access to the camera. Allow it in the device settings or enter the barcode manually.",
+      "invalidBarcode": "Invalid barcode. It consists of 8 to 14 digits.",
+      "notInStock": "This product is not in your stock.",
+      "offUnavailable": "Open Food Facts is currently not reachable. Please try again later."
+    }
   },
   "productForm": {
     "titleNew": "New product",
@@ -107,11 +117,6 @@
     "name": "Name",
     "unit": "Unit",
     "category": "Category (optional)",
-    "scope": "Visibility",
-    "scopes": {
-      "global": "Global (all households)",
-      "household": "Only my household"
-    },
     "delete": "Delete product",
     "deleteConfirm": "Delete this product for everyone who can see it? Products with stock cannot be deleted.",
     "confirmDelete": "Yes, delete"
@@ -181,7 +186,15 @@
       "members": "Members",
       "profile": "Profile",
       "reminders": "Expiry reminders",
-      "storage-locations": "Storage locations"
+      "storage-locations": "Storage locations",
+      "language": "Language"
+    }
+  },
+  "language": {
+    "title": "Language",
+    "names": {
+      "en": "English",
+      "de": "Deutsch"
     }
   },
   "productDetail": {

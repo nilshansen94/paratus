@@ -1,4 +1,7 @@
+import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { StockApi } from '../../core/stock-api';
 import { BATCHES, CELLAR, LOCATIONS, RICE } from '../../../testing/fixtures';
 import { choose, host, isDisabled, settle } from '../../../testing/dom';
 import { provideViewTesting } from '../../../testing/providers';
@@ -100,15 +103,35 @@ describe('ProductDetail', () => {
 
     stepperButton(host(fixture), 0, 'Remove one').click();
     await settle(fixture);
-    Array.from(
-      host(fixture).querySelectorAll<HTMLElement>(
-        '[role="alertdialog"] ion-button',
-      ),
-    )
-      .find((b) => b.textContent?.includes('Delete entry'))
+    host(fixture)
+      .querySelector<HTMLElement>('[role="alertdialog"] ion-icon[name="trash"]')
+      ?.closest('ion-button')
       ?.click();
 
     expect(deleted).toHaveBeenCalledWith(RICE_BATCHES[0].id);
+  });
+
+  it('deletes the entry without asking when other entries still hold stock', async () => {
+    const fixture = await setup([
+      { ...RICE_BATCHES[0], quantity: 1 },
+      RICE_BATCHES[1],
+    ]);
+    const deleted = vi.fn();
+    fixture.componentInstance.deleteBatch.subscribe(deleted);
+
+    stepperButton(host(fixture), 1, 'Remove one').click();
+    await settle(fixture);
+
+    expect(deleted).toHaveBeenCalledTimes(1);
+    expect(host(fixture).querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
+  it('shows the product image', async () => {
+    const fixture = await setup();
+
+    const image = host(fixture).querySelector<HTMLImageElement>('img.image');
+    expect(image?.getAttribute('src')).toBe(RICE.imageUrl);
+    expect(image?.alt).toBe('Basmati Rice');
   });
 
   it('cannot remove from an empty entry', async () => {
@@ -155,5 +178,69 @@ describe('ProductDetail', () => {
     await settle(fixture);
 
     expect(host(fixture).querySelector('app-product-detail')).not.toBeNull();
+  });
+
+  describe('container', () => {
+    const api = {
+      getProduct: vi.fn(),
+      listBatches: vi.fn(),
+      listLocations: vi.fn(),
+      deleteBatch: vi.fn(),
+    };
+
+    async function setupContainer(batches: unknown[][]) {
+      vi.clearAllMocks();
+      api.getProduct.mockResolvedValue(RICE);
+      api.listLocations.mockResolvedValue(LOCATIONS);
+      api.deleteBatch.mockResolvedValue(undefined);
+      batches.forEach((list) => api.listBatches.mockResolvedValueOnce(list));
+      TestBed.overrideProvider(StockApi, { useValue: api });
+      const fixture = TestBed.createComponent(ProductDetailContainer);
+      fixture.componentRef.setInput('productId', RICE.id);
+      const navigate = vi
+        .spyOn(TestBed.inject(Router), 'navigate')
+        .mockResolvedValue(true);
+      await settle(fixture);
+      return { fixture, navigate };
+    }
+
+    it('reloads when the cached page is entered again', async () => {
+      const { fixture } = await setupContainer([RICE_BATCHES, RICE_BATCHES]);
+      expect(api.listBatches).toHaveBeenCalledTimes(1);
+
+      fixture.componentInstance.ionViewWillEnter();
+      expect(api.listBatches).toHaveBeenCalledTimes(1);
+      fixture.componentInstance.ionViewWillEnter();
+      expect(api.listBatches).toHaveBeenCalledTimes(2);
+    });
+
+    it('goes back to the overview after the last entry is deleted', async () => {
+      const { fixture, navigate } = await setupContainer([
+        [RICE_BATCHES[0]],
+        [],
+      ]);
+
+      fixture.debugElement
+        .query(By.directive(ProductDetail))
+        .componentInstance.deleteBatch.emit(RICE_BATCHES[0].id);
+
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith(['/stock']));
+    });
+
+    it('stays on the page while other entries remain', async () => {
+      const { fixture, navigate } = await setupContainer([
+        RICE_BATCHES,
+        [RICE_BATCHES[1]],
+      ]);
+
+      fixture.debugElement
+        .query(By.directive(ProductDetail))
+        .componentInstance.deleteBatch.emit(RICE_BATCHES[0].id);
+      await vi.waitFor(() => expect(api.deleteBatch).toHaveBeenCalled());
+      await settle(fixture);
+
+      expect(api.listBatches).toHaveBeenCalledTimes(2);
+      expect(navigate).not.toHaveBeenCalled();
+    });
   });
 });

@@ -17,6 +17,13 @@
       } {{ 'scan.start' | translate }}
     </ion-button>
 
+    @if (waiting()) {
+      <p class="scan__wait" role="status">
+        <ion-spinner name="dots" />
+        {{ 'scan.rateLimit' | translate: { seconds: waitSeconds() } }}
+      </p>
+    }
+
     <ion-input
       [label]="'scan.manualLabel' | translate"
       labelPlacement="stacked"

@@ -233,33 +233,142 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
   });
 
   describe('products', () => {
-    it('creates global products by default and private ones on request', async () => {
+    it('creates manual products as household-private, ignoring a requested scope', async () => {
       const a = await signUpWithHousehold(app, 'Uma');
       const b = await signUpWithHousehold(app, 'Vic');
-      const global = await createProduct(a, { name: 'Pasta', barcode: '123' });
       const priv = await createProduct(a, {
         name: 'Secret',
-        scope: 'household',
-      });
-      expect(global).toMatchObject({
+        barcode: '123',
         scope: 'global',
+      });
+      expect(priv).toMatchObject({
+        scope: 'household',
         source: 'manual',
         barcode: '123',
       });
 
-      await b.api.get(`/products/${global.id}`).expect(200);
       await b.api.get(`/products/${priv.id}`).expect(404);
       await b.api.patch(`/products/${priv.id}`).send({ name: 'x' }).expect(404);
       const found = await b.api
         .get('/products')
         .query({ barcode: '123' })
         .expect(200);
-      expect(found.body.map((p: { id: string }) => p.id)).toContain(global.id);
+      expect(found.body).toEqual([]);
       const search = await a.api
         .get('/products')
         .query({ search: 'secr' })
         .expect(200);
       expect(search.body).toHaveLength(1);
+    });
+
+    describe('barcode lookup and Open Food Facts registration', () => {
+      const off = (barcode: string, body: object = {}) => ({
+        barcode,
+        name: 'Nutella',
+        unit: 'g',
+        brand: 'Ferrero',
+        quantityText: '450 g',
+        nutriScore: 'e',
+        allergens: ['milk', 'nuts'],
+        imageUrl: 'https://images.openfoodfacts.org/front.jpg',
+        ...body,
+      });
+
+      it('answers 404 for unknown barcodes and validates the barcode', async () => {
+        const user = await signUpWithHousehold(app, 'Ola');
+        await user.api
+          .get('/products/lookup')
+          .query({ barcode: '40000000' })
+          .expect(404);
+        await user.api
+          .get('/products/lookup')
+          .query({ barcode: 'abc' })
+          .expect(400);
+        await user.api.get('/products/lookup').expect(400);
+      });
+
+      it('stores client-fetched data globally and serves it to every household', async () => {
+        const a = await signUpWithHousehold(app, 'Pia');
+        const b = await signUpWithHousehold(app, 'Quin');
+        const created = await a.api
+          .post('/products/off')
+          .send(off('4001000000011'))
+          .expect(201);
+        expect(created.body).toMatchObject({
+          scope: 'global',
+          source: 'open-food-facts',
+          barcode: '4001000000011',
+          brand: 'Ferrero',
+          nutriScore: 'e',
+          allergens: ['milk', 'nuts'],
+          imageUrl: 'https://images.openfoodfacts.org/front.jpg',
+        });
+        const found = await b.api
+          .get('/products/lookup')
+          .query({ barcode: '4001000000011' })
+          .expect(200);
+        expect(found.body.id).toBe(created.body.id);
+      });
+
+      it('rejects non-https image urls', async () => {
+        const user = await signUpWithHousehold(app, 'Ivo');
+        await user.api
+          .post('/products/off')
+          .send(off('4001000000093', { imageUrl: 'http://example.com/a.jpg' }))
+          .expect(400);
+      });
+
+      it('keeps the first entry when the barcode is already known', async () => {
+        const a = await signUpWithHousehold(app, 'Rex');
+        const b = await signUpWithHousehold(app, 'Sue');
+        const first = await a.api
+          .post('/products/off')
+          .send(off('4001000000028'))
+          .expect(201);
+        const second = await b.api
+          .post('/products/off')
+          .send(off('4001000000028', { name: 'Changed' }))
+          .expect(201);
+        expect(second.body).toMatchObject({
+          id: first.body.id,
+          name: 'Nutella',
+        });
+      });
+
+      it('creates a single product for concurrent registrations', async () => {
+        const user = await signUpWithHousehold(app, 'Tom');
+        const results = await Promise.all(
+          Array.from({ length: 4 }, () =>
+            user.api
+              .post('/products/off')
+              .send(off('4001000000035'))
+              .expect(201),
+          ),
+        );
+        expect(new Set(results.map((r) => r.body.id)).size).toBe(1);
+      });
+
+      it('prefers the household product over an unseen one and validates input', async () => {
+        const user = await signUpWithHousehold(app, 'Uli');
+        const own = await createProduct(user, { barcode: '4001000000042' });
+        const registered = await user.api
+          .post('/products/off')
+          .send(off('4001000000042'))
+          .expect(201);
+        expect(registered.body.id).toBe(own.id);
+        await user.api
+          .post('/products/off')
+          .send(off('4001000000059', { unit: 'oz' }))
+          .expect(400);
+        await user.api
+          .post('/products/off')
+          .send(off('12', { name: 'x' }))
+          .expect(400);
+        await user.api
+          .post('/products/off')
+          .send(off('4001000000059', { name: 'x'.repeat(201) }))
+          .expect(400);
+      });
     });
 
     it('validates input', async () => {
@@ -301,8 +410,11 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
         .expect(201);
       await admin.api.delete(`/products/${product.id}`).expect(409);
       await admin.api.delete(`/stock-batches/${batch.body.id}`).expect(204);
-      await admin.api.delete(`/products/${product.id}`).expect(204);
       await admin.api.get(`/products/${product.id}`).expect(404);
+
+      const unused = await createProduct(member);
+      await admin.api.delete(`/products/${unused.id}`).expect(204);
+      await admin.api.get(`/products/${unused.id}`).expect(404);
     });
   });
 
@@ -388,13 +500,43 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
       expect((await user.api.get('/stock-batches')).body).toHaveLength(1);
     });
 
+    it('removes a private product with its last batch but keeps global products', async () => {
+      const user = await signUpWithHousehold(app, 'Eva');
+      const [pantry, freezer] = (await user.api.get('/storage-locations')).body;
+      const addBatch = async (productId: string, locationId: string) =>
+        (
+          await user.api
+            .post('/stock-batches')
+            .send({ productId, locationId, expiryDate: EXPIRY, quantity: 1 })
+            .expect(201)
+        ).body;
+
+      const priv = await createProduct(user);
+      const first = await addBatch(priv.id, pantry.id);
+      const second = await addBatch(priv.id, freezer.id);
+      await user.api.delete(`/stock-batches/${first.id}`).expect(204);
+      await user.api.get(`/products/${priv.id}`).expect(200);
+      await user.api.delete(`/stock-batches/${second.id}`).expect(204);
+      await user.api.get(`/products/${priv.id}`).expect(404);
+
+      const global = (
+        await user.api
+          .post('/products/off')
+          .send({ barcode: '4001000000100', name: 'Nutella', unit: 'g' })
+          .expect(201)
+      ).body;
+      const globalBatch = await addBatch(global.id, pantry.id);
+      await user.api.delete(`/stock-batches/${globalBatch.id}`).expect(204);
+      await user.api.get(`/products/${global.id}`).expect(200);
+    });
+
     it('isolates households and rejects foreign products/locations', async () => {
       const a = await signUpWithHousehold(app, 'Bob');
       const b = await signUpWithHousehold(app, 'Cat');
       const [locationA] = (await a.api.get('/storage-locations')).body;
       const [locationB] = (await b.api.get('/storage-locations')).body;
-      const priv = await createProduct(a, { scope: 'household' });
-      const shared = await createProduct(a);
+      const priv = await createProduct(a);
+      const shared = await createProduct(a, { name: 'Other' });
       const base = { expiryDate: EXPIRY, quantity: 1 };
 
       await b.api

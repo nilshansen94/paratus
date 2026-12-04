@@ -54,3 +54,11 @@ export function summarizeStockByProduct(
       null,
   }));
 }
+
+/** True if the product has another batch (e.g. other expiry date) that still holds stock. */
+export function hasOtherStock(
+  batches: readonly Pick<StockBatchDetail, 'id' | 'quantity'>[],
+  batchId: string,
+): boolean {
+  return batches.some((batch) => batch.id !== batchId && batch.quantity > 0);
+}

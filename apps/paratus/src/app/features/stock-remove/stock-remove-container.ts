@@ -19,7 +19,7 @@ import { StockRemoveService } from './stock-remove-service';
     [zeroBatchId]="service.zeroBatchId()"
     [loading]="service.loading()"
     (remove)="service.remove($event)"
-    (deleteBatch)="service.deleteBatch($event)"
+    (deleteBatch)="deleteBatch($event)"
     (keepBatch)="service.keepBatch()"
     (cancelled)="close()"
   />`,
@@ -29,6 +29,7 @@ import { StockRemoveService } from './stock-remove-service';
 export class StockRemoveContainer {
   protected readonly service = inject(StockRemoveService);
   private readonly router = inject(Router);
+  private visited = false;
 
   /** Bound from the `:productId` route parameter. */
   readonly productId = input.required<string>();
@@ -36,6 +37,20 @@ export class StockRemoveContainer {
   constructor() {
     notifyOnError(this.service.error);
     effect(() => void this.service.load(this.productId()));
+  }
+
+  protected async deleteBatch(batchId: string): Promise<void> {
+    if (await this.service.deleteBatch(batchId)) {
+      void this.router.navigate(['/stock']);
+    }
+  }
+
+  /** Ionic caches pages; reload when a cached page becomes active again (not on its first visit, the constructor loads then). */
+  ionViewWillEnter(): void {
+    if (this.visited) {
+      void this.service.load(this.productId());
+    }
+    this.visited = true;
   }
 
   protected close(): void {

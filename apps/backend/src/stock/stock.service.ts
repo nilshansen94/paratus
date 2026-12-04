@@ -132,11 +132,25 @@ export class StockService {
     });
   }
 
+  /** Deletes a batch; a household-private product without any remaining batch goes with it. Global products stay. */
   async delete(user: MemberContext, id: string): Promise<void> {
-    const result = await this.dataSource.manager.delete(StockBatchEntity, {
-      id,
-      householdId: user.householdId,
+    await this.dataSource.transaction(async (manager) => {
+      const batch = await manager.findOneBy(StockBatchEntity, {
+        id,
+        householdId: user.householdId,
+      });
+      if (!batch) throw new NotFoundException();
+      await manager.delete(StockBatchEntity, { id });
+      const remaining = await manager.existsBy(StockBatchEntity, {
+        productId: batch.productId,
+      });
+      if (!remaining) {
+        await manager.delete(ProductEntity, {
+          id: batch.productId,
+          scope: 'household',
+          householdId: user.householdId,
+        });
+      }
     });
-    if (!result.affected) throw new NotFoundException();
   }
 }

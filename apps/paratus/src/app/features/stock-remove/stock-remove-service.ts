@@ -1,5 +1,5 @@
 import { inject, Service, signal } from '@angular/core';
-import { Product, StockBatchDetail } from '@paratus/shared';
+import { hasOtherStock, Product, StockBatchDetail } from '@paratus/shared';
 import { errorKeyOf } from '../../core/api';
 import { StockApi } from '../../core/stock-api';
 import { StockRemoveValue } from './stock-remove';
@@ -47,13 +47,19 @@ export class StockRemoveService {
     const quantity = batch.quantity - value.quantity;
     await this.mutate(() => this.api.updateBatch(batch.id, { quantity }));
     if (this.errorState() === null && quantity === 0) {
-      this.zeroBatchState.set(batch.id);
+      if (hasOtherStock(this.batchesState(), batch.id)) {
+        await this.deleteBatch(batch.id);
+      } else {
+        this.zeroBatchState.set(batch.id);
+      }
     }
   }
 
-  async deleteBatch(batchId: string): Promise<void> {
+  /** @returns `true` if the product has no stock left afterwards. */
+  async deleteBatch(batchId: string): Promise<boolean> {
     this.zeroBatchState.set(null);
     await this.mutate(() => this.api.deleteBatch(batchId));
+    return this.errorState() === null && this.batchesState().length === 0;
   }
 
   keepBatch(): void {

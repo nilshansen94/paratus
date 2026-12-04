@@ -31,11 +31,10 @@ describe('ProductForm', () => {
     expect(saved).toHaveBeenCalledWith({
       name: 'Oat Milk',
       unit: 'l',
-      scope: 'global',
     });
   });
 
-  it('defaults to global scope and can switch to household-private', async () => {
+  it('adds the scanned barcode and offers no visibility choice', async () => {
     const fixture = TestBed.createComponent(ProductForm);
     const saved = vi.fn();
     fixture.componentInstance.save.subscribe(saved);
@@ -44,13 +43,12 @@ describe('ProductForm', () => {
 
     await typeInto(fixture, 'ion-input', 'Jam', 0);
     await choose(fixture, 'ion-select', 'pack');
-    await choose(fixture, 'ion-radio-group', 'household');
+    expect(host(fixture).querySelector('ion-radio-group')).toBeNull();
     buttonByText(host(fixture), 'Save').click();
 
     expect(saved).toHaveBeenCalledWith({
       name: 'Jam',
       unit: 'pack',
-      scope: 'household',
       barcode: '4001234567890',
     });
   });
@@ -81,7 +79,6 @@ describe('ProductForm', () => {
     expect(saved).toHaveBeenCalledWith({
       name: 'Frozen Peas',
       unit: 'pack',
-      scope: 'household',
     });
   });
 

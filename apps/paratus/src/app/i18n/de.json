@@ -1,5 +1,7 @@
 {
   "common": {
+    "decrease": "Verringern",
+    "increase": "Erhöhen",
     "loading": "Wird geladen",
     "cancel": "Abbrechen",
     "save": "Speichern",
@@ -97,7 +99,15 @@
     "manualPlaceholder": "z. B. 4001234567890",
     "lookup": "Suchen",
     "withoutBarcode": "Produkt ohne Barcode anlegen",
-    "chooseFromStock": "Produkt aus Vorrat wählen"
+    "chooseFromStock": "Produkt aus Vorrat wählen",
+    "rateLimit": "Nicht mehr als 15 Scans pro Minute. Bitte warten … noch {{seconds}} s",
+    "errors": {
+      "unsupported": "Der Kamera-Scan ist auf diesem Gerät nicht verfügbar. Gib den Barcode manuell ein.",
+      "permission": "Kein Zugriff auf die Kamera. Erlaube ihn in den Geräteeinstellungen oder gib den Barcode manuell ein.",
+      "invalidBarcode": "Ungültiger Barcode. Er besteht aus 8 bis 14 Ziffern.",
+      "notInStock": "Dieses Produkt ist nicht im Vorrat.",
+      "offUnavailable": "Open Food Facts ist gerade nicht erreichbar. Bitte versuche es später erneut."
+    }
   },
   "productForm": {
     "titleNew": "Neues Produkt",
@@ -107,11 +117,6 @@
     "name": "Name",
     "unit": "Einheit",
     "category": "Kategorie (optional)",
-    "scope": "Sichtbarkeit",
-    "scopes": {
-      "global": "Global (alle Haushalte)",
-      "household": "Nur mein Haushalt"
-    },
     "delete": "Produkt löschen",
     "deleteConfirm": "Dieses Produkt für alle löschen, die es sehen können? Produkte mit Bestand können nicht gelöscht werden.",
     "confirmDelete": "Ja, löschen"
@@ -181,7 +186,15 @@
       "members": "Mitglieder",
       "profile": "Profil",
       "reminders": "Ablauf-Erinnerungen",
-      "storage-locations": "Lagerorte"
+      "storage-locations": "Lagerorte",
+      "language": "Sprache"
+    }
+  },
+  "language": {
+    "title": "Sprache",
+    "names": {
+      "en": "English",
+      "de": "Deutsch"
     }
   },
   "productDetail": {

@@ -71,7 +71,10 @@ describe('StockRemove', () => {
     fixture.componentRef.setInput('zeroBatchId', riceBatches[1].id);
     await settle(fixture);
 
-    buttonByText(host(fixture), 'Delete entry').click();
+    host(fixture)
+      .querySelector('[role="alertdialog"] ion-icon[name="trash"]')
+      ?.closest('ion-button')
+      ?.click();
     buttonByText(host(fixture), 'Keep at 0').click();
 
     expect(deleted).toHaveBeenCalledWith(riceBatches[1].id);

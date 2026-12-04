@@ -10,7 +10,6 @@ import {
 import {
   IonButton,
   IonContent,
-  IonInput,
   IonItem,
   IonLabel,
   IonList,
@@ -19,21 +18,21 @@ import {
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MAX_REMINDER_LEAD_TIMES } from '@paratus/shared';
-import { textOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
+import { QuantityInput } from '../quantity-input/quantity-input';
 
 @Component({
   selector: 'app-reminders',
   imports: [
     IonButton,
     IonContent,
-    IonInput,
     IonItem,
     IonLabel,
     IonList,
     IonNote,
     IonSpinner,
     PageHeader,
+    QuantityInput,
     TranslatePipe,
   ],
   templateUrl: './reminders.html',
@@ -48,7 +47,6 @@ export class Reminders {
   readonly save = output<number[]>();
   readonly back = output<void>();
 
-  protected readonly textOf = textOf;
   protected readonly maxLeadTimes = MAX_REMINDER_LEAD_TIMES;
   protected readonly days = linkedSignal(() =>
     [...this.leadTimesDays()].sort((a, b) => b - a),

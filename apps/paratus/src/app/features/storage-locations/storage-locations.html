@@ -18,9 +18,10 @@
           slot="end"
           fill="clear"
           color="danger"
+          [attr.aria-label]="'storageLocations.delete' | translate"
           (click)="startDelete(location.id)"
         >
-          {{ 'storageLocations.delete' | translate }}
+          <ion-icon slot="icon-only" name="trash" />
         </ion-button>
       </ion-item>
       }

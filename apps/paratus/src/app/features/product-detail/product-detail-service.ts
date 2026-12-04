@@ -26,9 +26,11 @@ export class ProductDetailService {
   readonly error = this.errorState.asReadonly();
 
   async load(productId: string): Promise<void> {
+    if (this.productId !== productId) {
+      this.productState.set(null);
+      this.batchesState.set([]);
+    }
     this.productId = productId;
-    this.productState.set(null);
-    this.batchesState.set([]);
     await this.run(async () => {
       const [product, batches, locations] = await Promise.all([
         this.api.getProduct(productId),
@@ -45,8 +47,10 @@ export class ProductDetailService {
     return this.mutate(() => this.api.updateBatch(batchId, { quantity }));
   }
 
-  deleteBatch(batchId: string): Promise<void> {
-    return this.mutate(() => this.api.deleteBatch(batchId));
+  /** @returns `true` if the product has no stock left afterwards. */
+  async deleteBatch(batchId: string): Promise<boolean> {
+    await this.mutate(() => this.api.deleteBatch(batchId));
+    return this.errorState() === null && this.batchesState().length === 0;
   }
 
   moveBatch(batchId: string, locationId: string): Promise<void> {

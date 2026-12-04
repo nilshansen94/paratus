@@ -19,10 +19,15 @@ Use ARM64 container images and Quadlet units. PostgreSQL persistence, HTTPS, sec
 Google OAuth only (better-auth), bearer tokens for mobile. zod validation. Versioned API (`/api/v1`), no Swagger. TypeORM migrations only. Vitest + Playwright. ngx-translate (EN/DE). `@capacitor-mlkit/barcode-scanning`.
 
 ## 7. Data ownership
-One household per user. Products/stock created by a member stay in the household when the member is removed or deletes their profile; creator reference is anonymized. The last admin can only leave or delete their profile when no other members remain; the household is then deleted. Admins may remove other members. Products are global by default (manual products may be household-private); only admins may correct product data. Backups are out of scope for now.
+
+One household per user. Products/stock created by a member stay in the household when the member is removed or deletes their profile; creator reference is anonymized. The last admin can only leave or delete their profile when no other members remain; the household is then deleted. Admins may remove other members. Products from Open Food Facts are global, manual products are always household-private; only admins may correct product data. Backups are out of scope for now.
 
 ## 8. Scope
 No shopping list, no stock history. Offline writes, images, and push are post-MVP.
 
 ## 9. Frontend UI foundation
 Ionic (standalone, root `@ionic/angular` entry) and `@ngx-translate/core` with bundled JSON (`src/app/i18n/{en,de}.json`). The translate pipe is allowed in pure components; domain data (products, locations, members, …) enters only via inputs. View-model types are zod schemas in `libs/shared/src/lib/domain`.
+
+## 10. Open Food Facts access
+
+Open Food Facts allows 15 product requests per minute and IP. A backend lookup would share one IP for all users, so the app queries Open Food Facts itself behind a client-side limiter (hard cap of 15/minute, persisted across restarts, failed requests count) and sends the result to the backend, which trusts it. Consequence: the backend cannot verify Open Food Facts data.

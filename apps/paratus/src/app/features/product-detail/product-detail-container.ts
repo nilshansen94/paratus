@@ -23,7 +23,7 @@ import { ProductDetailService } from './product-detail-service';
     (addStock)="addStock()"
     (editProduct)="editProduct()"
     (changeQuantity)="service.changeQuantity($event.batchId, $event.quantity)"
-    (deleteBatch)="service.deleteBatch($event)"
+    (deleteBatch)="deleteBatch($event)"
     (moveBatch)="service.moveBatch($event.batchId, $event.locationId)"
   />`,
   styles: ``,
@@ -32,6 +32,7 @@ import { ProductDetailService } from './product-detail-service';
 export class ProductDetailContainer {
   protected readonly service = inject(ProductDetailService);
   private readonly router = inject(Router);
+  private visited = false;
 
   /** Bound from the `:productId` route parameter. */
   readonly productId = input.required<string>();
@@ -43,6 +44,20 @@ export class ProductDetailContainer {
 
   protected back(): void {
     void this.router.navigate(['/stock']);
+  }
+
+  protected async deleteBatch(batchId: string): Promise<void> {
+    if (await this.service.deleteBatch(batchId)) {
+      this.back();
+    }
+  }
+
+  /** Ionic caches pages; reload when a cached page becomes active again (not on its first visit, the constructor loads then). */
+  ionViewWillEnter(): void {
+    if (this.visited) {
+      void this.service.load(this.productId());
+    }
+    this.visited = true;
   }
 
   protected addStock(): void {

@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -21,9 +22,14 @@ import {
   IonSpinner,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Product, StockBatchDetail, StorageLocation } from '@paratus/shared';
+import {
+  hasOtherStock,
+  Product,
+  StockBatchDetail,
+  StorageLocation,
+} from '@paratus/shared';
 import { addIcons } from 'ionicons';
-import { add, remove } from 'ionicons/icons';
+import { add, remove, trash } from 'ionicons/icons';
 import { selectedOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
 
@@ -79,6 +85,10 @@ export class ProductDetail {
   /** Batch whose last unit is about to be removed and awaits a delete/keep decision. */
   protected readonly zeroBatchId = signal<string | null>(null);
 
+  protected readonly imageFailed = linkedSignal(() => {
+    this.product();
+    return false;
+  });
   protected readonly sortedBatches = computed(() =>
     [...this.batches()].sort((a, b) =>
       a.expiryDate.localeCompare(b.expiryDate),
@@ -106,7 +116,7 @@ export class ProductDetail {
   });
 
   constructor() {
-    addIcons({ add, remove });
+    addIcons({ add, remove, trash });
   }
 
   protected increase(batch: StockBatchDetail): void {
@@ -123,7 +133,11 @@ export class ProductDetail {
         quantity: batch.quantity - 1,
       });
     } else if (batch.quantity === 1) {
-      this.zeroBatchId.set(batch.id);
+      if (hasOtherStock(this.batches(), batch.id)) {
+        this.deleteBatch.emit(batch.id);
+      } else {
+        this.zeroBatchId.set(batch.id);
+      }
     }
   }
 

@@ -8,7 +8,7 @@ import {
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { alarm, cube, people, person } from 'ionicons/icons';
+import { alarm, cube, language, people, person } from 'ionicons/icons';
 import { PageHeader } from '../page-header/page-header';
 
 export const SETTINGS_ENTRIES = [
@@ -16,6 +16,7 @@ export const SETTINGS_ENTRIES = [
   { id: 'profile', icon: 'person' },
   { id: 'reminders', icon: 'alarm' },
   { id: 'storage-locations', icon: 'cube' },
+  { id: 'language', icon: 'language' },
 ] as const;
 export type SettingsEntry = (typeof SETTINGS_ENTRIES)[number]['id'];
 
@@ -39,6 +40,6 @@ export class Settings {
   protected readonly entries = SETTINGS_ENTRIES;
 
   constructor() {
-    addIcons({ alarm, cube, people, person });
+    addIcons({ alarm, cube, language, people, person });
   }
 }

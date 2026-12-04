@@ -32,15 +32,16 @@
     >
     }
 
-    <ion-input
-      type="date"
-      [label]="'stockAdd.expiryDate' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      required
+    <ion-text class="expiry-label"
+    >{{ 'stockAdd.expiryDate' | translate }}
+    </ion-text
+    >
+    <ion-datetime
+      presentation="date"
+      [locale]="locale()"
       [disabled]="!product()"
-      [value]="expiryDate()"
-      (ionInput)="expiryDate.set(textOf($event))"
+      [value]="expiryDate() || null"
+      (ionChange)="expiryDate.set(dateOf($event))"
     />
     @if (submitted() && !expiryValid()) {
     <ion-note color="danger" role="alert"
@@ -48,18 +49,11 @@
     >
     }
 
-    <ion-input
-      type="number"
-      inputmode="numeric"
-      min="1"
-      step="1"
+    <app-quantity-input
       [label]="'stockAdd.quantity' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      required
       [disabled]="!product()"
       [value]="quantity()"
-      (ionInput)="quantity.set(textOf($event))"
+      (valueChange)="quantity.set($event)"
     />
     @if (submitted() && !quantityValid()) {
     <ion-note color="danger" role="alert"

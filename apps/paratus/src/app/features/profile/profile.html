@@ -38,6 +38,7 @@
       {{ 'common.cancel' | translate }}
     </ion-button>
     <ion-button color="danger" [disabled]="loading()" (click)="confirmDelete()">
+      <ion-icon slot="start" name="trash" />
       {{ 'profile.confirmDelete' | translate }}
     </ion-button>
     } @else {
@@ -46,6 +47,7 @@
       [disabled]="deletionBlocked() || loading()"
       (click)="confirming.set(true)"
     >
+      <ion-icon slot="start" name="trash" />
       {{ 'profile.delete' | translate }}
     </ion-button>
     }

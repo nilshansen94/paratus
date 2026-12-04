@@ -11,7 +11,7 @@ Nx monorepo:
 - NestJS exposes a versioned REST API (`/api/v1`) validated with zod, and household-scoped real-time events (WebSockets/Socket.IO).
 - Auth: better-auth with Google OAuth; the mobile app uses bearer tokens.
 - Angular containers call injectable facades/services; presentational components remain pure.
-- Backend integrates with Open Food Facts and caches results in PostgreSQL.
+- The device queries Open Food Facts (15 requests/minute per IP, so it must not run through the shared server IP) and the backend caches the result in PostgreSQL.
 - Optional (post-MVP) user-uploaded images may be stored in a household-shared Google Drive location. PostgreSQL stores Drive file IDs and metadata only. Product images are not required.
 - Capacitor local notifications handle on-device expiry reminders. Push notifications for other members' changes are post-MVP.
 
@@ -46,15 +46,15 @@ Each view lives in `apps/paratus/src/app/features/<view>/` with a pure component
 
 Every route requires a bearer token and, unless noted, household membership (`@Access('public' | 'user' | 'member' | 'admin')`, enforced by the global `AuthGuard`). Bodies/queries are validated with the zod schemas of `libs/shared`.
 
-| Area              | Endpoints                                                                                                                                                                                                         |
-|-------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Auth              | `POST /dev/sessions` (public, only with `AUTH_DEV_MODE=true`), `POST /auth/session-token` (public; needs the better-auth session cookie), `GET /me` (user), `GET /health` (public)                                |
-| Households        | `POST /households` (user; creator becomes admin, default locations Pantry/Freezer), `GET /households/current`, `PATCH /households/current` (admin), `DELETE /households/current` (admin, only if no other member) |
-| Members           | `GET /members`, `PATCH /members/:id` (admin, role), `DELETE /members/:id` (admin), `POST /members/leave`                                                                                                          |
-| Invites           | `POST /invites` (admin; returns the valid invite or creates one valid 7 days), `POST /invites/:token/accept` (user without household; `404` unknown, `410` expired)                                               |
-| Storage locations | `GET`, `POST`, `PATCH /:id` (admin), `DELETE /:id?targetLocationId=` (admin; stock is moved and merged in one transaction; the last location cannot be deleted)                                                   |
-| Products          | `GET ?search=&barcode=`, `GET /:id`, `POST` (global by default or `household`), `PATCH /:id` and `DELETE /:id` (admin; delete is rejected with `409` while stock exists)                                          |
-| Stock             | `GET /stock-batches[?productId]`, `POST` (merges via `INSERT ... ON CONFLICT`), `PATCH /:id` (quantity and/or `locationId`, merging at the target), `DELETE /:id`                                                 |
+| Area              | Endpoints                                                                                                                                                                                                                                                                                                                                                                            |
+|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Auth              | `POST /dev/sessions` (public, only with `AUTH_DEV_MODE=true`), `POST /auth/session-token` (public; needs the better-auth session cookie), `GET /me` (user), `GET /health` (public)                                                                                                                                                                                                   |
+| Households        | `POST /households` (user; creator becomes admin, default locations Pantry/Freezer), `GET /households/current`, `PATCH /households/current` (admin), `DELETE /households/current` (admin, only if no other member)                                                                                                                                                                    |
+| Members           | `GET /members`, `PATCH /members/:id` (admin, role), `DELETE /members/:id` (admin), `POST /members/leave`                                                                                                                                                                                                                                                                             |
+| Invites           | `POST /invites` (admin; returns the valid invite or creates one valid 7 days), `POST /invites/:token/accept` (user without household; `404` unknown, `410` expired)                                                                                                                                                                                                                  |
+| Storage locations | `GET`, `POST`, `PATCH /:id` (admin), `DELETE /:id?targetLocationId=` (admin; stock is moved and merged in one transaction; the last location cannot be deleted)                                                                                                                                                                                                                      |
+| Products          | `GET ?search=&barcode=`, `GET /lookup?barcode=` (database only, `404` if unknown), `POST /off` (stores Open Food Facts data fetched by the client as a global product; an already visible product with the barcode is returned unchanged), `GET /:id`, `POST` (manual, always `household`), `PATCH /:id` and `DELETE /:id` (admin; delete is rejected with `409` while stock exists) |
+| Stock             | `GET /stock-batches[?productId]`, `POST` (merges via `INSERT ... ON CONFLICT`), `PATCH /:id` (quantity and/or `locationId`, merging at the target), `DELETE /:id`                                                                                                                                                                                                                    |
 
 - Last-admin rule: membership changes lock the household row (`SELECT ... FOR UPDATE`). The last admin can neither be demoted nor leave while other members remain; the last remaining member leaving deletes the household.
 - Data of other households (including household-private products) answers `404`.
@@ -88,4 +88,4 @@ Local setup: put the variables above in `.env` (git-ignored; Nx loads it) and st
 
 The OAuth consent screen needs the scopes `openid`, `email`, `profile` and, while in "Testing", your Google account as test user. For production add the HTTPS origin and `https://<domain>/api/auth/callback/google`.
 
-Not yet implemented: WebSocket events, Open Food Facts lookup, reminders, profile deletion.
+Not yet implemented: WebSocket events, reminders, profile deletion.

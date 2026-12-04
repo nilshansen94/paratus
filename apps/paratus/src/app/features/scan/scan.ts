@@ -31,6 +31,8 @@ export class Scan {
   readonly mode = input<ScanMode>('add');
   /** True while the camera is scanning or the backend looks up a code. */
   readonly loading = input(false);
+  /** Seconds until Open Food Facts may be asked again; 0 when not waiting. */
+  readonly waitSeconds = input(0);
 
   readonly scanRequested = output<void>();
   readonly barcodeEntered = output<string>();
@@ -41,6 +43,7 @@ export class Scan {
 
   protected readonly textOf = textOf;
   protected readonly barcode = signal('');
+  protected readonly waiting = computed(() => this.waitSeconds() > 0);
   protected readonly canSubmit = computed(
     () => this.barcode().trim().length > 0 && !this.loading(),
   );

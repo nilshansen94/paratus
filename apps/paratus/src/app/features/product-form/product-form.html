@@ -50,20 +50,6 @@
       (ionInput)="category.set(textOf($event))"
     />
 
-    @if (!isCorrection()) {
-    <ion-radio-group
-      [value]="scope()"
-      [attr.aria-label]="'productForm.scope' | translate"
-      (ionChange)="setScope(selectedOf($event))"
-    >
-      @for (option of scopes; track option) {
-      <ion-radio [value]="option" labelPlacement="end">
-        {{ 'productForm.scopes.' + option | translate }}
-      </ion-radio>
-      }
-    </ion-radio-group>
-    }
-
     <ion-button expand="block" [disabled]="!canSave()" (click)="submit()">
       @if (loading()) {
       <ion-spinner name="dots" slot="start" />
@@ -78,6 +64,7 @@
       >{{ 'productForm.deleteConfirm' | translate }}</ion-note
     >
     <ion-button expand="block" color="danger" (click)="confirmDelete()">
+      <ion-icon slot="start" name="trash" />
       {{ 'productForm.confirmDelete' | translate }}
     </ion-button>
     <ion-button
@@ -95,6 +82,7 @@
       [disabled]="loading()"
       (click)="confirmingDelete.set(true)"
     >
+      <ion-icon slot="start" name="trash" />
       {{ 'productForm.delete' | translate }}
     </ion-button>
     } }

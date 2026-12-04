@@ -30,6 +30,7 @@ export const RICE: Product = {
   nutriScore: 'a',
   allergens: [],
   ingredients: 'Basmati rice',
+  imageUrl: 'https://images.openfoodfacts.org/basmati.jpg',
   scope: 'global',
   source: 'open-food-facts',
 };

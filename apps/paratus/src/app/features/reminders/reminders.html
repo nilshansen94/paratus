@@ -31,16 +31,10 @@
       }}</ion-note
     >
     } @else {
-    <ion-input
-      type="number"
-      inputmode="numeric"
-      min="1"
-      step="1"
+    <app-quantity-input
       [label]="'reminders.newLabel' | translate"
-      labelPlacement="stacked"
-      fill="outline"
       [value]="newDays()"
-      (ionInput)="newDays.set(textOf($event))"
+      (valueChange)="newDays.set($event)"
     />
     <ion-button fill="outline" [disabled]="!canAdd()" (click)="add()">
       {{ 'reminders.add' | translate }}

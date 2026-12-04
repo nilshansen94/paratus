@@ -1,6 +1,6 @@
 # Mobile app instructions
 
-- Add stock via the scan flow; unit and name are product fields, quantity is a whole number (default 1). Handle "delete or keep at 0" prompt when quantity reaches 0.
+- Add stock via the scan flow; unit and name are product fields, quantity is a whole number (default 1). Handle "delete or keep at 0" prompt when quantity reaches 0, only if no other batch of the product holds stock (otherwise delete it silently). Use `app-quantity-input` (−/+ buttons) for whole-number fields, an inline `ion-datetime` for expiry dates, and trash icons instead of "Delete" texts in lists. The UI language (EN/DE) is chosen in Settings → Language, stored per device, default is the device language.
 - Overview: one row per product (total quantity + status dot), search, sort and filter as icon dropdowns next to the search bar, FAB with add/remove to `/scan?mode=`. Product detail handles per-batch +/−, moving batches and adding stock.
 - Show errors via `NotificationService` (red, dismissible `ion-toast`), never inline.
 - UI strings via `ngx-translate` (EN, DE); no hardcoded text.
@@ -17,7 +17,7 @@
 - The ngx-translate pipe is allowed in presentational components; all other data must come in via inputs.
 - Put API calls, local preferences (including last-used storage location), local database access, and notification scheduling behind injectable services.
 - Use the camera barcode-scanning integration through a service. Support common retail formats including EAN-13, EAN-8, and UPC where supported.
-- After scanning, ask the backend for product data (Open Food Facts lookup is backend-owned). If not found, show a manual product form; an image is optional.
+- After scanning, ask the backend (`/products/lookup`) first. Only on 404 query Open Food Facts through `OpenFoodFactsClient`, which sends every request through `OffRateLimiter` (hard cap of 15 requests/minute, failed requests and HTTP 429 included), then send the result to the backend (`/products/off`). While the limiter waits, the scan page shows the wait hint. If nothing is found, show a manual product form (always household-private); an image is optional.
 - Adding stock requires expiry date, storage location, and quantity. Default quantity to 1 and preselect the last-used location.
 - Removing stock by barcode must handle multiple batches: show expiry date/location/quantity choices before removal.
 - Schedule configurable local expiry reminders on the device. Reconcile scheduled reminders when stock, expiry dates, or reminder settings change.

@@ -10,21 +10,23 @@ import {
 import {
   IonButton,
   IonContent,
-  IonInput,
+  IonDatetime,
   IonNote,
   IonSelect,
   IonSelectOption,
   IonSpinner,
+  IonText,
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   ExpiryDate,
+  expiryDateSchema,
   Product,
   StorageLocation,
-  expiryDateSchema,
 } from '@paratus/shared';
-import { selectedOf, textOf } from '../ionic-events';
+import { dateOf, selectedOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
+import { QuantityInput } from '../quantity-input/quantity-input';
 
 export interface StockAddValue {
   locationId: string;
@@ -37,12 +39,14 @@ export interface StockAddValue {
   imports: [
     IonButton,
     IonContent,
-    IonInput,
+    IonDatetime,
     IonNote,
     IonSelect,
     IonSelectOption,
     IonSpinner,
+    IonText,
     PageHeader,
+    QuantityInput,
     TranslatePipe,
   ],
   templateUrl: './stock-add.html',
@@ -55,11 +59,13 @@ export class StockAdd {
   /** Last-used location of this device, preselected if still available. */
   readonly defaultLocationId = input<string | null>(null);
   readonly loading = input(false);
+  /** BCP 47 locale of the calendar; the device locale if unset. */
+  readonly locale = input<string | undefined>(undefined);
 
   readonly save = output<StockAddValue>();
   readonly cancelled = output<void>();
 
-  protected readonly textOf = textOf;
+  protected readonly dateOf = dateOf;
   protected readonly selectedOf = selectedOf;
   protected readonly locationId = linkedSignal<string | null>(() => {
     const preferred = this.defaultLocationId();

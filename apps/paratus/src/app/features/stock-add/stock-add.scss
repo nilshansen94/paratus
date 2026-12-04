@@ -3,3 +3,13 @@
   flex-direction: column;
   gap: 12px;
 }
+
+.expiry-label {
+  font-size: 0.8125rem;
+  color: var(--ion-color-medium);
+}
+
+ion-datetime {
+  align-self: center;
+  max-width: 100%;
+}

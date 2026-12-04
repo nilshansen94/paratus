@@ -17,8 +17,12 @@
         {{ 'stockRemove.zeroHint' | translate: { date: zero.expiryDate,
         location: zero.location.name } }}
       </p>
-      <ion-button color="danger" (click)="deleteBatch.emit(zero.id)">
-        {{ 'stockRemove.deleteEntry' | translate }}
+      <ion-button
+        color="danger"
+        [attr.aria-label]="'stockRemove.deleteEntry' | translate"
+        (click)="deleteBatch.emit(zero.id)"
+      >
+        <ion-icon slot="icon-only" name="trash" />
       </ion-button>
       <ion-button fill="outline" (click)="keepBatch.emit(zero.id)">
         {{ 'stockRemove.keepEntry' | translate }}
@@ -52,16 +56,11 @@
     >
     }
 
-    <ion-input
-      type="number"
-      inputmode="numeric"
-      min="1"
-      step="1"
+    <app-quantity-input
       [label]="'stockRemove.amount' | translate"
-      labelPlacement="stacked"
-      fill="outline"
+      [max]="selectedBatch()?.quantity ?? null"
       [value]="amount()"
-      (ionInput)="amount.set(textOf($event))"
+      (valueChange)="amount.set($event)"
     />
     @if (submitted() && selectedBatch() && !amountValid()) {
     <ion-note color="danger" role="alert"

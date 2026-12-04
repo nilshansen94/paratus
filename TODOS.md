@@ -1,4 +1,3 @@
-better auth
 
 c. Login, Haushalt, Rollen, Einladungslink (7 Tage, mehrfach nutzbar), Last-Admin-Regel
 h. Echtzeit-Updates per WebSocket (erst speichern, dann senden; Reconcile beim Reconnect)
