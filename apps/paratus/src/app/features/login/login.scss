@@ -3,3 +3,9 @@
   flex-direction: column;
   gap: 8px;
 }
+
+.detail {
+  word-break: break-all;
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+}

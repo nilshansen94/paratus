@@ -1,9 +1,9 @@
-import { DOCUMENT } from '@angular/common';
-import { Service, inject } from '@angular/core';
-import { AuthApi } from './auth-api';
-import { HouseholdApi } from './household-api';
-import { SessionService } from './session-service';
-import { TokenStore } from './token-store';
+import {DOCUMENT} from '@angular/common';
+import {inject, Service} from '@angular/core';
+import {AuthApi} from './auth-api';
+import {HouseholdApi} from './household-api';
+import {SessionService} from './session-service';
+import {TokenStore} from './token-store';
 
 /** Sign-in lifecycle: Google redirect, token persistence, restore on start and sign-out. */
 @Service()
@@ -23,6 +23,13 @@ export class AuthSession {
         `${origin}/login`,
       ),
     );
+  }
+
+  /** Development only: signs in with a throwaway user created by the backend. */
+  async startDevSignIn(displayName: string): Promise<void> {
+    const token = await this.household.createDevSession(displayName);
+    await this.start(token);
+    await this.store.save(token);
   }
 
   /** Runs on the callback page after Google redirected back. */
