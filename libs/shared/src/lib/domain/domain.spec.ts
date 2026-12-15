@@ -5,6 +5,7 @@ import {
   hasOtherStock,
   memberSchema,
   productSchema,
+  planReminders,
   reminderLeadTimesSchema,
   StockBatchDetail,
   stockBatchSchema,
@@ -65,13 +66,14 @@ describe('domain schemas', () => {
     );
   });
 
-  it('allows at most three unique positive lead times', () => {
+  it('allows at most three unique non-negative lead times', () => {
     expect(reminderLeadTimesSchema.safeParse([30, 14, 7]).success).toBe(true);
     expect(reminderLeadTimesSchema.safeParse([30, 14, 7, 1]).success).toBe(
       false,
     );
     expect(reminderLeadTimesSchema.safeParse([7, 7]).success).toBe(false);
-    expect(reminderLeadTimesSchema.safeParse([0]).success).toBe(false);
+    expect(reminderLeadTimesSchema.safeParse([0]).success).toBe(true);
+    expect(reminderLeadTimesSchema.safeParse([-1]).success).toBe(false);
   });
 
   it('restricts member roles', () => {
@@ -230,5 +232,43 @@ describe('product image url', () => {
     expect(parse('https://images.openfoodfacts.org/a.jpg')).toBe(true);
     expect(parse('http://images.openfoodfacts.org/a.jpg')).toBe(false);
     expect(parse('javascript:alert(1)')).toBe(false);
+  });
+
+  describe('planReminders', () => {
+    const a = '00000000-0000-4000-8000-00000000000a';
+    const b = '00000000-0000-4000-8000-00000000000b';
+
+    it('bundles products per day and includes the expiry day itself', () => {
+      const plan = planReminders(
+        [
+          { productId: a, expiryDate: '2026-01-10' },
+          { productId: b, expiryDate: '2026-01-10' },
+          { productId: a, expiryDate: '2026-01-20' },
+        ],
+        [7, 0],
+        '2026-01-01',
+      );
+      expect(plan).toEqual([
+        { date: '2026-01-03', productCount: 2 },
+        { date: '2026-01-10', productCount: 2 },
+        { date: '2026-01-13', productCount: 1 },
+        { date: '2026-01-20', productCount: 1 },
+      ]);
+    });
+
+    it('counts a product once per day and skips past and distant dates', () => {
+      const plan = planReminders(
+        [
+          { productId: a, expiryDate: '2026-01-08' },
+          { productId: a, expiryDate: '2026-01-08' },
+          { productId: b, expiryDate: '2025-12-30' },
+          { productId: b, expiryDate: '2026-06-01' },
+        ],
+        [7],
+        '2026-01-01',
+        30,
+      );
+      expect(plan).toEqual([{ date: '2026-01-01', productCount: 1 }]);
+    });
   });
 });

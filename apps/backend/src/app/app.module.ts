@@ -6,6 +6,7 @@ import { HouseholdsModule } from '../households/households.module';
 import { InvitesModule } from '../invites/invites.module';
 import { MembersModule } from '../members/members.module';
 import { ProductsModule } from '../products/products.module';
+import { RemindersModule } from '../reminders/reminders.module';
 import { StockModule } from '../stock/stock.module';
 import { StorageLocationsModule } from '../storage-locations/storage-locations.module';
 import { HealthController } from './health.controller';
@@ -28,6 +29,7 @@ function databaseUrl(): string {
     StorageLocationsModule,
     ProductsModule,
     StockModule,
+    RemindersModule,
   ],
   controllers: [HealthController],
 })

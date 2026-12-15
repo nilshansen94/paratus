@@ -88,4 +88,8 @@ Local setup: put the variables above in `.env` (git-ignored; Nx loads it) and st
 
 The OAuth consent screen needs the scopes `openid`, `email`, `profile` and, while in "Testing", your Google account as test user. For production add the HTTPS origin and `https://<domain>/api/auth/callback/google`.
 
-Not yet implemented: WebSocket events, reminders, profile deletion.
+### Expiry reminders
+
+Lead times are stored per user (`users.reminder_lead_times`, `NULL` = default `[7]`) and served by `GET`/`PUT /api/v1/me/reminders`. On the device `ReminderReconciler` loads stock and lead times, computes one bundled reminder per day with the pure `planReminders` (`libs/shared`, 60-day horizon, stays below the iOS limit of 64 pending notifications) and hands them to `LocalReminderScheduler` (`@capacitor/local-notifications`, ids derived from the date, about 11:00 local time, no exact alarms). The OS fires them while the app is closed. It reruns on sign-in, app resume, language change and after stock or preference changes; sign-out cancels all. Notification text is fixed at scheduling time, so changes by other members appear after the next app start. Permission is requested on first scheduling; the reminders page hints when it is denied.
+
+Not yet implemented: WebSocket events, profile deletion.

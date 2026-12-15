@@ -54,6 +54,33 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
     });
   });
 
+  describe('reminder preferences', () => {
+    it('defaults to one week, saves per user and validates', async () => {
+      const user = await signUp(app, 'Remi');
+      const other = await signUp(app, 'Other');
+      const read = async (u: TestUser) =>
+        (await u.api.get('/me/reminders').expect(200)).body;
+      expect(await read(user)).toEqual({ leadTimesDays: [7] });
+
+      const saved = await user.api
+        .put('/me/reminders')
+        .send({ leadTimesDays: [0, 30] })
+        .expect(200);
+      expect(saved.body).toEqual({ leadTimesDays: [0, 30] });
+      expect(await read(user)).toEqual({ leadTimesDays: [0, 30] });
+      expect(await read(other)).toEqual({ leadTimesDays: [7] });
+
+      await user.api
+        .put('/me/reminders')
+        .send({ leadTimesDays: [] })
+        .expect(200);
+      expect(await read(user)).toEqual({ leadTimesDays: [] });
+      for (const leadTimesDays of [[-1], [1, 1], [1, 2, 3, 4]]) {
+        await user.api.put('/me/reminders').send({ leadTimesDays }).expect(400);
+      }
+    });
+  });
+
   describe('households', () => {
     it('creates a household with default locations and an admin', async () => {
       const user = await signUpWithHousehold(app, 'Anna');

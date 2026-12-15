@@ -158,12 +158,18 @@
   },
   "reminders": {
     "title": "Ablauf-Erinnerungen",
-    "description": "Erhalte täglich um 11:00 Uhr eine gebündelte Benachrichtigung, bevor Produkte ablaufen.",
+    "description": "Erhalte täglich gegen 11:00 Uhr eine gebündelte Benachrichtigung, bevor Produkte ablaufen. Öffne die App gelegentlich, damit neue Erinnerungen geplant werden können.",
     "empty": "Keine Erinnerungen eingestellt.",
     "daysBefore": "{{count}} Tage vor Ablauf",
     "limitReached": "Du kannst bis zu {{max}} Erinnerungen einstellen.",
     "newLabel": "Tage vor Ablauf",
-    "add": "Erinnerung hinzufügen"
+    "add": "Erinnerung hinzufügen",
+    "onExpiryDay": "Am Ablauftag",
+    "permissionDenied": "Benachrichtigungen sind blockiert. Aktiviere sie für Paratus in den Geräteeinstellungen, um Erinnerungen zu erhalten.",
+    "channelName": "Ablauf-Erinnerungen",
+    "notificationTitle": "Produkte laufen bald ab",
+    "notificationBodyOne": "1 Produkt läuft bald ab.",
+    "notificationBodyMany": "{{count}} Produkte laufen bald ab."
   },
   "profile": {
     "title": "Profil",

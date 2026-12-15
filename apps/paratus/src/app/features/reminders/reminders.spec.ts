@@ -15,7 +15,7 @@ describe('Reminders', () => {
     TestBed.configureTestingModule({ providers: provideViewTesting() });
   });
 
-  it('adds lead times and saves them sorted descending', async () => {
+  it('adds lead times and saves them sorted ascending', async () => {
     const fixture = TestBed.createComponent(Reminders);
     const saved = vi.fn();
     fixture.componentInstance.save.subscribe(saved);
@@ -25,9 +25,31 @@ describe('Reminders', () => {
     await typeInto(fixture, 'ion-input', '30');
     buttonByText(host(fixture), 'Add reminder').click();
     await settle(fixture);
-    buttonByText(host(fixture), 'Save').click();
 
-    expect(saved).toHaveBeenCalledWith([30, 14]);
+    expect(saved).toHaveBeenCalledWith([14, 30]);
+  });
+
+  it('allows the expiry day itself (0 days)', async () => {
+    const fixture = TestBed.createComponent(Reminders);
+    const saved = vi.fn();
+    fixture.componentInstance.save.subscribe(saved);
+    fixture.componentRef.setInput('leadTimesDays', [7]);
+    await settle(fixture);
+
+    await typeInto(fixture, 'ion-input', '0');
+    buttonByText(host(fixture), 'Add reminder').click();
+    await settle(fixture);
+
+    expect(host(fixture).textContent).toContain('On the expiry day');
+    expect(saved).toHaveBeenCalledWith([0, 7]);
+  });
+
+  it('hints at blocked notifications', async () => {
+    const fixture = TestBed.createComponent(Reminders);
+    fixture.componentRef.setInput('permissionDenied', true);
+    await settle(fixture);
+
+    expect(host(fixture).textContent).toContain('Notifications are blocked');
   });
 
   it('allows at most three lead times', async () => {
@@ -39,14 +61,14 @@ describe('Reminders', () => {
     expect(host(fixture).textContent).toContain('up to 3 reminders');
   });
 
-  it('rejects duplicates and non-positive values', async () => {
+  it('rejects duplicates and negative values', async () => {
     const fixture = TestBed.createComponent(Reminders);
     fixture.componentRef.setInput('leadTimesDays', [14]);
     await settle(fixture);
 
     await typeInto(fixture, 'ion-input', '14');
     expect(isDisabled(buttonByText(host(fixture), 'Add reminder'))).toBe(true);
-    await typeInto(fixture, 'ion-input', '0');
+    await typeInto(fixture, 'ion-input', '-1');
     expect(isDisabled(buttonByText(host(fixture), 'Add reminder'))).toBe(true);
   });
 
@@ -54,7 +76,7 @@ describe('Reminders', () => {
     const fixture = TestBed.createComponent(Reminders);
     const saved = vi.fn();
     fixture.componentInstance.save.subscribe(saved);
-    fixture.componentRef.setInput('leadTimesDays', [30, 14]);
+    fixture.componentRef.setInput('leadTimesDays', [14, 30]);
     await settle(fixture);
 
     const removeButtons = Array.from(
@@ -62,9 +84,8 @@ describe('Reminders', () => {
     );
     removeButtons[0].click();
     await settle(fixture);
-    buttonByText(host(fixture), 'Save').click();
 
-    expect(saved).toHaveBeenCalledWith([14]);
+    expect(saved).toHaveBeenCalledWith([30]);
   });
 
   it('renders inside its container', async () => {

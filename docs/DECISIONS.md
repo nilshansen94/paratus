@@ -10,7 +10,8 @@ Household membership and authorization are enforced by NestJS. WebSockets notify
 Images are optional. Manual product creation works without an image. If user-uploaded images are enabled, Google Drive can store the binary files while PostgreSQL stores file IDs and metadata. Drive access must remain permission-controlled; do not use public links by default.
 
 ## 4. Expiry reminders
-Reminder lead times are configurable and may contain multiple values. Local notifications are scheduled per device. Reconcile schedules after inventory or preference changes. Consider push delivery separately if reminders must arrive when the app has not recently run.
+
+Reminder lead times are configurable and may contain multiple values. Local notifications are scheduled per device. Reconcile schedules after inventory or preference changes. Reminders are scheduled up to 60 days ahead with OS-level local notifications, so they fire while the app is closed; the app has to be opened occasionally to extend the schedule and pick up changes by other members. Push delivery is deferred and can be added if this is not enough.
 
 ## 5. Raspberry Pi deployment
 Use ARM64 container images and Quadlet units. PostgreSQL persistence, HTTPS, secret handling, and microSD write endurance are deployment requirements.

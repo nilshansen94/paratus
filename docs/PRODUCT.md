@@ -34,7 +34,8 @@ A shared household pantry/freezer inventory for tracking food and receiving conf
 
 ## Reminders
 - Local notifications scheduled on the device, one bundled notification per day at 11:00 (e.g. "3 products expire soon").
-- Max 3 lead times per user. Reconcile the schedule after stock, expiry, or preference changes.
+- Max 3 lead times per user, in whole days before expiry; 0 means the expiry day itself. Default: one reminder 7 days before expiry. An empty list turns reminders off.
+- Reconcile the schedule after stock, expiry, or preference changes. Reminders are planned up to 60 days ahead, so the app should be opened occasionally (no push in the MVP). The time is approximate (no exact alarms).
 
 ## Users and data retention
 - Deleting a profile removes personal data; products and stock they created remain in the household (creator reference anonymized).

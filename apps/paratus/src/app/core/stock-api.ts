@@ -10,7 +10,7 @@ import {
   storageLocationSchema,
   UpdateStockBatchRequest,
 } from '@paratus/shared';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 import { z } from 'zod';
 import { API } from './api';
 
@@ -18,6 +18,9 @@ import { API } from './api';
 @Service()
 export class StockApi {
   private readonly http = inject(HttpClient);
+  private readonly changes = new Subject<void>();
+  /** Emits after a batch was created, changed or deleted. */
+  readonly changed$ = this.changes.asObservable();
 
   async listBatches(productId?: string): Promise<StockBatchDetail[]> {
     const params = productId ? { productId } : undefined;
@@ -43,6 +46,7 @@ export class StockApi {
 
   async createBatch(request: CreateStockBatchRequest): Promise<void> {
     await firstValueFrom(this.http.post(`${API}/stock-batches`, request));
+    this.changes.next();
   }
 
   async updateBatch(
@@ -52,9 +56,11 @@ export class StockApi {
     await firstValueFrom(
       this.http.patch(`${API}/stock-batches/${id}`, request),
     );
+    this.changes.next();
   }
 
   async deleteBatch(id: string): Promise<void> {
     await firstValueFrom(this.http.delete(`${API}/stock-batches/${id}`));
+    this.changes.next();
   }
 }

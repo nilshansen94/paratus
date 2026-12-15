@@ -32,6 +32,7 @@ export interface TestUser {
     get(path: string): request.Test;
     post(path: string): request.Test;
     patch(path: string): request.Test;
+    put(path: string): request.Test;
     delete(path: string): request.Test;
   };
   id: string;
@@ -57,6 +58,7 @@ export async function signUp(
       get: (path) => auth(request(http).get(url(path))),
       post: (path) => auth(request(http).post(url(path))),
       patch: (path) => auth(request(http).patch(url(path))),
+      put: (path) => auth(request(http).put(url(path))),
       delete: (path) => auth(request(http).delete(url(path))),
     },
   };

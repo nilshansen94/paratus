@@ -2,6 +2,9 @@
 <ion-content>
   <section class="reminders ion-padding">
     <p>{{ 'reminders.description' | translate }}</p>
+    @if (permissionDenied()) {
+      <ion-note color="danger">{{ 'reminders.permissionDenied' | translate }}</ion-note>
+    }
 
     @if (loading() && days().length === 0) {
     <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
@@ -12,15 +15,20 @@
       @for (day of days(); track day) {
       <ion-item>
         <ion-label
-          >{{ 'reminders.daysBefore' | translate: { count: day } }}</ion-label
+        >@if (day === 0) {
+          {{ 'reminders.onExpiryDay' | translate }}
+        } @else {
+          {{ 'reminders.daysBefore' | translate: { count: day } }}
+        }</ion-label
         >
         <ion-button
           slot="end"
           fill="clear"
           color="danger"
+          [attr.aria-label]="'common.remove' | translate"
           (click)="remove(day)"
         >
-          {{ 'common.remove' | translate }}
+          <ion-icon slot="icon-only" name="trash" />
         </ion-button>
       </ion-item>
       }
@@ -33,20 +41,13 @@
     } @else {
     <app-quantity-input
       [label]="'reminders.newLabel' | translate"
+      [min]="0"
       [value]="newDays()"
       (valueChange)="newDays.set($event)"
     />
-    <ion-button fill="outline" [disabled]="!canAdd()" (click)="add()">
+    <ion-button [disabled]="!canAdd() || loading()" (click)="add()">
       {{ 'reminders.add' | translate }}
     </ion-button>
     }
-
-    <ion-button
-      expand="block"
-      [disabled]="loading()"
-      (click)="save.emit(days())"
-    >
-      {{ 'common.save' | translate }}
-    </ion-button>
   </section>
 </ion-content>

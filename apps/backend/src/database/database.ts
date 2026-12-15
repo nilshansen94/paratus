@@ -8,6 +8,7 @@ import { InitialSchema1764000000000 } from './1764000000000-initial-schema';
 import { BetterAuth1764100000000 } from './1764100000000-better-auth';
 import { OpenFoodFactsDetails1764200000000 } from './1764200000000-open-food-facts-details';
 import { ProductImageUrl1764300000000 } from './1764300000000-product-image-url';
+import { ReminderPreferences1764400000000 } from './1764400000000-reminder-preferences';
 
 /** Schema changes only via migrations; `synchronize` stays off. */
 export function databaseOptions(url: string): TypeOrmModuleOptions {
@@ -28,6 +29,7 @@ export function databaseOptions(url: string): TypeOrmModuleOptions {
       BetterAuth1764100000000,
       OpenFoodFactsDetails1764200000000,
       ProductImageUrl1764300000000,
+      ReminderPreferences1764400000000,
     ],
     migrationsRun: true,
     synchronize: false,

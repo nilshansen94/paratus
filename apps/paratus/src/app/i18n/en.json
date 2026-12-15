@@ -158,12 +158,18 @@
   },
   "reminders": {
     "title": "Expiry reminders",
-    "description": "Get one combined notification per day at 11:00 before products expire.",
+    "description": "Get one combined notification per day at about 11:00 before products expire. Open the app from time to time so new reminders can be scheduled.",
     "empty": "No reminders set.",
     "daysBefore": "{{count}} days before expiry",
     "limitReached": "You can set up to {{max}} reminders.",
     "newLabel": "Days before expiry",
-    "add": "Add reminder"
+    "add": "Add reminder",
+    "onExpiryDay": "On the expiry day",
+    "permissionDenied": "Notifications are blocked. Enable them for Paratus in your device settings to receive reminders.",
+    "channelName": "Expiry reminders",
+    "notificationTitle": "Products expire soon",
+    "notificationBodyOne": "1 product is about to expire.",
+    "notificationBodyMany": "{{count}} products are about to expire."
   },
   "profile": {
     "title": "Profile",
