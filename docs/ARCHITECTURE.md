@@ -25,7 +25,7 @@ Nx monorepo:
 ## Deployment
 - Raspberry Pi 5, currently using microSD, reachable over HTTPS.
 - Containerize the API and database and deploy with Podman Quadlet/systemd.
-- GitHub Actions builds and tests ARM64-compatible images.
+- GitHub Actions builds and tests ARM64-compatible images (see `docs/DEPLOYMENT.md`).
 - Build ARM64-compatible images.
 - Keep PostgreSQL data persistent; monitor disk usage. Backups are out of scope for now.
 - Keep secrets in deployment-managed environment/secret files, not in the repository.
