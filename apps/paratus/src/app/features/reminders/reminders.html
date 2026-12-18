@@ -1,0 +1,55 @@
+<app-page-header title="reminders.title" backButton (back)="back.emit()" />
+<ion-content>
+  <section class="reminders ion-padding">
+    <p>{{ 'reminders.description' | translate }}</p>
+    @if (permissionDenied()) {
+      <ion-note color="danger"
+      >{{ 'reminders.permissionDenied' | translate }}
+      </ion-note
+      >
+    }
+    @if (loading() && days().length === 0) {
+    <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+    } @else if (days().length === 0) {
+    <p>{{ 'reminders.empty' | translate }}</p>
+    } @else {
+    <ion-list>
+      @for (day of days(); track day) {
+      <ion-item>
+        <ion-label
+        >@if (day === 0) {
+          {{ 'reminders.onExpiryDay' | translate }}
+        } @else {
+          {{ 'reminders.daysBefore' | translate: { count: day } }}
+        }</ion-label
+        >
+        <ion-button
+          slot="end"
+          fill="clear"
+          color="danger"
+          [attr.aria-label]="'common.remove' | translate"
+          (click)="remove(day)"
+        >
+          <ion-icon slot="icon-only" name="trash" />
+        </ion-button>
+      </ion-item>
+      }
+    </ion-list>
+    } @if (limitReached()) {
+    <ion-note
+      >{{ 'reminders.limitReached' | translate: { max: maxLeadTimes }
+      }}</ion-note
+    >
+    } @else {
+    <app-quantity-input
+      [label]="'reminders.newLabel' | translate"
+      [min]="0"
+      [value]="newDays()"
+      (valueChange)="newDays.set($event)"
+    />
+    <ion-button [disabled]="!canAdd() || loading()" (click)="add()">
+      {{ 'reminders.add' | translate }}
+    </ion-button>
+    }
+  </section>
+</ion-content>

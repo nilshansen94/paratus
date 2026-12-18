@@ -1,0 +1,55 @@
+<app-page-header title="profile.title" backButton (back)="back.emit()" />
+<ion-content>
+  <section class="profile ion-padding">
+    @if (loading() && !displayName()) {
+    <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+    } @else {
+    <ion-list>
+      <ion-item>
+        <ion-label>
+          <h2>{{ displayName() }}</h2>
+          <p>{{ email() }}</p>
+        </ion-label>
+        @if (role(); as currentRole) {
+        <ion-note slot="end">{{ 'roles.' + currentRole | translate }}</ion-note>
+        }
+      </ion-item>
+    </ion-list>
+    }
+
+    <ion-button expand="block" fill="outline" (click)="signOut.emit()">
+      {{ 'profile.signOut' | translate }}
+    </ion-button>
+
+    <h2>{{ 'profile.deleteHeading' | translate }}</h2>
+    <p>{{ 'profile.deleteHint' | translate }}</p>
+    @if (deletionBlocked()) {
+    <ion-note color="warning"
+      >{{ 'profile.deleteBlocked' | translate }}</ion-note
+    >
+    } @if (confirming()) {
+    <ion-text color="danger" role="alert">
+      <p>
+        {{ (householdWillBeDeleted() ? 'profile.deleteHouseholdConfirm' :
+        'profile.deleteConfirm') | translate }}
+      </p>
+    </ion-text>
+    <ion-button fill="outline" (click)="confirming.set(false)">
+      {{ 'common.cancel' | translate }}
+    </ion-button>
+    <ion-button color="danger" [disabled]="loading()" (click)="confirmDelete()">
+      <ion-icon slot="start" name="trash" />
+      {{ 'profile.confirmDelete' | translate }}
+    </ion-button>
+    } @else {
+    <ion-button
+      color="danger"
+      [disabled]="deletionBlocked() || loading()"
+      (click)="confirming.set(true)"
+    >
+      <ion-icon slot="start" name="trash" />
+      {{ 'profile.delete' | translate }}
+    </ion-button>
+    }
+  </section>
+</ion-content>

@@ -1,0 +1,19 @@
+.quantity-input {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+ion-input {
+  flex: 1;
+  text-align: center;
+}
+
+// Buttons grow to the height of the input field.
+ion-button {
+  margin: 0;
+  height: auto;
+  min-width: 56px;
+  --padding-start: 0;
+  --padding-end: 0;
+}

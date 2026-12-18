@@ -1,0 +1,98 @@
+<app-page-header
+  title="stockRemove.title"
+  backButton
+  (back)="cancelled.emit()"
+/>
+<ion-content>
+  <section class="stock-remove ion-padding">
+    @if (product(); as current) {
+    <p><strong>{{ current.name }}</strong></p>
+    }
+    @if (loading() && batches().length === 0 && !zeroBatch()) {
+    <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+    } @else if (batches().length === 0 && !zeroBatch()) {
+    <p>{{ 'stockRemove.empty' | translate }}</p>
+    } @else if (batches().length > 0) {
+    <p>{{ 'stockRemove.choose' | translate }}</p>
+    <ion-radio-group
+      [value]="selectedId()"
+      [attr.aria-label]="'stockRemove.choose' | translate"
+      (ionChange)="selectedId.set(selectedOf($event) || null)"
+    >
+      <ion-list>
+        @for (batch of batches(); track batch.id) {
+        <ion-item>
+          <ion-radio [value]="batch.id" [disabled]="batch.quantity === 0">
+            {{ batch.expiryDate }} · {{ batch.location.name }} · {{
+            batch.quantity }} {{ 'units.' + batch.product.unit | translate }}
+          </ion-radio>
+        </ion-item>
+        }
+      </ion-list>
+    </ion-radio-group>
+    @if (submitted() && !selectedBatch()) {
+    <ion-note color="danger" role="alert"
+      >{{ 'stockRemove.selectRequired' | translate }}</ion-note
+    >
+    }
+
+    <app-quantity-input
+      [label]="'stockRemove.amount' | translate"
+      [max]="selectedBatch()?.quantity ?? null"
+      [value]="amount()"
+      (valueChange)="amount.set($event)"
+    />
+    @if (submitted() && selectedBatch() && !amountValid()) {
+    <ion-note color="danger" role="alert"
+      >{{ 'stockRemove.amountInvalid' | translate }}</ion-note
+    >
+    }
+
+    <ion-button expand="block" [disabled]="loading()" (click)="submit()">
+      @if (loading()) {
+      <ion-spinner name="dots" slot="start" />
+      } {{ 'stockRemove.remove' | translate }}
+    </ion-button>
+    <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
+      {{ 'common.cancel' | translate }}
+    </ion-button>
+    }
+  </section>
+</ion-content>
+
+<ion-popover
+  class="dialog"
+  [isOpen]="zeroBatch() !== null"
+  [backdropDismiss]="false"
+  keepContentsMounted
+>
+  <ng-template>
+    @if (zeroBatch(); as zero) {
+      <div
+        class="dialog-content ion-padding"
+        role="alertdialog"
+        [attr.aria-label]="'stockRemove.zeroTitle' | translate"
+      >
+        <h2>{{ 'stockRemove.zeroTitle' | translate }}</h2>
+        <p>
+          {{
+            'stockRemove.zeroHint' | translate: {
+              date: zero.expiryDate,
+              location: zero.location.name
+            }
+          }}
+        </p>
+        <ion-button
+          color="danger"
+          [attr.aria-label]="'stockRemove.deleteEntry' | translate"
+          (click)="deleteBatch.emit(zero.id)"
+        >
+          <ion-icon slot="icon-only" name="trash" />
+        </ion-button>
+        <ion-button fill="outline" (click)="keepBatch.emit(zero.id)">
+          {{ 'stockRemove.keepEntry' | translate }}
+        </ion-button>
+      </div>
+    }
+  </ng-template>
+</ion-popover>

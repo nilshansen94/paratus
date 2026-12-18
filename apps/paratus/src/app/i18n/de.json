@@ -1,0 +1,226 @@
+{
+  "common": {
+    "decrease": "Verringern",
+    "increase": "Erhöhen",
+    "loading": "Wird geladen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "close": "Schließen",
+    "back": "Zurück"
+  },
+  "units": {
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "l",
+    "pack": "Packung"
+  },
+  "roles": {
+    "admin": "Admin",
+    "member": "Mitglied"
+  },
+  "expiryStatus": {
+    "expired": "Abgelaufen",
+    "expiring-soon": "Bald abgelaufen",
+    "long-lasting": "Lange haltbar"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "network": "Keine Verbindung zum Server.",
+    "forbidden": "Dazu hast du keine Berechtigung.",
+    "unauthorized": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "notFound": "Der Eintrag wurde nicht gefunden.",
+    "conflict": "Das ist gerade nicht möglich, z. B. weil noch verknüpfte Daten existieren.",
+    "inviteExpired": "Dieser Einladungslink ist abgelaufen."
+  },
+  "login": {
+    "dev": "Dev-Anmeldung",
+    "title": "Willkommen bei Paratus",
+    "subtitle": "Behalte die Vorräte deines Haushalts im Blick.",
+    "google": "Mit Google anmelden"
+  },
+  "authCallback": {
+    "signingIn": "Du wirst angemeldet …"
+  },
+  "householdSetup": {
+    "title": "Dein Haushalt",
+    "createHeading": "Haushalt erstellen",
+    "nameLabel": "Name des Haushalts",
+    "namePlaceholder": "z. B. Familie Müller",
+    "create": "Haushalt erstellen",
+    "joinHeading": "Mit Einladungslink beitreten",
+    "inviteLabel": "Einladungslink",
+    "invitePlaceholder": "Einladungslink einfügen",
+    "join": "Haushalt beitreten"
+  },
+  "members": {
+    "title": "Mitglieder",
+    "empty": "Keine Mitglieder gefunden.",
+    "remove": "Entfernen",
+    "inviteValidUntil": "Gültig bis {{date}}",
+    "copyInvite": "Link kopieren",
+    "leaveHeading": "Haushalt verlassen",
+    "leaveBlocked": "Du bist der letzte Admin. Entferne zuerst alle anderen Mitglieder, bevor du gehst.",
+    "deleteHouseholdConfirm": "Du bist das letzte Mitglied. Wenn du gehst, werden der Haushalt und alle Vorräte gelöscht.",
+    "confirmLeave": "Verlassen und Haushalt löschen",
+    "leave": "Haushalt verlassen"
+  },
+  "stockOverview": {
+    "location": "Lagerort",
+    "search": "Produkte suchen",
+    "sortLabel": "Sortieren nach",
+    "filterLabel": "Filter",
+    "filter": {
+      "all": "Alle",
+      "expired": "Abgelaufen",
+      "expiring-soon": "Bald abgelaufen",
+      "long-lasting": "Lange haltbar"
+    },
+    "empty": "Dein Vorrat ist leer.",
+    "noLocations": "Lege einen Lagerort an, bevor du Vorräte hinzufügst.",
+    "createLocation": "Lagerort anlegen",
+    "noMatches": "Keine Einträge passen zu Suche oder Filter.",
+    "refill": "Leer – nachkaufen",
+    "sort": {
+      "expiry": "MHD",
+      "name": "Name"
+    },
+    "fab": "Vorrat ändern",
+    "addStock": "Vorrat hinzufügen",
+    "removeStock": "Vorrat entnehmen"
+  },
+  "scan": {
+    "title": {
+      "add": "Vorrat hinzufügen",
+      "remove": "Vorrat entnehmen"
+    },
+    "hint": "Scanne den Barcode des Produkts.",
+    "start": "Barcode scannen",
+    "manualLabel": "Barcode manuell eingeben",
+    "manualPlaceholder": "z. B. 4001234567890",
+    "lookup": "Suchen",
+    "withoutBarcode": "Produkt ohne Barcode anlegen",
+    "chooseFromStock": "Produkt aus Vorrat wählen",
+    "rateLimit": "Nicht mehr als 15 Scans pro Minute. Bitte warten … noch {{seconds}} s",
+    "errors": {
+      "unsupported": "Der Kamera-Scan ist auf diesem Gerät nicht verfügbar. Gib den Barcode manuell ein.",
+      "permission": "Kein Zugriff auf die Kamera. Erlaube ihn in den Geräteeinstellungen oder gib den Barcode manuell ein.",
+      "invalidBarcode": "Ungültiger Barcode. Er besteht aus 8 bis 14 Ziffern.",
+      "notInStock": "Dieses Produkt ist nicht im Vorrat.",
+      "offUnavailable": "Open Food Facts ist gerade nicht erreichbar. Bitte versuche es später erneut."
+    }
+  },
+  "productForm": {
+    "titleNew": "Neues Produkt",
+    "titleCorrect": "Produkt korrigieren",
+    "barcode": "Barcode: {{barcode}}",
+    "adminOnly": "Nur Haushalts-Admins können Produktdaten korrigieren.",
+    "name": "Name",
+    "unit": "Einheit",
+    "category": "Kategorie (optional)",
+    "delete": "Produkt löschen",
+    "deleteConfirm": "Dieses Produkt für alle löschen, die es sehen können? Produkte mit Bestand können nicht gelöscht werden.",
+    "confirmDelete": "Ja, löschen"
+  },
+  "stockAdd": {
+    "title": "Zum Vorrat hinzufügen",
+    "noProduct": "Kein Produkt ausgewählt.",
+    "noLocations": "Lege einen Lagerort an, bevor du Vorräte hinzufügst.",
+    "createLocation": "Lagerort anlegen",
+    "location": "Lagerort",
+    "expiryDate": "Mindestens haltbar bis",
+    "quantity": "Menge",
+    "quantityInvalid": "Bitte gib eine ganze Zahl von mindestens 1 ein.",
+    "add": "Hinzufügen"
+  },
+  "stockRemove": {
+    "title": "Aus dem Vorrat entnehmen",
+    "zeroTitle": "Nichts mehr übrig",
+    "zeroHint": "Der Eintrag ({{date}}, {{location}}) steht jetzt bei 0. Löschen oder als Nachkauf-Hinweis behalten?",
+    "deleteEntry": "Eintrag löschen",
+    "keepEntry": "Bei 0 behalten",
+    "empty": "Dieses Produkt ist nicht vorrätig.",
+    "choose": "Wähle den Eintrag, von dem entnommen wird",
+    "selectRequired": "Bitte wähle einen Eintrag.",
+    "amount": "Zu entnehmende Menge",
+    "amountInvalid": "Gib eine ganze Zahl zwischen 1 und der vorhandenen Menge ein.",
+    "remove": "Entnehmen"
+  },
+  "storageLocations": {
+    "title": "Lagerorte",
+    "empty": "Noch keine Lagerorte. Lege deinen ersten an, um Vorräte hinzuzufügen.",
+    "delete": "Löschen",
+    "deleteHeading": "{{name}} löschen",
+    "moveRequired": "An diesem Lagerort liegt noch Vorrat. Wähle, wohin er verschoben wird.",
+    "moveTarget": "Vorrat verschieben nach",
+    "confirmDelete": "Lagerort löschen",
+    "newName": "Neuer Lagerort",
+    "add": "Lagerort hinzufügen"
+  },
+  "reminders": {
+    "title": "Ablauf-Erinnerungen",
+    "description": "Erhalte täglich gegen 11:00 Uhr eine gebündelte Benachrichtigung, bevor Produkte ablaufen. Öffne die App gelegentlich, damit neue Erinnerungen geplant werden können.",
+    "empty": "Keine Erinnerungen eingestellt.",
+    "daysBefore": "{{count}} Tage vor Ablauf",
+    "limitReached": "Du kannst bis zu {{max}} Erinnerungen einstellen.",
+    "newLabel": "Tage vor Ablauf",
+    "add": "Erinnerung hinzufügen",
+    "onExpiryDay": "Am Ablauftag",
+    "permissionDenied": "Benachrichtigungen sind blockiert. Aktiviere sie für Paratus in den Geräteeinstellungen, um Erinnerungen zu erhalten.",
+    "channelName": "Ablauf-Erinnerungen",
+    "notificationTitle": "Produkte laufen bald ab",
+    "notificationBodyOne": "1 Produkt läuft bald ab.",
+    "notificationBodyMany": "{{count}} Produkte laufen bald ab."
+  },
+  "profile": {
+    "title": "Profil",
+    "signOut": "Abmelden",
+    "deleteHeading": "Profil löschen",
+    "deleteHint": "Deine persönlichen Daten werden gelöscht. Von dir angelegte Produkte und Vorräte bleiben im Haushalt.",
+    "deleteBlocked": "Du bist der letzte Admin. Entferne zuerst alle anderen Mitglieder.",
+    "deleteHouseholdConfirm": "Du bist das letzte Mitglied. Wenn du dein Profil löschst, wird auch der Haushalt gelöscht.",
+    "deleteConfirm": "Möchtest du dein Profil wirklich löschen?",
+    "confirmDelete": "Ja, löschen",
+    "delete": "Profil löschen"
+  },
+  "nav": {
+    "stock": "Vorrat",
+    "settings": "Einstellungen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "entries": {
+      "members": "Mitglieder",
+      "profile": "Profil",
+      "reminders": "Ablauf-Erinnerungen",
+      "storage-locations": "Lagerorte",
+      "language": "Sprache"
+    }
+  },
+  "language": {
+    "title": "Sprache",
+    "names": {
+      "en": "English",
+      "de": "Deutsch"
+    }
+  },
+  "productDetail": {
+    "title": "Produkt",
+    "stockHeading": "Vorrat",
+    "empty": "Kein Vorrat von diesem Produkt.",
+    "addStock": "Vorrat hinzufügen",
+    "increase": "Eins hinzufügen",
+    "decrease": "Eins entfernen",
+    "brand": "Marke",
+    "quantityText": "Packungsgröße",
+    "nutriScore": "Nutri-Score",
+    "allergens": "Allergene",
+    "ingredients": "Zutaten",
+    "zeroTitle": "Nichts mehr da",
+    "zeroHint": "Der Eintrag ({{date}}, {{location}}) steht dann bei 0. Löschen oder als Nachkauf-Hinweis behalten?",
+    "deleteEntry": "Eintrag löschen",
+    "keepEntry": "Bei 0 behalten",
+    "edit": "Produkt bearbeiten"
+  }
+}

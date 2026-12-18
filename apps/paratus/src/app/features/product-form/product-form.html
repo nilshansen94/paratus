@@ -1,0 +1,90 @@
+<app-page-header
+  [title]="(isCorrection() ? 'productForm.titleCorrect' : 'productForm.titleNew')"
+  backButton
+  (back)="cancelled.emit()"
+/>
+<ion-content>
+  <section class="product-form ion-padding">
+    @if (barcode() ?? product()?.barcode; as code) {
+    <ion-note
+      >{{ 'productForm.barcode' | translate: { barcode: code } }}</ion-note
+    >
+    } @if (readOnly()) {
+    <ion-note color="warning"
+      >{{ 'productForm.adminOnly' | translate }}</ion-note
+    >
+    }
+
+    <ion-input
+      [label]="'productForm.name' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      required
+      [readonly]="readOnly()"
+      [value]="name()"
+      (ionInput)="name.set(textOf($event))"
+    />
+
+    <ion-select
+      [label]="'productForm.unit' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      interface="popover"
+      [disabled]="readOnly()"
+      [value]="unit()"
+      (ionChange)="setUnit(selectedOf($event))"
+    >
+      @for (option of units; track option) {
+      <ion-select-option [value]="option">
+        {{ 'units.' + option | translate }}
+      </ion-select-option>
+      }
+    </ion-select>
+
+    <ion-input
+      [label]="'productForm.category' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [readonly]="readOnly()"
+      [value]="category()"
+      (ionInput)="category.set(textOf($event))"
+    />
+
+    <ion-button expand="block" [disabled]="!canSave()" (click)="submit()">
+      @if (loading()) {
+      <ion-spinner name="dots" slot="start" />
+      } {{ 'common.save' | translate }}
+    </ion-button>
+    <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
+      {{ 'common.cancel' | translate }}
+    </ion-button>
+
+    @if (isCorrection() && isAdmin()) { @if (confirmingDelete()) {
+    <ion-note color="danger"
+      >{{ 'productForm.deleteConfirm' | translate }}</ion-note
+    >
+    <ion-button expand="block" color="danger" (click)="confirmDelete()">
+      <ion-icon slot="start" name="trash" />
+      {{ 'productForm.confirmDelete' | translate }}
+    </ion-button>
+    <ion-button
+      expand="block"
+      fill="clear"
+      (click)="confirmingDelete.set(false)"
+    >
+      {{ 'common.cancel' | translate }}
+    </ion-button>
+    } @else {
+    <ion-button
+      expand="block"
+      fill="outline"
+      color="danger"
+      [disabled]="loading()"
+      (click)="confirmingDelete.set(true)"
+    >
+      <ion-icon slot="start" name="trash" />
+      {{ 'productForm.delete' | translate }}
+    </ion-button>
+    } }
+  </section>
+</ion-content>

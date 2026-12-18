@@ -51,3 +51,9 @@ Thumbs.db
 __screenshots__/
 vitest.config.*.timestamp*
 .vitest
+
+
+storybook-static
+/notes
+
+.env

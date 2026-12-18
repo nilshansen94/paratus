@@ -1,0 +1,70 @@
+<app-page-header title="members.title" backButton (back)="back.emit()" />
+<ion-content>
+  <section class="members ion-padding">
+    @if (loading()) {
+    <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
+    } @else if (members().length === 0) {
+    <p>{{ 'members.empty' | translate }}</p>
+    } @else {
+    <ion-list>
+      @for (member of members(); track member.id) {
+      <ion-item>
+        <ion-label>{{ member.displayName }}</ion-label>
+        <ion-badge
+          slot="end"
+          [color]="member.role === 'admin' ? 'primary' : 'medium'"
+        >
+          {{ 'roles.' + member.role | translate }}
+        </ion-badge>
+        @if (isAdmin() && member.id !== currentUserId()) {
+        <ion-button
+          slot="end"
+          fill="clear"
+          color="danger"
+          [attr.aria-label]="'members.remove' | translate"
+          (click)="removeMember.emit(member.id)"
+        >
+          <ion-icon slot="icon-only" name="trash" />
+        </ion-button>
+        }
+      </ion-item>
+      }
+    </ion-list>
+    } @if (isAdmin()) {
+    <ion-button expand="block" fill="outline" (click)="copyInviteLink.emit()">
+      <ion-icon slot="start" name="copy" />
+      {{ 'members.copyInvite' | translate }}
+    </ion-button>
+    @if (inviteValidUntil(); as validUntil) {
+    <ion-note>
+      {{ 'members.inviteValidUntil' | translate: { date: validUntil } }}
+    </ion-note>
+    } }
+  </section>
+</ion-content>
+
+<ion-footer>
+  <section class="leave ion-padding">
+    @if (leaveBlocked()) {
+    <ion-note color="warning"
+      >{{ 'members.leaveBlocked' | translate }}</ion-note
+    >
+    } @if (confirmingLeave()) {
+    <ion-text color="danger" role="alert">
+      <p>{{ 'members.deleteHouseholdConfirm' | translate }}</p>
+    </ion-text>
+    <ion-button fill="outline" (click)="confirmingLeave.set(false)">
+      {{ 'common.cancel' | translate }}
+    </ion-button>
+    }
+    <ion-button
+      expand="block"
+      color="danger"
+      [disabled]="leaveBlocked()"
+      (click)="leave()"
+    >
+      {{ (confirmingLeave() ? 'members.confirmLeave' : 'members.leave') |
+      translate }}
+    </ion-button>
+  </section>
+</ion-footer>

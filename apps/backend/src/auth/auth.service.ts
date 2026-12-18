@@ -1,0 +1,73 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import { DataSource } from 'typeorm';
+import { Me, Role } from '@paratus/shared';
+import { AuthContext } from './auth-context';
+import { Auth } from './better-auth';
+
+export const BETTER_AUTH = Symbol('BETTER_AUTH');
+
+interface ContextRow {
+  household_id: string | null;
+  role: Role | null;
+}
+
+const bearerHeaders = (token: string) =>
+  new Headers({ authorization: `Bearer ${token}` });
+
+/** Resolves bearer tokens through better-auth and adds the household membership. */
+@Injectable()
+export class AuthService {
+  constructor(
+    @Inject(BETTER_AUTH) private readonly auth: Auth,
+    @InjectDataSource() private readonly dataSource: DataSource,
+  ) {}
+
+  async authenticate(token: string): Promise<AuthContext | null> {
+    const session = await this.auth.api.getSession({
+      headers: bearerHeaders(token),
+    });
+    if (!session) return null;
+    const rows: ContextRow[] = await this.dataSource.query(
+      'SELECT household_id, role FROM household_members WHERE user_id = $1',
+      [session.user.id],
+    );
+    return {
+      userId: session.user.id,
+      displayName: session.user.name,
+      householdId: rows[0]?.household_id ?? null,
+      role: rows[0]?.role ?? null,
+    };
+  }
+
+  /** Exchanges the browser session cookie of the Google redirect flow for a bearer token. */
+  async tokenFromCookies(headers: Headers): Promise<string | null> {
+    const session = await this.auth.api.getSession({ headers });
+    return session?.session.token ?? null;
+  }
+
+  /** Development only: creates a user with a better-auth session. */
+  async createDevSession(displayName: string): Promise<string> {
+    const { internalAdapter } = await this.auth.$context;
+    const user = await internalAdapter.createUser(
+      {
+        name: displayName,
+        email: `${randomUUID()}@dev.invalid`,
+        emailVerified: true,
+      },
+      { method: 'dev' },
+    );
+    const session = await internalAdapter.createSession(user.id);
+    return session.token;
+  }
+
+  toMe(context: AuthContext): Me {
+    return {
+      id: context.userId,
+      displayName: context.displayName,
+      householdId: context.householdId,
+      role: context.role,
+    };
+  }
+}

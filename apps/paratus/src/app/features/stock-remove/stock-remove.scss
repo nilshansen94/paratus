@@ -1,0 +1,15 @@
+.stock-remove {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dialog {
+  --width: min(320px, 90vw);
+}
+
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

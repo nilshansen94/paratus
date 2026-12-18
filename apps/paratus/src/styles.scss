@@ -1,1 +1,32 @@
-/* You can add global styles to this file, and also import other style files */
+/* Ionic core CSS; Storybook inherits it through the app build target. */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/display.css';
+
+html,
+body,
+app-root {
+  display: block;
+  height: 100%;
+  margin: 0;
+}
+
+/*
+ * Ionic pages are the routed container host (`.ion-page`, a flex column). The
+ * presentational component inside it must not add a box, so that
+ * `ion-header`/`ion-content`/`ion-footer` are direct flex children.
+ */
+.ion-page:not(ion-app)
+  > :where(:not(ion-header, ion-content, ion-footer, ion-tabs)) {
+  display: contents;
+}
+
+/* Storybook: each story sits in a full-height `.ion-page`. */
+#storybook-root {
+  position: relative;
+  height: 100vh;
+}

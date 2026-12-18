@@ -1,0 +1,30 @@
+<ion-content>
+  <section class="login ion-padding">
+    <h1>{{ 'login.title' | translate }}</h1>
+    <p>{{ 'login.subtitle' | translate }}</p>
+
+    <ion-button
+      expand="block"
+      [disabled]="loading()"
+      (click)="googleSignIn.emit()"
+    >
+      @if (loading()) {
+      <ion-spinner name="dots" slot="start" />
+      } {{ 'login.google' | translate }}
+    </ion-button>
+
+    @if (devLogin()) {
+      <ion-button
+        expand="block"
+        fill="outline"
+        [disabled]="loading()"
+        (click)="devSignIn.emit()"
+      >
+        {{ 'login.dev' | translate }}
+      </ion-button>
+    }
+    @if (detail(); as text) {
+      <ion-text color="danger"><p class="detail">{{ text }}</p></ion-text>
+    }
+  </section>
+</ion-content>

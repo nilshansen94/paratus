@@ -1,0 +1,74 @@
+<app-page-header title="stockAdd.title" backButton (back)="cancelled.emit()" />
+<ion-content>
+  <section class="stock-add ion-padding">
+    @if (!loading() && product() && locations().length === 0) {
+      <p>{{ 'stockAdd.noLocations' | translate }}</p>
+      <ion-button expand="block" (click)="createLocation.emit()">
+        {{ 'stockAdd.createLocation' | translate }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
+        {{ 'common.cancel' | translate }}
+      </ion-button>
+    } @else {
+      @if (product(); as current) {
+    <p class="product">
+      <strong>{{ current.name }}</strong>
+      ({{ 'units.' + current.unit | translate }})
+    </p>
+    } @else {
+    <p>{{ 'stockAdd.noProduct' | translate }}</p>
+    }
+
+    <ion-select
+      [label]="'stockAdd.location' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      interface="popover"
+      required
+      [disabled]="!product()"
+      [value]="locationId()"
+      (ionChange)="locationId.set(selectedOf($event) || null)"
+    >
+      @for (location of locations(); track location.id) {
+      <ion-select-option [value]="location.id"
+        >{{ location.name }}</ion-select-option
+      >
+      }
+    </ion-select>
+
+    <ion-text class="expiry-label"
+    >{{ 'stockAdd.expiryDate' | translate }}
+    </ion-text>
+    <ion-datetime
+      presentation="date"
+      [locale]="locale()"
+      [min]="minDate"
+      [max]="maxDate"
+      [disabled]="!product()"
+      [value]="expiryDate() || null"
+      (ionChange)="expiryDate.set(dateOf($event))"
+    />
+
+    <app-quantity-input
+      [label]="'stockAdd.quantity' | translate"
+      [disabled]="!product()"
+      [value]="quantity()"
+      (valueChange)="quantity.set($event)"
+    />
+    @if (submitted() && !quantityValid()) {
+    <ion-note color="danger" role="alert"
+      >{{ 'stockAdd.quantityInvalid' | translate }}</ion-note
+    >
+    }
+
+      <ion-button expand="block" [disabled]="!canSubmit()" (click)="submit()">
+      @if (loading()) {
+      <ion-spinner name="dots" slot="start" />
+      } {{ 'stockAdd.add' | translate }}
+    </ion-button>
+    <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
+      {{ 'common.cancel' | translate }}
+    </ion-button>
+    }
+  </section>
+</ion-content>
