@@ -46,7 +46,7 @@
 - When quantity reaches 0, ask whether to delete the entry or keep it at 0 (visible "refill" hint). No shopping list. No history/audit log.
 - A user belongs to exactly one household. Roles: `admin` and `member`. The last admin can only leave or delete their profile when no other members remain (they may remove members first); the household is then deleted after explicit confirmation. Members join via invite link, valid 7 days, reusable until expiry.
 - "Expiring soon" means expiring within 1 month; the threshold is a code constant, not a per-user setting.
-- Default storage locations: Pantry (Vorratskammer) and Freezer (Gefrierer). Households can add custom locations; deleting a location requires moving its stock to another location. Single stock entries can be moved to another location.
+- New households have no storage locations; after creating a household the user is sent to create the first one, and stock cannot be added before. Households can add custom locations; deleting a location requires moving its stock to another location. Single stock entries can be moved to another location.
 - Expiry reminders: per user, max 3 lead times, at most one bundled local notification per day at 11:00.
 - Data created by a user stays in the household when that user is removed or deletes their account.
 - MVP scope: see `docs/PRODUCT.md`. Images, offline writes, and push notifications are post-MVP.

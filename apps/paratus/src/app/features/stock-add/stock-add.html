@@ -1,7 +1,16 @@
 <app-page-header title="stockAdd.title" backButton (back)="cancelled.emit()" />
 <ion-content>
   <section class="stock-add ion-padding">
-    @if (product(); as current) {
+    @if (!loading() && product() && locations().length === 0) {
+      <p>{{ 'stockAdd.noLocations' | translate }}</p>
+      <ion-button expand="block" (click)="createLocation.emit()">
+        {{ 'stockAdd.createLocation' | translate }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
+        {{ 'common.cancel' | translate }}
+      </ion-button>
+    } @else {
+      @if (product(); as current) {
     <p class="product">
       <strong>{{ current.name }}</strong>
       ({{ 'units.' + current.unit | translate }})
@@ -26,28 +35,19 @@
       >
       }
     </ion-select>
-    @if (submitted() && locationId() === null) {
-    <ion-note color="danger" role="alert"
-      >{{ 'stockAdd.locationRequired' | translate }}</ion-note
-    >
-    }
 
     <ion-text class="expiry-label"
     >{{ 'stockAdd.expiryDate' | translate }}
-    </ion-text
-    >
+    </ion-text>
     <ion-datetime
       presentation="date"
       [locale]="locale()"
+      [min]="minDate"
+      [max]="maxDate"
       [disabled]="!product()"
       [value]="expiryDate() || null"
       (ionChange)="expiryDate.set(dateOf($event))"
     />
-    @if (submitted() && !expiryValid()) {
-    <ion-note color="danger" role="alert"
-      >{{ 'stockAdd.expiryRequired' | translate }}</ion-note
-    >
-    }
 
     <app-quantity-input
       [label]="'stockAdd.quantity' | translate"
@@ -61,11 +61,7 @@
     >
     }
 
-    <ion-button
-      expand="block"
-      [disabled]="loading() || !product()"
-      (click)="submit()"
-    >
+      <ion-button expand="block" [disabled]="!canSubmit()" (click)="submit()">
       @if (loading()) {
       <ion-spinner name="dots" slot="start" />
       } {{ 'stockAdd.add' | translate }}
@@ -73,5 +69,6 @@
     <ion-button expand="block" fill="clear" (click)="cancelled.emit()">
       {{ 'common.cancel' | translate }}
     </ion-button>
+    }
   </section>
 </ion-content>

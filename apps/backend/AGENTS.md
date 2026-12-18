@@ -10,7 +10,7 @@
 - Deleting a storage location requires moving its stock to a target location in one transaction. Support moving a single batch.
 - No stock history or audit log.
 - Profile deletion removes personal data but keeps created products/stock (anonymize creator). If the user is the last admin and other members remain, reject; if no members remain, the household is deleted (see household rules).
-- Create default locations (Pantry, Freezer) when a household is created.
+- Do not create default locations when a household is created; the client forces the first location.
 - Organize by domain modules, e.g. auth, households, members, products, stock, reminders, and integrations.
 - The API is the source of truth for household inventory and authorization.
 - Validate all incoming requests. Enforce household membership and role permissions server-side on every household-scoped operation.

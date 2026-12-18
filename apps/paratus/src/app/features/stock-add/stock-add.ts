@@ -24,9 +24,12 @@ import {
   Product,
   StorageLocation,
 } from '@paratus/shared';
+import { localToday } from '../../core/local-today';
 import { dateOf, selectedOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
 import { QuantityInput } from '../quantity-input/quantity-input';
+
+const MAX_YEARS_AHEAD = 20;
 
 export interface StockAddValue {
   locationId: string;
@@ -64,7 +67,12 @@ export class StockAdd {
 
   readonly save = output<StockAddValue>();
   readonly cancelled = output<void>();
+  readonly createLocation = output<void>();
 
+  /** Ionic otherwise limits the calendar to the end of the current year. */
+  protected readonly maxDate = `${new Date().getFullYear() + MAX_YEARS_AHEAD}-12-31`;
+  /** Stock cannot expire in the past. */
+  protected readonly minDate = localToday();
   protected readonly dateOf = dateOf;
   protected readonly selectedOf = selectedOf;
   protected readonly locationId = linkedSignal<string | null>(() => {
@@ -78,7 +86,16 @@ export class StockAdd {
   protected readonly submitted = signal(false);
 
   protected readonly expiryValid = computed(
-    () => expiryDateSchema.safeParse(this.expiryDate()).success,
+    () =>
+      expiryDateSchema.safeParse(this.expiryDate()).success &&
+      this.expiryDate() >= this.minDate,
+  );
+  protected readonly canSubmit = computed(
+    () =>
+      !this.loading() &&
+      this.product() !== null &&
+      this.locationId() !== null &&
+      this.expiryValid(),
   );
   protected readonly quantityValid = computed(() => {
     const quantity = Number(this.quantity());
@@ -88,13 +105,7 @@ export class StockAdd {
   protected submit(): void {
     this.submitted.set(true);
     const locationId = this.locationId();
-    if (
-      this.loading() ||
-      this.product() === null ||
-      locationId === null ||
-      !this.expiryValid() ||
-      !this.quantityValid()
-    ) {
+    if (locationId === null || !this.canSubmit() || !this.quantityValid()) {
       return;
     }
     this.save.emit({

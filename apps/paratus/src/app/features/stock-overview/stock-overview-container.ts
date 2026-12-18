@@ -16,6 +16,7 @@ import { StockOverviewService } from './stock-overview-service';
     (locationSelected)="service.selectLocation($event)"
     (productSelected)="openProduct($event)"
     (scanRequested)="openScan($event)"
+    (createLocation)="openLocations()"
   />`,
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +41,10 @@ export class StockOverviewContainer {
 
   protected openProduct(productId: string): void {
     void this.router.navigate(['/stock', productId]);
+  }
+
+  protected openLocations(): void {
+    void this.router.navigate(['/settings/storage-locations']);
   }
 
   protected openScan(mode: ScanMode): void {

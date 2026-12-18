@@ -24,16 +24,19 @@ export class HouseholdSetupContainer {
   }
 
   protected async create(name: string): Promise<void> {
-    await this.done(await this.service.create(name));
+    await this.done(
+      await this.service.create(name),
+      '/settings/storage-locations',
+    );
   }
 
   protected async join(invite: string): Promise<void> {
-    await this.done(await this.service.join(invite));
+    await this.done(await this.service.join(invite), '/stock');
   }
 
-  private async done(succeeded: boolean): Promise<void> {
+  private async done(succeeded: boolean, target: string): Promise<void> {
     if (succeeded) {
-      await this.router.navigate(['/stock']);
+      await this.router.navigate([target]);
     }
   }
 }

@@ -22,7 +22,7 @@ A shared household pantry/freezer inventory for tracking food and receiving conf
 
 - Product: internal UUID; optional barcode; required name and unit (fixed list: g, kg, ml, l, pack); optional category; optional Open Food Facts details including the front image URL (https only, hotlinked, shown in the detail view; no upload). Scope is `global` (Open Food Facts) or `household` (manual). Source is Open Food Facts (cached) or manual.
 - Stock batch: one product at one household/location with a specific expiry date (MHD) and a whole-number quantity.
-- Storage location: per household. Defaults: Pantry (Vorratskammer), Freezer (Gefrierer). Custom locations allowed.
+- Storage location: per household. No defaults: after creating a household the user must create the first location before adding stock.
 - Household: shared inventory boundary and membership. A user belongs to exactly one.
 - Roles: `admin` and `member`.
 - Reminder preferences: per user (max 3 lead times). The last-used storage location is stored per device.

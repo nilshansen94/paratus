@@ -24,6 +24,7 @@ import { StockAddService } from './stock-add-service';
       [loading]="service.loading()"
       (save)="save($event)"
       (cancelled)="close()"
+      (createLocation)="createLocation()"
     />
   }`,
   styles: ``,
@@ -58,6 +59,10 @@ export class StockAddContainer {
     if (await this.service.add(this.productId(), value)) {
       this.close();
     }
+  }
+
+  protected createLocation(): void {
+    void this.router.navigate(['/settings/storage-locations']);
   }
 
   protected close(): void {

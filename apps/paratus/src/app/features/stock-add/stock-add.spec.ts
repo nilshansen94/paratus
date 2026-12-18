@@ -8,6 +8,7 @@ import {
   settle,
   typeInto,
 } from '../../../testing/dom';
+import { localToday } from '../../core/local-today';
 import { provideViewTesting } from '../../../testing/providers';
 import { StockAdd } from './stock-add';
 import { StockAddContainer } from './stock-add-container';
@@ -60,31 +61,36 @@ describe('StockAdd', () => {
     });
   });
 
-  it('requires a storage location', async () => {
+  it('disables adding until location and expiry date are set', async () => {
     const { fixture, saved } = setup();
     await settle(fixture);
+    const add = () => buttonByText(host(fixture), 'Add');
+    expect(isDisabled(add())).toBe(true);
 
     await pickDate(fixture, '2027-05-31');
-    buttonByText(host(fixture), 'Add').click();
-    await settle(fixture);
+    expect(isDisabled(add())).toBe(true);
 
+    await choose(fixture, 'ion-select', PANTRY.id);
+    expect(isDisabled(add())).toBe(false);
+
+    await pickDate(fixture, '');
+    expect(isDisabled(add())).toBe(true);
+    await pickDate(fixture, '2027-02-30');
+    expect(isDisabled(add())).toBe(true);
     expect(saved).not.toHaveBeenCalled();
-    expect(host(fixture).textContent).toContain(
-      'Please choose a storage location.',
-    );
   });
 
-  it('rejects missing or invalid expiry dates', async () => {
-    const { fixture, saved } = setup(PANTRY.id);
+  it('does not accept expiry dates in the past', async () => {
+    const { fixture } = setup(PANTRY.id);
     await settle(fixture);
 
-    buttonByText(host(fixture), 'Add').click();
-    await settle(fixture);
-    expect(host(fixture).textContent).toContain('Please enter a valid date.');
-
-    await pickDate(fixture, '2027-02-30');
-    buttonByText(host(fixture), 'Add').click();
-    expect(saved).not.toHaveBeenCalled();
+    expect(
+      host(fixture).querySelector<HTMLIonDatetimeElement>('ion-datetime')?.min,
+    ).toBe(localToday());
+    await pickDate(fixture, '2000-01-01');
+    expect(isDisabled(buttonByText(host(fixture), 'Add'))).toBe(true);
+    await pickDate(fixture, localToday());
+    expect(isDisabled(buttonByText(host(fixture), 'Add'))).toBe(false);
   });
 
   it('accepts only whole-number quantities', async () => {
@@ -118,6 +124,19 @@ describe('StockAdd', () => {
     expect(saved).not.toHaveBeenCalled();
   });
 
+  it('asks to create a storage location first when there is none', async () => {
+    const { fixture, saved } = setup();
+    const createLocation = vi.fn();
+    fixture.componentInstance.createLocation.subscribe(createLocation);
+    fixture.componentRef.setInput('locations', []);
+    await settle(fixture);
+
+    expect(host(fixture).querySelector('ion-datetime')).toBeNull();
+    buttonByText(host(fixture), 'Create storage location').click();
+    expect(createLocation).toHaveBeenCalled();
+    expect(saved).not.toHaveBeenCalled();
+  });
+
   it('shows the calendar inline instead of a popover', async () => {
     const { fixture } = setup(PANTRY.id);
     await settle(fixture);
@@ -125,6 +144,14 @@ describe('StockAdd', () => {
     const calendar = host(fixture).querySelector('ion-datetime');
     expect(calendar?.getAttribute('presentation')).toBe('date');
     expect(host(fixture).querySelector('ion-popover, ion-modal')).toBeNull();
+  });
+
+  it('allows expiry dates beyond the current year', async () => {
+    const { fixture } = setup(PANTRY.id);
+    await settle(fixture);
+
+    const max = host(fixture).querySelector('ion-datetime')?.max ?? '';
+    expect(Number(max.slice(0, 4))).toBeGreaterThan(new Date().getFullYear());
   });
 
   it('counts the quantity with the plus and minus buttons', async () => {

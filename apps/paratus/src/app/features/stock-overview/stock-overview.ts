@@ -86,6 +86,7 @@ export class StockOverview {
 
   readonly locationSelected = output<string>();
   readonly productSelected = output<string>();
+  readonly createLocation = output<void>();
   /** Plus (add) or minus (remove) was chosen in the floating action menu. */
   readonly scanRequested = output<ScanMode>();
 

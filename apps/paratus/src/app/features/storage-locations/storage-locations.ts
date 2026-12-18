@@ -15,6 +15,7 @@ import {
   IonLabel,
   IonList,
   IonNote,
+  IonPopover,
   IonSelect,
   IonSelectOption,
   IonSpinner,
@@ -36,6 +37,7 @@ export interface DeleteLocationValue {
   selector: 'app-storage-locations',
   imports: [
     IonButton,
+    IonPopover,
     IonContent,
     IonIcon,
     IonInput,

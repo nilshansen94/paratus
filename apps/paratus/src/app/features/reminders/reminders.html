@@ -3,9 +3,11 @@
   <section class="reminders ion-padding">
     <p>{{ 'reminders.description' | translate }}</p>
     @if (permissionDenied()) {
-      <ion-note color="danger">{{ 'reminders.permissionDenied' | translate }}</ion-note>
+      <ion-note color="danger"
+      >{{ 'reminders.permissionDenied' | translate }}
+      </ion-note
+      >
     }
-
     @if (loading() && days().length === 0) {
     <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
     } @else if (days().length === 0) {

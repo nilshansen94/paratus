@@ -41,32 +41,7 @@
     <ion-list-header
       >{{ 'productDetail.stockHeading' | translate }}</ion-list-header
     >
-    @if (zeroBatch(); as zero) {
-    <div
-      class="zero ion-padding"
-      role="alertdialog"
-      [attr.aria-label]="'productDetail.zeroTitle' | translate"
-    >
-      <h3>{{ 'productDetail.zeroTitle' | translate }}</h3>
-      <p>
-        {{ 'productDetail.zeroHint' | translate: { date: zero.expiryDate,
-        location: zero.location.name } }}
-      </p>
-      <ion-button
-        color="danger"
-        [attr.aria-label]="'productDetail.deleteEntry' | translate"
-        (click)="delete(zero)"
-      >
-        <ion-icon slot="icon-only" name="trash" />
-      </ion-button>
-      <ion-button fill="outline" (click)="keep(zero)">
-        {{ 'productDetail.keepEntry' | translate }}
-      </ion-button>
-      <ion-button fill="clear" (click)="zeroBatchId.set(null)">
-        {{ 'common.cancel' | translate }}
-      </ion-button>
-    </div>
-    } @if (loading() && batches().length === 0) {
+    @if (loading() && batches().length === 0) {
     <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
     } @else if (batches().length === 0) {
     <ion-note class="ion-padding"
@@ -135,3 +110,43 @@
     </ion-button>
   </div>
 </ion-footer>
+
+<ion-popover
+  class="dialog"
+  [isOpen]="zeroBatch() !== null"
+  keepContentsMounted
+  (didDismiss)="zeroBatchId.set(null)"
+>
+  <ng-template>
+    @if (zeroBatch(); as zero) {
+      <div
+        class="dialog-content ion-padding"
+        role="alertdialog"
+        [attr.aria-label]="'productDetail.zeroTitle' | translate"
+      >
+        <h3>{{ 'productDetail.zeroTitle' | translate }}</h3>
+        <p>
+          {{
+            'productDetail.zeroHint' | translate: {
+              date: zero.expiryDate,
+              location: zero.location.name
+            }
+          }}
+        </p>
+        <ion-button
+          color="danger"
+          [attr.aria-label]="'productDetail.deleteEntry' | translate"
+          (click)="delete(zero)"
+        >
+          <ion-icon slot="icon-only" name="trash" />
+        </ion-button>
+        <ion-button fill="outline" (click)="keep(zero)">
+          {{ 'productDetail.keepEntry' | translate }}
+        </ion-button>
+        <ion-button fill="clear" (click)="zeroBatchId.set(null)">
+          {{ 'common.cancel' | translate }}
+        </ion-button>
+      </div>
+    }
+  </ng-template>
+</ion-popover>

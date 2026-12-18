@@ -82,15 +82,13 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
   });
 
   describe('households', () => {
-    it('creates a household with default locations and an admin', async () => {
-      const user = await signUpWithHousehold(app, 'Anna');
+    it('creates a household without locations and an admin', async () => {
+      const user = await signUp(app, 'Anna');
+      await user.api.post('/households').send({ name: 'Home' }).expect(201);
       const me = await user.api.get('/me').expect(200);
       expect(me.body.role).toBe('admin');
       const locations = await user.api.get('/storage-locations').expect(200);
-      expect(locations.body.map((l: { name: string }) => l.name)).toEqual([
-        'Freezer',
-        'Pantry',
-      ]);
+      expect(locations.body).toEqual([]);
     });
 
     it('allows only one household per user and validates the name', async () => {

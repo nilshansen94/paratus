@@ -7,32 +7,12 @@
   <section class="stock-remove ion-padding">
     @if (product(); as current) {
     <p><strong>{{ current.name }}</strong></p>
-    } @if (zeroBatch(); as zero) {
-    <div
-      role="alertdialog"
-      [attr.aria-label]="'stockRemove.zeroTitle' | translate"
-    >
-      <h2>{{ 'stockRemove.zeroTitle' | translate }}</h2>
-      <p>
-        {{ 'stockRemove.zeroHint' | translate: { date: zero.expiryDate,
-        location: zero.location.name } }}
-      </p>
-      <ion-button
-        color="danger"
-        [attr.aria-label]="'stockRemove.deleteEntry' | translate"
-        (click)="deleteBatch.emit(zero.id)"
-      >
-        <ion-icon slot="icon-only" name="trash" />
-      </ion-button>
-      <ion-button fill="outline" (click)="keepBatch.emit(zero.id)">
-        {{ 'stockRemove.keepEntry' | translate }}
-      </ion-button>
-    </div>
-    } @else if (loading() && batches().length === 0) {
+    }
+    @if (loading() && batches().length === 0 && !zeroBatch()) {
     <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate" />
-    } @else if (batches().length === 0) {
+    } @else if (batches().length === 0 && !zeroBatch()) {
     <p>{{ 'stockRemove.empty' | translate }}</p>
-    } @else {
+    } @else if (batches().length > 0) {
     <p>{{ 'stockRemove.choose' | translate }}</p>
     <ion-radio-group
       [value]="selectedId()"
@@ -79,3 +59,40 @@
     }
   </section>
 </ion-content>
+
+<ion-popover
+  class="dialog"
+  [isOpen]="zeroBatch() !== null"
+  [backdropDismiss]="false"
+  keepContentsMounted
+>
+  <ng-template>
+    @if (zeroBatch(); as zero) {
+      <div
+        class="dialog-content ion-padding"
+        role="alertdialog"
+        [attr.aria-label]="'stockRemove.zeroTitle' | translate"
+      >
+        <h2>{{ 'stockRemove.zeroTitle' | translate }}</h2>
+        <p>
+          {{
+            'stockRemove.zeroHint' | translate: {
+              date: zero.expiryDate,
+              location: zero.location.name
+            }
+          }}
+        </p>
+        <ion-button
+          color="danger"
+          [attr.aria-label]="'stockRemove.deleteEntry' | translate"
+          (click)="deleteBatch.emit(zero.id)"
+        >
+          <ion-icon slot="icon-only" name="trash" />
+        </ion-button>
+        <ion-button fill="outline" (click)="keepBatch.emit(zero.id)">
+          {{ 'stockRemove.keepEntry' | translate }}
+        </ion-button>
+      </div>
+    }
+  </ng-template>
+</ion-popover>

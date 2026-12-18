@@ -1,6 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BATCHES, FREEZER, LOCATIONS, PANTRY } from '../../../testing/fixtures';
-import { host, settle, typeInto } from '../../../testing/dom';
+import {
+  buttonByText,
+  host,
+  isDisabled,
+  settle,
+  typeInto,
+} from '../../../testing/dom';
 import { provideViewTesting } from '../../../testing/providers';
 import { StockOverview } from './stock-overview';
 import { StockOverviewContainer } from './stock-overview-container';
@@ -144,6 +150,20 @@ describe('StockOverview', () => {
     buttons[1].click();
 
     expect(requested.mock.calls).toEqual([['add'], ['remove']]);
+  });
+
+  it('disables scanning and offers to create a location when there is none', async () => {
+    const fixture = await setup([]);
+    fixture.componentRef.setInput('locations', []);
+    const created = vi.fn();
+    fixture.componentInstance.createLocation.subscribe(created);
+    await settle(fixture);
+
+    expect(
+      isDisabled(host(fixture).querySelector('ion-fab-button') as HTMLElement),
+    ).toBe(true);
+    buttonByText(host(fixture), 'Create storage location').click();
+    expect(created).toHaveBeenCalled();
   });
 
   it('shows the empty state', async () => {

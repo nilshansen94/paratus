@@ -18,6 +18,7 @@
           slot="end"
           fill="clear"
           color="danger"
+          [disabled]="locations().length === 1"
           [attr.aria-label]="'storageLocations.delete' | translate"
           (click)="startDelete(location.id)"
         >
@@ -26,8 +27,26 @@
       </ion-item>
       }
     </ion-list>
-    } @if (deleting(); as location) {
+    }
+
+    <ion-input
+      [label]="'storageLocations.newName' | translate"
+      labelPlacement="stacked"
+      fill="outline"
+      [value]="newName()"
+      (ionInput)="newName.set(textOf($event))"
+    />
+    <ion-button expand="block" [disabled]="!canAdd()" (click)="add()">
+      {{ 'storageLocations.add' | translate }}
+    </ion-button>
+  </section>
+</ion-content>
+
+<ion-popover class="dialog" [isOpen]="deleting() !== null" keepContentsMounted>
+  <ng-template>
+    @if (deleting(); as location) {
     <div
+      class="dialog-content ion-padding"
       role="group"
       [attr.aria-label]="'storageLocations.deleteHeading' | translate: { name: location.name }"
     >
@@ -64,16 +83,5 @@
       >
     </div>
     }
-
-    <ion-input
-      [label]="'storageLocations.newName' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [value]="newName()"
-      (ionInput)="newName.set(textOf($event))"
-    />
-    <ion-button expand="block" [disabled]="!canAdd()" (click)="add()">
-      {{ 'storageLocations.add' | translate }}
-    </ion-button>
-  </section>
-</ion-content>
+  </ng-template>
+</ion-popover>

@@ -14,6 +14,7 @@ import {
   IonItem,
   IonList,
   IonNote,
+  IonPopover,
   IonRadio,
   IonRadioGroup,
   IonSpinner,
@@ -35,6 +36,7 @@ export interface StockRemoveValue {
   selector: 'app-stock-remove',
   imports: [
     IonButton,
+    IonPopover,
     IonContent,
     IonIcon,
     IonItem,

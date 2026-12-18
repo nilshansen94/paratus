@@ -8,7 +8,6 @@ import {
 } from '../../../testing/fixtures';
 import {
   buttonByText,
-  choose,
   host,
   isDisabled,
   settle,
@@ -19,6 +18,11 @@ import { StorageLocations } from './storage-locations';
 import { StorageLocationsContainer } from './storage-locations-container';
 
 describe('StorageLocations', () => {
+  // Presented popovers are moved out of the fixture into the document.
+  afterEach(() =>
+    document.querySelectorAll('ion-popover').forEach((el) => el.remove()),
+  );
+
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: provideViewTesting() });
   });
@@ -60,12 +64,17 @@ describe('StorageLocations', () => {
     await settle(fixture);
 
     await startDelete(fixture, FREEZER.name);
-    expect(isDisabled(buttonByText(host(fixture), 'Delete location'))).toBe(
+    expect(isDisabled(buttonByText(document.body, 'Delete location'))).toBe(
       true,
     );
 
-    await choose(fixture, 'div[role="group"] ion-select', PANTRY.id);
-    buttonByText(host(fixture), 'Delete location').click();
+    document
+      .querySelector('div[role="group"] ion-select')
+      ?.dispatchEvent(
+        new CustomEvent('ionChange', { detail: { value: PANTRY.id } }),
+      );
+    await settle(fixture);
+    buttonByText(document.body, 'Delete location').click();
 
     expect(deleted).toHaveBeenCalledWith({
       locationId: FREEZER.id,
@@ -80,12 +89,23 @@ describe('StorageLocations', () => {
     await settle(fixture);
 
     await startDelete(fixture, CELLAR.name);
-    buttonByText(host(fixture), 'Delete location').click();
+    buttonByText(document.body, 'Delete location').click();
 
     expect(deleted).toHaveBeenCalledWith({
       locationId: CELLAR.id,
       targetLocationId: null,
     });
+  });
+
+  it('disables deleting the last remaining location', async () => {
+    const fixture = setup();
+    fixture.componentRef.setInput('locations', [PANTRY]);
+    await settle(fixture);
+
+    const button = host(fixture).querySelector<HTMLElement>(
+      'ion-item ion-button',
+    );
+    expect(isDisabled(button as HTMLElement)).toBe(true);
   });
 
   it('does not offer moving single batches', async () => {

@@ -77,7 +77,8 @@
       "long-lasting": "Long-lasting"
     },
     "empty": "Your stock is empty.",
-    "scan": "Scan a product",
+    "noLocations": "Create a storage location before adding stock.",
+    "createLocation": "Create storage location",
     "noMatches": "No entries match your search or filter.",
     "refill": "Empty – refill",
     "sort": {
@@ -124,10 +125,10 @@
   "stockAdd": {
     "title": "Add to stock",
     "noProduct": "No product selected.",
+    "noLocations": "Create a storage location before adding stock.",
+    "createLocation": "Create storage location",
     "location": "Storage location",
-    "locationRequired": "Please choose a storage location.",
     "expiryDate": "Best before",
-    "expiryRequired": "Please enter a valid date.",
     "quantity": "Quantity",
     "quantityInvalid": "Please enter a whole number of at least 1.",
     "add": "Add"
@@ -147,7 +148,7 @@
   },
   "storageLocations": {
     "title": "Storage locations",
-    "empty": "No storage locations yet.",
+    "empty": "No storage locations yet. Add your first one to start adding stock.",
     "delete": "Delete",
     "deleteHeading": "Delete {{name}}",
     "moveRequired": "This location still holds stock. Choose where to move it.",

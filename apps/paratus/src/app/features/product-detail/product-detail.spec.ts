@@ -23,6 +23,11 @@ function stepperButton(
 }
 
 describe('ProductDetail', () => {
+  // Presented popovers are moved out of the fixture into the document.
+  afterEach(() =>
+    document.querySelectorAll('ion-popover').forEach((el) => el.remove()),
+  );
+
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: provideViewTesting() });
   });
@@ -80,12 +85,10 @@ describe('ProductDetail', () => {
     stepperButton(host(fixture), 0, 'Remove one').click();
     await settle(fixture);
     expect(changed).not.toHaveBeenCalled();
-    expect(host(fixture).querySelector('[role="alertdialog"]')).not.toBeNull();
+    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
 
     const buttons = Array.from(
-      host(fixture).querySelectorAll<HTMLElement>(
-        '[role="alertdialog"] ion-button',
-      ),
+      document.querySelectorAll<HTMLElement>('[role="alertdialog"] ion-button'),
     );
     buttons.find((b) => b.textContent?.includes('Keep at 0'))?.click();
 
@@ -103,7 +106,7 @@ describe('ProductDetail', () => {
 
     stepperButton(host(fixture), 0, 'Remove one').click();
     await settle(fixture);
-    host(fixture)
+    document
       .querySelector<HTMLElement>('[role="alertdialog"] ion-icon[name="trash"]')
       ?.closest('ion-button')
       ?.click();
@@ -123,7 +126,7 @@ describe('ProductDetail', () => {
     await settle(fixture);
 
     expect(deleted).toHaveBeenCalledTimes(1);
-    expect(host(fixture).querySelector('[role="alertdialog"]')).toBeNull();
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
   });
 
   it('shows the product image', async () => {

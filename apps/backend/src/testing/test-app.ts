@@ -64,7 +64,7 @@ export async function signUp(
   };
 }
 
-/** Creates a user that is admin of a fresh household. */
+/** Creates a user that is admin of a fresh household with the locations Pantry and Freezer. */
 export async function signUpWithHousehold(
   app: INestApplication,
   name: string,
@@ -74,5 +74,11 @@ export async function signUpWithHousehold(
     .post('/households')
     .send({ name: `${name}'s home` })
     .expect(201);
+  for (const locationName of ['Pantry', 'Freezer']) {
+    await user.api
+      .post('/storage-locations')
+      .send({ name: locationName })
+      .expect(201);
+  }
   return user;
 }

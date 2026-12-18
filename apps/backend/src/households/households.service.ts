@@ -9,11 +9,8 @@ import { DataSource } from 'typeorm';
 import { Household } from '@paratus/shared';
 import { AuthContext, MemberContext } from '../auth/auth-context';
 import { isUniqueViolation } from '../common/db-errors';
-import { StorageLocationEntity } from '../storage-locations/storage-location.entity';
 import { HouseholdEntity, MemberEntity } from './household.entities';
 import { lockHousehold } from './household-locking';
-
-export const DEFAULT_LOCATION_NAMES = ['Pantry', 'Freezer'] as const;
 
 @Injectable()
 export class HouseholdsService {
@@ -31,13 +28,6 @@ export class HouseholdsService {
           householdId: household.id,
           role: 'admin',
         });
-        await manager.insert(
-          StorageLocationEntity,
-          DEFAULT_LOCATION_NAMES.map((locationName) => ({
-            householdId: household.id,
-            name: locationName,
-          })),
-        );
         return { id: household.id, name: household.name };
       });
     } catch (error) {

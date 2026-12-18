@@ -77,7 +77,8 @@
       "long-lasting": "Lange haltbar"
     },
     "empty": "Dein Vorrat ist leer.",
-    "scan": "Produkt scannen",
+    "noLocations": "Lege einen Lagerort an, bevor du Vorräte hinzufügst.",
+    "createLocation": "Lagerort anlegen",
     "noMatches": "Keine Einträge passen zu Suche oder Filter.",
     "refill": "Leer – nachkaufen",
     "sort": {
@@ -124,10 +125,10 @@
   "stockAdd": {
     "title": "Zum Vorrat hinzufügen",
     "noProduct": "Kein Produkt ausgewählt.",
+    "noLocations": "Lege einen Lagerort an, bevor du Vorräte hinzufügst.",
+    "createLocation": "Lagerort anlegen",
     "location": "Lagerort",
-    "locationRequired": "Bitte wähle einen Lagerort.",
     "expiryDate": "Mindestens haltbar bis",
-    "expiryRequired": "Bitte gib ein gültiges Datum ein.",
     "quantity": "Menge",
     "quantityInvalid": "Bitte gib eine ganze Zahl von mindestens 1 ein.",
     "add": "Hinzufügen"
@@ -147,7 +148,7 @@
   },
   "storageLocations": {
     "title": "Lagerorte",
-    "empty": "Noch keine Lagerorte.",
+    "empty": "Noch keine Lagerorte. Lege deinen ersten an, um Vorräte hinzuzufügen.",
     "delete": "Löschen",
     "deleteHeading": "{{name}} löschen",
     "moveRequired": "An diesem Lagerort liegt noch Vorrat. Wähle, wohin er verschoben wird.",
