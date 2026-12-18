@@ -12,5 +12,19 @@
       <ion-spinner name="dots" slot="start" />
       } {{ 'login.google' | translate }}
     </ion-button>
+
+    @if (devLogin()) {
+      <ion-button
+        expand="block"
+        fill="outline"
+        [disabled]="loading()"
+        (click)="devSignIn.emit()"
+      >
+        {{ 'login.dev' | translate }}
+      </ion-button>
+    }
+    @if (detail(); as text) {
+      <ion-text color="danger"><p class="detail">{{ text }}</p></ion-text>
+    }
   </section>
 </ion-content>

@@ -35,6 +35,7 @@
     "inviteExpired": "This invite link has expired."
   },
   "login": {
+    "dev": "Dev sign-in",
     "title": "Welcome to Paratus",
     "subtitle": "Keep track of your household's food supplies.",
     "google": "Sign in with Google"

@@ -54,5 +54,6 @@ vitest.config.*.timestamp*
 
 
 storybook-static
+/notes
 
 .env

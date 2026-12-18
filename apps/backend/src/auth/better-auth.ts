@@ -1,6 +1,6 @@
-import { betterAuth } from 'better-auth';
-import { bearer } from 'better-auth/plugins';
-import { Pool } from 'pg';
+import {betterAuth} from 'better-auth';
+import {bearer} from 'better-auth/plugins';
+import {Pool} from 'pg';
 
 export const AUTH_BASE_PATH = '/api/auth';
 
@@ -12,6 +12,13 @@ export interface AuthConfig {
   baseUrl: string;
   trustedOrigins: string[];
   google: { clientId: string; clientSecret: string } | null;
+}
+
+export function trustedOriginsFromEnv(env: NodeJS.ProcessEnv): string[] {
+  return (env['AUTH_TRUSTED_ORIGINS'] ?? '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 }
 
 export function authConfigFromEnv(env: NodeJS.ProcessEnv): AuthConfig {
@@ -27,10 +34,7 @@ export function authConfigFromEnv(env: NodeJS.ProcessEnv): AuthConfig {
   return {
     secret,
     baseUrl: env['BETTER_AUTH_URL'] ?? 'http://localhost:3000',
-    trustedOrigins: (env['AUTH_TRUSTED_ORIGINS'] ?? '')
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean),
+    trustedOrigins: trustedOriginsFromEnv(env),
     google,
   };
 }

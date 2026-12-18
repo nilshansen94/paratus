@@ -1,6 +1,6 @@
-import { inject, Service, signal } from '@angular/core';
-import { errorKeyOf } from '../../core/api';
-import { AuthSession } from '../../core/auth-session';
+import {inject, Service, signal} from '@angular/core';
+import {errorDetailOf, errorKeyOf} from '../../core/api';
+import {AuthSession} from '../../core/auth-session';
 
 @Service()
 export class LoginService {
@@ -13,20 +13,47 @@ export class LoginService {
   /** Translation key of the last error, `null` if none. */
   readonly error = this.errorState.asReadonly();
 
+  private readonly detailState = signal<string | null>(null);
+  /** Technical cause of the last failure, `null` if none. */
+  readonly detail = this.detailState.asReadonly();
+
+  /** Development sign-in; @returns `true` if the user is signed in. */
+  async devSignIn(): Promise<boolean> {
+    this.errorState.set(null);
+    this.detailState.set(null);
+    this.loadingState.set(true);
+    try {
+      await this.auth.startDevSignIn('Dev');
+      return true;
+    } catch (error) {
+      this.fail(error);
+      return false;
+    } finally {
+      this.loadingState.set(false);
+    }
+  }
+
   /** Redirects to Google; the app is left on success. */
   async signIn(): Promise<void> {
     this.errorState.set(null);
+    this.detailState.set(null);
     this.loadingState.set(true);
     try {
       await this.auth.startGoogleSignIn();
     } catch (error) {
       this.loadingState.set(false);
-      this.errorState.set(errorKeyOf(error));
+      this.fail(error);
     }
   }
 
+  private fail(error: unknown): void {
+    this.detailState.set(errorDetailOf(error));
+    this.errorState.set(errorKeyOf(error));
+  }
+
   /** Google or the backend rejected the sign-in and redirected back to the login. */
-  reportFailure(): void {
+  reportFailure(reason: string | null): void {
+    this.detailState.set(reason);
     this.errorState.set('errors.generic');
   }
 }
