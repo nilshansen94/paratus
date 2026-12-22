@@ -88,3 +88,4 @@ jobs:
           tags: |
             registry.my-knowledgebase.ch/paratus-backend:${{ env.VERSION_TAG }}
             registry.my-knowledgebase.ch/paratus-backend:${{ env.SHA_TAG }}
+#test
