@@ -29,6 +29,7 @@ jobs:
           --health-retries 10
 
     env:
+      GIT_DEFAULT_HASH: sha256
       DATABASE_URL_TEST: postgres://paratus:paratus_test@localhost:5432/paratus_test
 
     steps:
