@@ -59,6 +59,9 @@ jobs:
     runs-on: ubuntu-latest
     # if: github.event_name == 'workflow_dispatch'
 
+    env:
+      GIT_DEFAULT_HASH: sha256
+
     steps:
       - uses: actions/checkout@v4
       - name: Download backend artifact
