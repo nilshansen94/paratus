@@ -57,7 +57,7 @@ jobs:
   docker_build_and_push:
     needs: build_and_test
     runs-on: ubuntu-latest
-    # if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
 
     env:
       GIT_DEFAULT_HASH: sha256
