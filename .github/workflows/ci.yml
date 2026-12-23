@@ -57,7 +57,7 @@ jobs:
   docker_build_and_push:
     needs: build_and_test
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch'
+    # if: github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v4
@@ -89,4 +89,3 @@ jobs:
           tags: |
             registry.my-knowledgebase.ch/paratus-backend:${{ env.VERSION_TAG }}
             registry.my-knowledgebase.ch/paratus-backend:${{ env.SHA_TAG }}
-#test
