@@ -37,7 +37,13 @@
               "maximumError": "8kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/paratus/src/environments/environment.ts",
+              "with": "apps/paratus/src/environments/environment.production.ts"
+            }
+          ]
         },
         "development": {
           "optimization": false,
