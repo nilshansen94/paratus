@@ -120,8 +120,6 @@ GOOGLE_CLIENT_ID=replace-me.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=replace-me
 ```
 
-`AUTH_TRUSTED_ORIGINS` must list the app origins (iOS `capacitor://localhost`, Android `http://localhost`). The app also sends `X-Paratus-Origin`; the backend copies it to `Origin` when missing and trusted (native HTTP can drop `Origin`).
-
 Do not set `AUTH_DEV_MODE` in production. Migrations run automatically on backend start.
 
 Activate:
