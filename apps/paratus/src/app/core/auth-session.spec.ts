@@ -1,13 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
-import { DOCUMENT } from '@angular/common';
-import { TestBed } from '@angular/core/testing';
-import { AuthSession } from './auth-session';
-import { SessionService } from './session-service';
-import { TokenStore } from './token-store';
+import {provideHttpClient} from '@angular/common/http';
+import {HttpTestingController, provideHttpClientTesting,} from '@angular/common/http/testing';
+import {DOCUMENT} from '@angular/common';
+import {TestBed} from '@angular/core/testing';
+import {NativeSignIn} from './native-sign-in';
+import {AuthSession} from './auth-session';
+import {SessionService} from './session-service';
+import {TokenStore} from './token-store';
 
 const me = {
   id: '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e',
@@ -21,6 +19,7 @@ describe('AuthSession', () => {
   let controller: HttpTestingController;
   let session: SessionService;
   const store = { load: vi.fn(), save: vi.fn(), clear: vi.fn() };
+  const native = {isNative: false, authenticate: vi.fn()};
   const location = { origin: 'http://localhost:4200', assign: vi.fn() };
 
   beforeEach(() => {
@@ -30,6 +29,7 @@ describe('AuthSession', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: TokenStore, useValue: store },
+        {provide: NativeSignIn, useValue: native},
         { provide: DOCUMENT, useValue: { location } },
       ],
     });
@@ -52,6 +52,27 @@ describe('AuthSession', () => {
     expect(location.assign).toHaveBeenCalledWith(
       'https://accounts.google.com/o/oauth2/v2/auth?x=1',
     );
+  });
+
+  it('signs in natively through the system browser and a one-time token', async () => {
+    native.isNative = true;
+    native.authenticate.mockResolvedValue('ott');
+    const done = auth.startGoogleSignIn();
+    const request = controller.expectOne('/api/auth/sign-in/social');
+    expect(request.request.body.callbackURL).toBe('/api/v1/auth/native-callback');
+    request.flush({url: 'https://accounts.google.com/o/oauth2/v2/auth?x=1'});
+    await vi.waitFor(() =>
+      controller.expectOne('/api/v1/auth/native-token').flush({token: 't2'}),
+    );
+    await vi.waitFor(() => controller.expectOne('/api/v1/me').flush(me));
+
+    expect(await done).toBe(true);
+    expect(native.authenticate).toHaveBeenCalledWith(
+      'https://accounts.google.com/o/oauth2/v2/auth?x=1',
+    );
+    expect(location.assign).not.toHaveBeenCalled();
+    expect(store.save).toHaveBeenCalledWith('t2');
+    native.isNative = false;
   });
 
   it('stores the token after the redirect and loads the profile', async () => {

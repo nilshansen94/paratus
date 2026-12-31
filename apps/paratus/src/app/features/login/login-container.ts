@@ -11,7 +11,7 @@ import {LoginService} from './login-service';
     [loading]="service.loading()"
     [detail]="service.detail()"
     [devLogin]="devLogin"
-    (googleSignIn)="service.signIn()"
+    (googleSignIn)="googleSignIn()"
     (devSignIn)="devSignIn()"
   />`,
   styles: ``,
@@ -28,6 +28,12 @@ export class LoginContainer {
     const reason = inject(ActivatedRoute).snapshot.queryParamMap.get('error');
     if (reason !== null) {
       this.service.reportFailure(reason);
+    }
+  }
+
+  protected async googleSignIn(): Promise<void> {
+    if (await this.service.signIn()) {
+      void this.router.navigate(['/']);
     }
   }
 

@@ -1,9 +1,9 @@
-import { HttpClient } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
-import { sessionResponseSchema } from '@paratus/shared';
-import { firstValueFrom } from 'rxjs';
-import { z } from 'zod';
-import { API, AUTH_API } from './api';
+import {HttpClient} from '@angular/common/http';
+import {inject, Service} from '@angular/core';
+import {sessionResponseSchema} from '@paratus/shared';
+import {firstValueFrom} from 'rxjs';
+import {z} from 'zod';
+import {API, AUTH_API} from './api';
 
 const socialSignInSchema = z.object({ url: z.url() });
 
@@ -31,6 +31,14 @@ export class AuthApi {
   async exchangeSessionToken(): Promise<string> {
     const body = await firstValueFrom(
       this.http.post<unknown>(`${API}/auth/session-token`, {}),
+    );
+    return sessionResponseSchema.parse(body).token;
+  }
+
+  /** Exchanges the one-time token of the app deep link for a bearer token. */
+  async exchangeNativeToken(token: string): Promise<string> {
+    const body = await firstValueFrom(
+      this.http.post<unknown>(`${API}/auth/native-token`, {token}),
     );
     return sessionResponseSchema.parse(body).token;
   }

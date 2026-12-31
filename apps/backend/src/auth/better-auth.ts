@@ -1,5 +1,5 @@
 import {betterAuth} from 'better-auth';
-import {bearer} from 'better-auth/plugins';
+import {bearer, oneTimeToken} from 'better-auth/plugins';
 import {Pool} from 'pg';
 
 export const AUTH_BASE_PATH = '/api/auth';
@@ -48,7 +48,7 @@ export function createAuth(config: AuthConfig, pool: Pool) {
     basePath: AUTH_BASE_PATH,
     trustedOrigins: config.trustedOrigins,
     socialProviders: config.google ? { google: config.google } : {},
-    plugins: [bearer()],
+    plugins: [bearer(), oneTimeToken({expiresIn: 1, disableSetSessionCookie: true})],
     advanced: { database: { generateId: 'uuid' } },
     user: {
       modelName: 'users',

@@ -1,6 +1,7 @@
 import {inject, Service, signal} from '@angular/core';
 import {errorDetailOf, errorKeyOf} from '../../core/api';
 import {AuthSession} from '../../core/auth-session';
+import {SignInCancelledError} from '../../core/native-sign-in';
 
 @Service()
 export class LoginService {
@@ -33,16 +34,19 @@ export class LoginService {
     }
   }
 
-  /** Redirects to Google; the app is left on success. */
-  async signIn(): Promise<void> {
+  /** Google sign-in; @returns `true` if the user is signed in (`false`: redirected, failed or cancelled). */
+  async signIn(): Promise<boolean> {
     this.errorState.set(null);
     this.detailState.set(null);
     this.loadingState.set(true);
     try {
-      await this.auth.startGoogleSignIn();
+      const signedIn = await this.auth.startGoogleSignIn();
+      if (signedIn) this.loadingState.set(false);
+      return signedIn;
     } catch (error) {
       this.loadingState.set(false);
-      this.fail(error);
+      if (!(error instanceof SignInCancelledError)) this.fail(error);
+      return false;
     }
   }
 

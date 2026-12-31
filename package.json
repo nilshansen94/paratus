@@ -1,6 +1,6 @@
 {
   "name": "@paratus/source",
-  "version": "0.0.0",
+  "version": "0.0.2",
   "license": "MIT",
   "scripts": {
     "nx": "nx",
@@ -24,6 +24,8 @@
     "@aparajita/capacitor-secure-storage": "^8.0.1",
     "@capacitor-mlkit/barcode-scanning": "^8.2.2",
     "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
     "@capacitor/core": "^9.0.0",
     "@capacitor/ios": "^9.1.1",
     "@capacitor/local-notifications": "^9.0.0",

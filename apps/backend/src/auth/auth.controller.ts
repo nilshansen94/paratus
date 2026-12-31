@@ -1,24 +1,19 @@
-import {
-  Body,
-  Controller,
-  Get,
-  NotFoundException,
-  Post,
-  Req,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { fromNodeHeaders } from 'better-auth/node';
-import { Request } from 'express';
+import {Body, Controller, Get, NotFoundException, Post, Query, Req, Res, UnauthorizedException,} from '@nestjs/common';
+import {fromNodeHeaders} from 'better-auth/node';
+import {Request, Response} from 'express';
 import {
   CreateDevSessionRequest,
   createDevSessionRequestSchema,
   Me,
+  NATIVE_AUTH_CALLBACK_URL,
+  NativeTokenRequest,
+  nativeTokenRequestSchema,
   SessionResponse,
 } from '@paratus/shared';
-import { ZodValidationPipe } from '../common/zod-validation.pipe';
-import { Access } from './access';
-import { AuthContext, CurrentUser } from './auth-context';
-import { AuthService } from './auth.service';
+import {ZodValidationPipe} from '../common/zod-validation.pipe';
+import {Access} from './access';
+import {AuthContext, CurrentUser} from './auth-context';
+import {AuthService} from './auth.service';
 
 @Controller()
 export class AuthController {
@@ -44,6 +39,34 @@ export class AuthController {
     );
     if (!token) throw new UnauthorizedException();
     return { token };
+  }
+
+  /** Google redirect target of the native app: hands the session over to the app through its deep link. */
+  @Access('public')
+  @Get('auth/native-callback')
+  async nativeCallback(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Query('error') error?: string,
+  ): Promise<void> {
+    const token = error
+      ? null
+      : await this.auth.createOneTimeToken(fromNodeHeaders(request.headers));
+    const target = new URL(NATIVE_AUTH_CALLBACK_URL);
+    if (token) target.searchParams.set('token', token);
+    else target.searchParams.set('error', error || 'no_session');
+    response.redirect(target.toString());
+  }
+
+  @Access('public')
+  @Post('auth/native-token')
+  async nativeToken(
+    @Body(new ZodValidationPipe(nativeTokenRequestSchema))
+    body: NativeTokenRequest,
+  ): Promise<SessionResponse> {
+    const token = await this.auth.tokenFromOneTimeToken(body.token);
+    if (!token) throw new UnauthorizedException();
+    return {token};
   }
 
   @Access('user')

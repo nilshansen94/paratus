@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { roleSchema } from '../../domain/role';
+import {z} from 'zod';
+import {roleSchema} from '../../domain/role';
 
 /** `POST /api/v1/dev/sessions`; development-only replacement for Google sign-in. */
 export const createDevSessionRequestSchema = z.object({
@@ -13,6 +13,15 @@ export const sessionResponseSchema = z.object({
   token: z.string().min(1),
 });
 export type SessionResponse = z.infer<typeof sessionResponseSchema>;
+
+/** `POST /api/v1/auth/native-token`; exchanges the one-time token of the app deep link. */
+export const nativeTokenRequestSchema = z.object({
+  token: z.string().min(1),
+});
+export type NativeTokenRequest = z.infer<typeof nativeTokenRequestSchema>;
+
+/** Deep link the backend redirects to after Google sign-in in the system browser. */
+export const NATIVE_AUTH_CALLBACK_URL = 'com.paratus.app://auth/callback';
 
 /** `GET /api/v1/me` */
 export const meSchema = z.object({
