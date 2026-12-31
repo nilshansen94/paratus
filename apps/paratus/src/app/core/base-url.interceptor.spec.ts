@@ -31,6 +31,7 @@ describe('baseUrlInterceptor', () => {
       'https://api.example/api/auth/sign-in/social',
     ).request;
     expect(request.headers.get('Origin')).toBe(window.location.origin);
+    expect(request.headers.get('X-Paratus-Origin')).toBe(window.location.origin);
   });
 
   it('leaves requests untouched without a base URL', () => {
