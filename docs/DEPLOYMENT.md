@@ -139,7 +139,7 @@ The Pi boots from microSD: Postgres writes are on the `paratus-prod-pgdata` volu
 
 ## 4. Mobile apps
 
-- The apps talk to `https://paratus.my-knowledgebase.ch/api/v1`; add this domain and the Google OAuth redirect to the Google Cloud console.
+- The apps talk to `https://paratus.my-knowledgebase.ch/api/v1`; the production build (`nx build paratus`) sets this via `environment.production.ts`. Use `--configuration=native` for a LAN backend (`environment.native.ts`). Add this domain and the Google OAuth redirect to the Google Cloud console.
 - Android: `nx build paratus`, `npx cap sync android`, build a signed APK in Android Studio/Gradle, copy it to `/var/www/paratus-download/`.
 - iOS: needs macOS, Xcode and an Apple Developer account (TestFlight or ad-hoc); it cannot be downloaded via a plain link.
 - Automated mobile build workflows are not part of this setup yet.
