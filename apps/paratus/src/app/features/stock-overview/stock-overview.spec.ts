@@ -1,15 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BATCHES, FREEZER, LOCATIONS, PANTRY } from '../../../testing/fixtures';
-import {
-  buttonByText,
-  host,
-  isDisabled,
-  settle,
-  typeInto,
-} from '../../../testing/dom';
-import { provideViewTesting } from '../../../testing/providers';
-import { StockOverview } from './stock-overview';
-import { StockOverviewContainer } from './stock-overview-container';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {BATCHES, FREEZER, LOCATIONS, PANTRY} from '../../../testing/fixtures';
+import {buttonByText, host, isDisabled, settle, typeInto,} from '../../../testing/dom';
+import {provideViewTesting} from '../../../testing/providers';
+import {StockOverview} from './stock-overview';
+import {StockOverviewContainer} from './stock-overview-container';
 
 function itemNames(root: HTMLElement): string[] {
   return Array.from(root.querySelectorAll('ion-content ion-item h2')).map(
@@ -53,13 +47,16 @@ describe('StockOverview', () => {
     expect(itemNames(host(fixture))).toEqual(['Frozen Peas', 'Basmati Rice']);
     const rows = host(fixture).querySelectorAll('ion-content ion-item');
     expect(rows[0].querySelector('.quantity')?.textContent?.trim()).toBe(
-      '3 Pack',
+      '3',
     );
     expect(rows[0].querySelector('.dot.expired')).not.toBeNull();
     expect(rows[1].querySelector('.quantity')?.textContent?.trim()).toBe(
-      '3 kg',
+      '3',
     );
     expect(rows[1].querySelector('.dot.expiring-soon')).not.toBeNull();
+    expect(rows[0].querySelector('ion-thumbnail ion-icon')).not.toBeNull();
+    expect(rows[0].querySelector('ion-thumbnail img')).toBeNull();
+    expect(rows[1].querySelector('ion-thumbnail img')).not.toBeNull();
   });
 
   it('shows only products of the selected location', async () => {
