@@ -1,8 +1,8 @@
-import { INestApplication } from '@nestjs/common';
-import { serializeSignedCookie } from 'better-call';
+import {INestApplication} from '@nestjs/common';
+import {serializeSignedCookie} from 'better-call';
 import request from 'supertest';
-import { API_PREFIX } from '../app/configure-app';
-import { createTestApp, signUp, TEST_DATABASE_URL } from '../testing/test-app';
+import {API_PREFIX} from '../app/configure-app';
+import {createTestApp, signUp, TEST_DATABASE_URL} from '../testing/test-app';
 
 const SECRET = 'a-test-secret-with-at-least-32-characters!';
 const ORIGIN = 'http://localhost:4200';
@@ -103,6 +103,59 @@ describe.skipIf(!TEST_DATABASE_URL)('Authentication', () => {
       .get(api('/me'))
       .set('Authorization', `Bearer ${body.token}`)
       .expect(200);
+  });
+
+  it('hands the session to the app through a single-use deep-link token', async () => {
+    const user = await signUp(app, 'Native user');
+    const http = app.getHttpServer();
+    const cookie = await serializeSignedCookie(
+      'better-auth.session_token',
+      user.token,
+      SECRET,
+    );
+    const redirect = await request(http)
+    .get(api('/auth/native-callback'))
+    .set('Cookie', cookie)
+    .expect(302);
+    const url = new URL(redirect.headers['location']);
+    expect(`${url.protocol}//${url.host}${url.pathname}`).toBe(
+      'com.paratus.app://auth/callback',
+    );
+    const token = url.searchParams.get('token');
+    expect(token).toBeTruthy();
+
+    const {body} = await request(http)
+    .post(api('/auth/native-token'))
+    .send({token})
+    .expect(201);
+    await request(http)
+    .get(api('/me'))
+    .set('Authorization', `Bearer ${body.token}`)
+    .expect(200);
+    await request(http)
+    .post(api('/auth/native-token'))
+    .send({token})
+    .expect(401);
+  });
+
+  it('starts Google sign-in in the browser and sets the state cookie there', async () => {
+    const res = await request(app.getHttpServer())
+    .get(api('/auth/native-start'))
+    .expect(302);
+    expect(res.headers['location']).toContain('accounts.google.com');
+    expect(res.headers['set-cookie'].join(';')).toContain('better-auth.state');
+  });
+
+  it('redirects the app with an error if Google sign-in failed', async () => {
+    const http = app.getHttpServer();
+    const noSession = await request(http)
+    .get(api('/auth/native-callback'))
+    .expect(302);
+    expect(noSession.headers['location']).toContain('error=no_session');
+    const failed = await request(http)
+    .get(api('/auth/native-callback?error=access_denied'))
+    .expect(302);
+    expect(failed.headers['location']).toContain('error=access_denied');
   });
 
   it('invalidates the bearer token on sign-out', async () => {

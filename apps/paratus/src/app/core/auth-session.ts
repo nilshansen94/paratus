@@ -1,7 +1,9 @@
 import {DOCUMENT} from '@angular/common';
 import {inject, Service} from '@angular/core';
+import {environment} from '../../environments/environment';
 import {AuthApi} from './auth-api';
 import {HouseholdApi} from './household-api';
+import {NativeSignIn} from './native-sign-in';
 import {SessionService} from './session-service';
 import {TokenStore} from './token-store';
 
@@ -12,10 +14,19 @@ export class AuthSession {
   private readonly household = inject(HouseholdApi);
   private readonly session = inject(SessionService);
   private readonly store = inject(TokenStore);
+  private readonly native = inject(NativeSignIn);
   private readonly location = inject(DOCUMENT).location;
 
-  /** Leaves the app for the Google consent screen. */
-  async startGoogleSignIn(): Promise<void> {
+  /**
+   * Web: leaves the app for the Google consent screen.
+   * Native: signs in through the system browser and a deep link.
+   * @returns `true` if the user is already signed in, `false` if the page is being redirected.
+   */
+  async startGoogleSignIn(): Promise<boolean> {
+    if (this.native.isNative) {
+      await this.signInNatively();
+      return true;
+    }
     const origin = this.location.origin;
     this.location.assign(
       await this.api.googleSignInUrl(
@@ -23,6 +34,7 @@ export class AuthSession {
         `${origin}/login`,
       ),
     );
+    return false;
   }
 
   /** Development only: signs in with a throwaway user created by the backend. */
@@ -58,6 +70,15 @@ export class AuthSession {
     }
     this.session.signOut();
     await this.store.clear();
+  }
+
+  private async signInNatively(): Promise<void> {
+    // Started in the system browser itself: the OAuth state cookie must live there, not in the app's HTTP client.
+    const startUrl = `${environment.apiBaseUrl}/api/v1/auth/native-start`;
+    const oneTimeToken = await this.native.authenticate(startUrl);
+    const token = await this.api.exchangeNativeToken(oneTimeToken);
+    await this.start(token);
+    await this.store.save(token);
   }
 
   private async start(token: string): Promise<void> {

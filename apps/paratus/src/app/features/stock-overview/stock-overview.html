@@ -109,6 +109,13 @@
   <ion-list>
     @for (summary of products(); track summary.product.id) {
     <ion-item button detail (click)="productSelected.emit(summary.product.id)">
+      <ion-thumbnail slot="start" class="thumb">
+        @if (summary.product.imageUrl; as imageUrl) {
+          <img [src]="imageUrl" [alt]="summary.product.name"/>
+        } @else {
+          <ion-icon name="image-outline" aria-hidden="true"/>
+        }
+      </ion-thumbnail>
       <ion-label>
         <h2>{{ summary.product.name }}</h2>
         @if (summary.product.category) {
@@ -123,8 +130,7 @@
       </ion-label>
       <div slot="end" class="amount">
         <span class="quantity">
-          {{ summary.totalQuantity }} {{ 'units.' + summary.product.unit |
-          translate }}
+          {{ summary.totalQuantity }}
         </span>
         @if (summary.status; as status) {
         <span

@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, input, output, signal,} from '@angular/core';
 import {
   IonButton,
   IonButtons,
@@ -24,9 +17,10 @@ import {
   IonSelectOption,
   IonSpinner,
   IonText,
+  IonThumbnail,
   IonToolbar,
 } from '@ionic/angular';
-import { TranslatePipe } from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {
   EXPIRY_STATUSES,
   ExpiryStatus,
@@ -35,18 +29,10 @@ import {
   StorageLocation,
   summarizeStockByProduct,
 } from '@paratus/shared';
-import { addIcons } from 'ionicons';
-import {
-  add,
-  checkmark,
-  funnel,
-  location,
-  remove,
-  scan,
-  swapVertical,
-} from 'ionicons/icons';
-import { selectedOf, textOf } from '../ionic-events';
-import { ScanMode } from '../scan/scan';
+import {addIcons} from 'ionicons';
+import {add, checkmark, funnel, imageOutline, location, remove, scan, swapVertical,} from 'ionicons/icons';
+import {selectedOf, textOf} from '../ionic-events';
+import {ScanMode} from '../scan/scan';
 
 export type StockSort = 'expiry' | 'name';
 export type StockFilter = 'all' | ExpiryStatus;
@@ -62,6 +48,7 @@ export type StockFilter = 'all' | ExpiryStatus;
     IonFabList,
     IonHeader,
     IonIcon,
+    IonThumbnail,
     IonItem,
     IonLabel,
     IonList,
@@ -141,6 +128,7 @@ export class StockOverview {
       add,
       checkmark,
       funnel,
+      imageOutline,
       location,
       remove,
       scan,
