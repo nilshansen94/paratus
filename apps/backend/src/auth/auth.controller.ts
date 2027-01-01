@@ -41,6 +41,15 @@ export class AuthController {
     return { token };
   }
 
+  /** Opened in the system browser so that the OAuth state cookie is stored where the Google redirect returns. */
+  @Access('public')
+  @Get('auth/native-start')
+  async nativeStart(@Res() response: Response): Promise<void> {
+    const {url, setCookies} = await this.auth.startNativeSignIn();
+    for (const cookie of setCookies) response.append('Set-Cookie', cookie);
+    response.redirect(url);
+  }
+
   /** Google redirect target of the native app: hands the session over to the app through its deep link. */
   @Access('public')
   @Get('auth/native-callback')

@@ -47,6 +47,21 @@ export class AuthService {
     return session?.session.token ?? null;
   }
 
+  /** Starts Google sign-in; the state cookie in the returned headers must reach the browser that finishes the flow. */
+  async startNativeSignIn(): Promise<{url: string; setCookies: string[]}> {
+    const callbackURL = '/api/v1/auth/native-callback';
+    const {headers, response} = await this.auth.api.signInSocial({
+      body: {
+        provider: 'google',
+        callbackURL,
+        errorCallbackURL: `${callbackURL}?error=sign_in_failed`,
+      },
+      returnHeaders: true,
+    });
+    if (!response.url) throw new Error('better-auth returned no Google URL');
+    return {url: response.url, setCookies: headers.getSetCookie()};
+  }
+
   /** Turns the browser session cookie into a short-lived single-use token for the app deep link. */
   async createOneTimeToken(headers: Headers): Promise<string | null> {
     const session = await this.auth.api.getSession({headers});

@@ -73,12 +73,9 @@ export class AuthSession {
   }
 
   private async signInNatively(): Promise<void> {
-    const callback = `${environment.apiBaseUrl}/api/v1/auth/native-callback`;
-    const googleUrl = await this.api.googleSignInUrl(
-      callback,
-      `${callback}?error=sign_in_failed`,
-    );
-    const oneTimeToken = await this.native.authenticate(googleUrl);
+    // Started in the system browser itself: the OAuth state cookie must live there, not in the app's HTTP client.
+    const startUrl = `${environment.apiBaseUrl}/api/v1/auth/native-start`;
+    const oneTimeToken = await this.native.authenticate(startUrl);
     const token = await this.api.exchangeNativeToken(oneTimeToken);
     await this.start(token);
     await this.store.save(token);

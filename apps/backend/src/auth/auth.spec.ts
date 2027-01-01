@@ -138,6 +138,14 @@ describe.skipIf(!TEST_DATABASE_URL)('Authentication', () => {
     .expect(401);
   });
 
+  it('starts Google sign-in in the browser and sets the state cookie there', async () => {
+    const res = await request(app.getHttpServer())
+    .get(api('/auth/native-start'))
+    .expect(302);
+    expect(res.headers['location']).toContain('accounts.google.com');
+    expect(res.headers['set-cookie'].join(';')).toContain('better-auth.state');
+  });
+
   it('redirects the app with an error if Google sign-in failed', async () => {
     const http = app.getHttpServer();
     const noSession = await request(http)

@@ -58,9 +58,6 @@ describe('AuthSession', () => {
     native.isNative = true;
     native.authenticate.mockResolvedValue('ott');
     const done = auth.startGoogleSignIn();
-    const request = controller.expectOne('/api/auth/sign-in/social');
-    expect(request.request.body.callbackURL).toBe('/api/v1/auth/native-callback');
-    request.flush({url: 'https://accounts.google.com/o/oauth2/v2/auth?x=1'});
     await vi.waitFor(() =>
       controller.expectOne('/api/v1/auth/native-token').flush({token: 't2'}),
     );
@@ -68,7 +65,7 @@ describe('AuthSession', () => {
 
     expect(await done).toBe(true);
     expect(native.authenticate).toHaveBeenCalledWith(
-      'https://accounts.google.com/o/oauth2/v2/auth?x=1',
+      '/api/v1/auth/native-start',
     );
     expect(location.assign).not.toHaveBeenCalled();
     expect(store.save).toHaveBeenCalledWith('t2');
