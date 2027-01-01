@@ -37,12 +37,13 @@ export class StockRemoveService {
     });
   }
 
-  async remove(value: StockRemoveValue): Promise<void> {
+  /** @returns `true` if the removal is complete, `false` on error or while a delete/keep decision is pending. */
+  async remove(value: StockRemoveValue): Promise<boolean> {
     const batch = this.batchesState().find(
       (entry) => entry.id === value.batchId,
     );
     if (!batch) {
-      return;
+      return false;
     }
     const quantity = batch.quantity - value.quantity;
     await this.mutate(() => this.api.updateBatch(batch.id, { quantity }));
@@ -51,8 +52,10 @@ export class StockRemoveService {
         await this.deleteBatch(batch.id);
       } else {
         this.zeroBatchState.set(batch.id);
+        return false;
       }
     }
+    return this.errorState() === null;
   }
 
   /** @returns `true` if the product has no stock left afterwards. */

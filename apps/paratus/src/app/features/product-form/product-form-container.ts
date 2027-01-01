@@ -30,6 +30,7 @@ import { ProductFormService } from './product-form-service';
 export class ProductFormContainer {
   protected readonly service = inject(ProductFormService);
   private readonly router = inject(Router);
+  private visited = false;
 
   /** Bound from the `productId` query parameter; set when correcting a product. */
   readonly productId = input<string>();
@@ -39,6 +40,14 @@ export class ProductFormContainer {
   constructor() {
     notifyOnError(this.service.error);
     effect(() => void this.service.load(this.productId()));
+  }
+
+  /** Ionic caches pages; reload when a cached page becomes active again (not on its first visit, the constructor loads then). */
+  ionViewWillEnter(): void {
+    if (this.visited) {
+      void this.service.load(this.productId());
+    }
+    this.visited = true;
   }
 
   protected async save(value: ProductFormValue): Promise<void> {

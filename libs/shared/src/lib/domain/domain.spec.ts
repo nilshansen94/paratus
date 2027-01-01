@@ -5,8 +5,9 @@ import {
   getExpiryStatus,
   hasOtherStock,
   memberSchema,
-  productSchema,
+  parseQuantity,
   planReminders,
+  productSchema,
   reminderLeadTimesSchema,
   StockBatchDetail,
   stockBatchSchema,
@@ -150,36 +151,52 @@ describe('summarizeStockByProduct', () => {
 });
 
 describe('categoryTotal', () => {
+  it('multiplies the package count by the amount per package', () => {
+    expect(categoryTotal([{ unit: 'g', amount: 450, quantity: 3 }])).toEqual({
+      value: 1.35,
+      unit: 'kg',
+    });
+  });
+
+  it('treats products without an amount as packs', () => {
+    expect(categoryTotal([{ unit: 'g', quantity: 3 }])).toEqual({
+      value: 3,
+      unit: 'pack',
+    });
+  });
+
   it('sums mass in kg and volume in l', () => {
     expect(
       categoryTotal([
-        {unit: 'g', quantity: 500},
-        {unit: 'kg', quantity: 2},
+        { unit: 'g', amount: 500, quantity: 1 },
+        { unit: 'kg', amount: 1, quantity: 2 },
       ]),
-    ).toEqual({value: 2.5, unit: 'kg'});
+    ).toEqual({ value: 2.5, unit: 'kg' });
     expect(
       categoryTotal([
-        {unit: 'ml', quantity: 250},
-        {unit: 'l', quantity: 1},
+        { unit: 'ml', amount: 250, quantity: 1 },
+        { unit: 'l', amount: 1, quantity: 1 },
       ]),
-    ).toEqual({value: 1.25, unit: 'l'});
+    ).toEqual({ value: 1.25, unit: 'l' });
   });
 
   it('converts 1 l = 1 kg towards the larger group and prefers kg on a tie', () => {
-    const kg = {unit: 'kg', quantity: 2} as const;
-    const l = {unit: 'l', quantity: 1} as const;
-    expect(categoryTotal([kg, kg, l])).toEqual({value: 5, unit: 'kg'});
-    expect(categoryTotal([kg, l, l])).toEqual({value: 4, unit: 'l'});
-    expect(categoryTotal([kg, l])).toEqual({value: 3, unit: 'kg'});
+    const kg = { unit: 'kg', amount: 1, quantity: 2 } as const;
+    const l = { unit: 'l', amount: 1, quantity: 1 } as const;
+    expect(categoryTotal([kg, kg, l])).toEqual({ value: 5, unit: 'kg' });
+    expect(categoryTotal([kg, l, l])).toEqual({ value: 4, unit: 'l' });
+    expect(categoryTotal([kg, l])).toEqual({ value: 3, unit: 'kg' });
   });
 
   it('counts packs only if nothing else can be summed', () => {
     const packs = [
-      {unit: 'pack', quantity: 2},
-      {unit: 'pack', quantity: 3},
+      { unit: 'pack', quantity: 2 },
+      { unit: 'pack', quantity: 3 },
     ] as const;
-    expect(categoryTotal(packs)).toEqual({value: 5, unit: 'pack'});
-    expect(categoryTotal([...packs, {unit: 'kg', quantity: 1}])).toEqual({
+    expect(categoryTotal(packs)).toEqual({ value: 5, unit: 'pack' });
+    expect(
+      categoryTotal([...packs, { unit: 'kg', amount: 1, quantity: 1 }]),
+    ).toEqual({
       value: 1,
       unit: 'kg',
     });
@@ -187,7 +204,7 @@ describe('categoryTotal', () => {
 
   it('has no total without stock', () => {
     expect(categoryTotal([])).toBeNull();
-    expect(categoryTotal([{unit: 'kg', quantity: 0}])).toBeNull();
+    expect(categoryTotal([{ unit: 'kg', quantity: 0 }])).toBeNull();
   });
 });
 
@@ -212,9 +229,18 @@ describe('request schemas', () => {
       createProductRequestSchema.parse({
         name: 'Rice',
         unit: 'kg',
+        amount: 1,
         scope: 'global',
       }),
-    ).toEqual({ name: 'Rice', unit: 'kg' });
+    ).toEqual({ name: 'Rice', unit: 'kg', amount: 1 });
+    expect(
+      createProductRequestSchema.safeParse({ name: 'Rice', unit: 'kg' })
+        .success,
+    ).toBe(false);
+    expect(
+      createProductRequestSchema.safeParse({ name: 'Tape', unit: 'pack' })
+        .success,
+    ).toBe(true);
     expect(updateProductRequestSchema.safeParse({}).success).toBe(false);
     expect(
       updateProductRequestSchema.safeParse({ category: null }).success,
@@ -313,5 +339,24 @@ describe('product image url', () => {
       );
       expect(plan).toEqual([{ date: '2026-01-01', productCount: 1 }]);
     });
+  });
+});
+
+describe('parseQuantity', () => {
+  it.each([
+    ['450 g', { unit: 'g', amount: 450 }],
+    ['1,5 l', { unit: 'l', amount: 1.5 }],
+    ['500g', { unit: 'g', amount: 500 }],
+    ['4 x 125 g', { unit: 'g', amount: 500 }],
+    ['33 cl', { unit: 'ml', amount: 330 }],
+    ['2 dl', { unit: 'ml', amount: 200 }],
+    ['0.5 kg', { unit: 'kg', amount: 0.5 }],
+  ])('parses %s', (text, expected) => {
+    expect(parseQuantity(text)).toEqual(expected);
+  });
+
+  it('returns null without a recognizable amount', () => {
+    expect(parseQuantity('6 slices')).toBeNull();
+    expect(parseQuantity(undefined)).toBeNull();
   });
 });

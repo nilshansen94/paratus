@@ -26,6 +26,7 @@ export function toProduct(entity: ProductEntity): Product {
     unit: entity.unit,
     scope: entity.scope,
     source: entity.source,
+    ...(entity.amount ? { amount: entity.amount } : {}),
     ...(entity.barcode ? { barcode: entity.barcode } : {}),
     ...(entity.category ? { category: entity.category } : {}),
     ...(entity.brand ? { brand: entity.brand } : {}),
@@ -98,6 +99,14 @@ export class ProductsService {
               householdId: user.householdId,
             }),
         ),
+      )
+      // A household's override replaces the global product with the same barcode.
+      .andWhere(
+        `NOT (product.scope = 'global' AND EXISTS (
+          SELECT 1 FROM products o
+          WHERE o.household_id = :householdId AND o.source = 'override' AND o.barcode = product.barcode
+        ))`,
+        { householdId: user.householdId },
       );
     if (query.barcode) {
       qb.andWhere('product.barcode = :barcode', { barcode: query.barcode });
@@ -157,6 +166,7 @@ export class ProductsService {
         barcode: request.barcode,
         name: request.name,
         unit: request.unit,
+        amount: request.unit === 'pack' ? null : (request.amount ?? null),
         category: request.category ?? null,
         brand: request.brand ?? null,
         quantityText: request.quantityText ?? null,
@@ -188,6 +198,7 @@ export class ProductsService {
     const product = await this.dataSource.manager.save(ProductEntity, {
       name: request.name,
       unit: request.unit,
+      amount: request.unit === 'pack' ? null : (request.amount ?? null),
       barcode: request.barcode ?? null,
       category: request.category ?? null,
       scope: 'household',
@@ -198,25 +209,50 @@ export class ProductsService {
     return toProduct(product);
   }
 
-  /** Admins may correct any visible product, including global and cached ones. */
+  /**
+   * Admins may correct any visible product. Global products are never changed:
+   * the household gets a private `override` copy and its data moves to it.
+   */
   async update(
     user: MemberContext,
     id: string,
     request: UpdateProductRequest,
   ): Promise<Product> {
-    const product = await findVisibleProduct(
-      this.dataSource.manager,
-      user.householdId,
-      id,
-    );
-    if (!product) throw new NotFoundException();
-    if (request.name !== undefined) product.name = request.name;
-    if (request.unit !== undefined) product.unit = request.unit;
-    if (request.barcode !== undefined) product.barcode = request.barcode;
-    if (request.category !== undefined) product.category = request.category;
-    return toProduct(
-      await this.dataSource.manager.save(ProductEntity, product),
-    );
+    return this.dataSource.transaction(async (manager) => {
+      const product = await findVisibleProduct(manager, user.householdId, id);
+      if (!product) throw new NotFoundException();
+      const isGlobal = product.scope === 'global';
+      const target = isGlobal
+        ? manager.create(ProductEntity, {
+            ...product,
+            id: undefined,
+            createdAt: undefined,
+            scope: 'household',
+            householdId: user.householdId,
+            source: 'override',
+            createdBy: user.userId,
+          })
+        : product;
+      if (request.name !== undefined) target.name = request.name;
+      if (request.unit !== undefined) target.unit = request.unit;
+      if (request.amount !== undefined) target.amount = request.amount;
+      if (target.unit === 'pack') target.amount = null;
+      if (request.barcode !== undefined) target.barcode = request.barcode;
+      if (request.category !== undefined) target.category = request.category;
+      const saved = await manager.save(ProductEntity, target);
+      if (isGlobal) {
+        const params = [saved.id, id, user.householdId];
+        await manager.query(
+          'UPDATE stock_batches SET product_id = $1 WHERE product_id = $2 AND household_id = $3',
+          params,
+        );
+        await manager.query(
+          'UPDATE product_category_assignments SET product_id = $1 WHERE product_id = $2 AND household_id = $3',
+          params,
+        );
+      }
+      return toProduct(saved);
+    });
   }
 
   /** Products that still have stock (in any household) cannot be deleted. */

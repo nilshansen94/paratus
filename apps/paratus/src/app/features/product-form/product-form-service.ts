@@ -1,8 +1,8 @@
 import { inject, Service, signal } from '@angular/core';
-import {Product, ProductCategory} from '@paratus/shared';
+import { Product, ProductCategory } from '@paratus/shared';
 import { errorKeyOf } from '../../core/api';
-import {ProductCategoryApi} from '../../core/product-category-api';
-import {CategoryAssigner} from '../category-picker/category-assigner';
+import { ProductCategoryApi } from '../../core/product-category-api';
+import { CategoryAssigner } from '../category-picker/category-assigner';
 import { ProductApi } from '../../core/product-api';
 import { SessionService } from '../../core/session-service';
 import { StockApi } from '../../core/stock-api';
@@ -52,7 +52,7 @@ export class ProductFormService {
     const current = this.productState();
     let saved: Product | null = null;
     await this.run(async () => {
-      const {categoryChoice, ...fields} = value;
+      const { categoryChoice, ...fields } = value;
       // A new category is created before the product so a failure never leaves a half-saved product.
       const categoryId = await this.assigner.resolve(
         categoryChoice,
@@ -62,14 +62,15 @@ export class ProductFormService {
       const product = current
         ? this.isAdmin()
           ? await this.productApi.updateProduct(current.id, {
-            name: fields.name,
-            unit: fields.unit,
-          })
+              name: fields.name,
+              unit: fields.unit,
+              amount: fields.amount ?? null,
+            })
           : current
         : await this.productApi.createProduct(fields);
       saved = product;
       if (categoryId !== this.categoryIdState()) {
-        await this.categoryApi.assign({productIds: [product.id], categoryId});
+        await this.categoryApi.assign({ productIds: [product.id], categoryId });
       }
     });
     return saved;

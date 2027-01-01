@@ -1,20 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  linkedSignal,
-  output,
-  signal,
-} from '@angular/core';
-import {
-  IonInput,
-  IonSelect,
-  IonSelectOption,
-} from '@ionic/angular';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ProductCategory} from '@paratus/shared';
-import {selectedOf, textOf} from '../ionic-events';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
+import { ProductCategory } from '@paratus/shared';
+import { selectedOf, textOf } from '../ionic-events';
 
 /**
  * Chosen category: an existing one, none, or a new one to be created. A
@@ -86,8 +74,15 @@ export class CategoryPicker {
   protected readonly selectedOf = selectedOf;
   protected readonly none = NONE;
   protected readonly newValue = NEW;
-  protected readonly selection = linkedSignal(() => this.categoryId() ?? NONE);
-  protected readonly newName = signal('');
+  // Reset whenever the form is (re)loaded, i.e. a new categories list arrives.
+  protected readonly selection = linkedSignal(() => {
+    this.categories();
+    return this.categoryId() ?? NONE;
+  });
+  protected readonly newName = linkedSignal(() => {
+    this.categories();
+    return '';
+  });
   protected readonly creating = computed(() => this.selection() === NEW);
 
   protected select(value: string): void {

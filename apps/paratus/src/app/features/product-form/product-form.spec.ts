@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {GRAINS, PEAS, RICE} from '../../../testing/fixtures';
+import { GRAINS, PEAS, RICE } from '../../../testing/fixtures';
 import {
   buttonByText,
   choose,
@@ -17,7 +17,7 @@ describe('ProductForm', () => {
     TestBed.configureTestingModule({ providers: provideViewTesting() });
   });
 
-  it('requires name and unit; category and barcode are optional', async () => {
+  it('requires name, unit and (except for packs) amount; category and barcode are optional', async () => {
     const fixture = TestBed.createComponent(ProductForm);
     const saved = vi.fn();
     fixture.componentInstance.save.subscribe(saved);
@@ -26,11 +26,14 @@ describe('ProductForm', () => {
 
     await typeInto(fixture, 'ion-input', 'Oat Milk', 0);
     await choose(fixture, 'ion-select', 'l');
+    expect(isDisabled(buttonByText(host(fixture), 'Save'))).toBe(true);
+    await typeInto(fixture, 'ion-input', '1,5', 1);
     buttonByText(host(fixture), 'Save').click();
 
     expect(saved).toHaveBeenCalledWith({
       name: 'Oat Milk',
       unit: 'l',
+      amount: 1.5,
       categoryChoice: {categoryId: null, newName: null},
     });
   });
@@ -51,7 +54,7 @@ describe('ProductForm', () => {
       name: 'Jam',
       unit: 'pack',
       barcode: '4001234567890',
-      categoryChoice: {categoryId: null, newName: null},
+      categoryChoice: { categoryId: null, newName: null },
     });
   });
 
@@ -68,7 +71,7 @@ describe('ProductForm', () => {
     expect(saved).toHaveBeenCalledWith({
       name: 'Frozen Peas',
       unit: 'pack',
-      categoryChoice: {categoryId: null, newName: null},
+      categoryChoice: { categoryId: null, newName: null },
     });
   });
 
@@ -100,7 +103,7 @@ describe('ProductForm', () => {
     expect(saved).toHaveBeenCalledWith({
       name: 'Frozen Peas',
       unit: 'pack',
-      categoryChoice: {categoryId: null, newName: 'Vegetables'},
+      categoryChoice: { categoryId: null, newName: 'Vegetables' },
     });
   });
 

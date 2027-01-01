@@ -4,8 +4,8 @@ import {
   NutriScore,
   nutriScoreSchema,
   OFF_MAX_LENGTH,
+  parseQuantity,
   RegisterOffProductRequest,
-  Unit,
 } from '@paratus/shared';
 import { OffRateLimiter } from './off-rate-limiter';
 
@@ -48,12 +48,6 @@ const httpsUrl = (value: unknown): string | undefined => {
   return url && imageUrlSchema.safeParse(url).success ? url : undefined;
 };
 
-/** Derives the unit from texts like "500 g" or "1,5 l"; anything else is a pack. */
-export function unitOfQuantity(quantity: string | undefined): Unit {
-  const match = quantity?.match(/\d\s*(kg|g|ml|l)\b/i);
-  return (match?.[1].toLowerCase() as Unit | undefined) ?? 'pack';
-}
-
 /** Maps an Open Food Facts product; `null` if it has no usable name. */
 export function mapOffProduct(
   barcode: string,
@@ -62,6 +56,7 @@ export function mapOffProduct(
   const name = text(product.product_name, OFF_MAX_LENGTH.name);
   if (!name) return null;
   const quantityText = text(product.quantity, OFF_MAX_LENGTH.short);
+  const parsed = parseQuantity(quantityText);
   const category = text(
     typeof product.categories === 'string'
       ? product.categories.split(',')[0]
@@ -93,7 +88,8 @@ export function mapOffProduct(
   return {
     barcode,
     name,
-    unit: unitOfQuantity(quantityText),
+    unit: parsed?.unit ?? 'pack',
+    ...(parsed && parsed.unit !== 'pack' ? { amount: parsed.amount } : {}),
     ...(category ? { category } : {}),
     ...(brand ? { brand } : {}),
     ...(quantityText ? { quantityText } : {}),

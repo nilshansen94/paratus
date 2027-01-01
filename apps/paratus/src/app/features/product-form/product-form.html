@@ -41,6 +41,20 @@
       }
     </ion-select>
 
+    @if (needsAmount()) {
+      <ion-input
+        [label]="'productForm.amount' | translate: { unit: 'units.' + unit() | translate }"
+        labelPlacement="stacked"
+        fill="outline"
+        type="text"
+        inputmode="decimal"
+        required
+        [readonly]="readOnly()"
+        [value]="amount()"
+        (ionInput)="amount.set(textOf($event))"
+      />
+    }
+
     <app-category-picker
       label="productForm.category"
       [categories]="categories()"

@@ -121,11 +121,12 @@
   },
   "productForm": {
     "titleNew": "New product",
-    "titleCorrect": "Correct product",
+    "titleCorrect": "Edit product",
     "barcode": "Barcode: {{barcode}}",
     "adminOnly": "Only household admins can correct product data.",
     "name": "Name",
     "unit": "Unit",
+    "amount": "Amount per package ({{unit}})",
     "category": "Category (optional)",
     "delete": "Delete product",
     "deleteConfirm": "Delete this product for everyone who can see it? Products with stock cannot be deleted.",
@@ -150,7 +151,6 @@
     "keepEntry": "Keep at 0",
     "empty": "This product is not in stock.",
     "choose": "Choose the entry to remove from",
-    "selectRequired": "Please choose an entry.",
     "amount": "Amount to remove",
     "amountInvalid": "Enter a whole number between 1 and the available quantity.",
     "remove": "Remove"

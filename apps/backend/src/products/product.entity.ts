@@ -20,6 +20,19 @@ export class ProductEntity {
   @Column({ type: 'text' })
   unit!: Unit;
 
+  /** Content of one package in `unit`; null for packs and legacy products. */
+  @Column({
+    type: 'numeric',
+    precision: 12,
+    scale: 3,
+    nullable: true,
+    transformer: {
+      to: (value: number | null) => value,
+      from: (value: string | null) => (value === null ? null : Number(value)),
+    },
+  })
+  amount!: number | null;
+
   @Column({ type: 'text', nullable: true })
   category!: string | null;
 

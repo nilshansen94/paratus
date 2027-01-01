@@ -121,11 +121,12 @@
   },
   "productForm": {
     "titleNew": "Neues Produkt",
-    "titleCorrect": "Produkt korrigieren",
+    "titleCorrect": "Produkt bearbeiten",
     "barcode": "Barcode: {{barcode}}",
     "adminOnly": "Nur Haushalts-Admins können Produktdaten korrigieren.",
     "name": "Name",
     "unit": "Einheit",
+    "amount": "Menge pro Packung ({{unit}})",
     "category": "Kategorie (optional)",
     "delete": "Produkt löschen",
     "deleteConfirm": "Dieses Produkt für alle löschen, die es sehen können? Produkte mit Bestand können nicht gelöscht werden.",
@@ -150,7 +151,6 @@
     "keepEntry": "Bei 0 behalten",
     "empty": "Dieses Produkt ist nicht vorrätig.",
     "choose": "Wähle den Eintrag, von dem entnommen wird",
-    "selectRequired": "Bitte wähle einen Eintrag.",
     "amount": "Zu entnehmende Menge",
     "amountInvalid": "Gib eine ganze Zahl zwischen 1 und der vorhandenen Menge ein.",
     "remove": "Entnehmen"

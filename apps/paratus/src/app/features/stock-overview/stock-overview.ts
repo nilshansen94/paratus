@@ -1,4 +1,11 @@
-import {ChangeDetectionStrategy, Component, computed, input, output, signal,} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import {
   IonButton,
   IonButtons,
@@ -22,7 +29,7 @@ import {
   IonThumbnail,
   IonToolbar,
 } from '@ionic/angular';
-import {TranslatePipe} from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   CategoryTotal,
   categoryTotal,
@@ -34,13 +41,13 @@ import {
   StorageLocation,
   summarizeStockByProduct,
 } from '@paratus/shared';
-import {addIcons} from 'ionicons';
+import { addIcons } from 'ionicons';
 import {
   add,
+  checkboxOutline,
   checkmark,
   chevronBack,
   close,
-  checkboxOutline,
   folder,
   funnel,
   imageOutline,
@@ -49,9 +56,12 @@ import {
   scan,
   swapVertical,
 } from 'ionicons/icons';
-import {CategoryChoice, CategoryPicker} from '../category-picker/category-picker';
-import {selectedOf, textOf} from '../ionic-events';
-import {ScanMode} from '../scan/scan';
+import {
+  CategoryChoice,
+  CategoryPicker,
+} from '../category-picker/category-picker';
+import { selectedOf, textOf } from '../ionic-events';
+import { ScanMode } from '../scan/scan';
 
 export type StockSort = 'expiry' | 'name';
 export type StockFilter = 'all' | ExpiryStatus;
@@ -168,7 +178,7 @@ export class StockOverview {
       return a.product.name.localeCompare(b.product.name);
     };
     return summarizeStockByProduct(this.locationBatches())
-    .filter(({statuses}) => filter === 'all' || statuses.includes(filter))
+      .filter(({ statuses }) => filter === 'all' || statuses.includes(filter))
       .sort(compare);
   });
 
@@ -180,27 +190,32 @@ export class StockOverview {
     const query = this.query().trim().toLowerCase();
     const products = this.filteredProducts();
     return this.categories()
-    .filter((category) => !query || category.name.toLowerCase().includes(query))
-    .map((category) => ({
-      category,
-      members: products.filter(({categoryId}) => categoryId === category.id),
-    }))
-    .filter(({members}) => members.length > 0)
-    .map(({category, members}) => ({
-      category,
-      productIds: members.map(({product}) => product.id),
-      status:
-        EXPIRY_STATUSES.find((status) =>
-          members.some((member) => member.statuses.includes(status)),
-        ) ?? null,
-      total: categoryTotal(
-        members.map((member) => ({
-          unit: member.product.unit,
-          quantity: member.totalQuantity,
-        })),
-      ),
-    }))
-    .sort((a, b) => a.category.name.localeCompare(b.category.name));
+      .filter(
+        (category) => !query || category.name.toLowerCase().includes(query),
+      )
+      .map((category) => ({
+        category,
+        members: products.filter(
+          ({ categoryId }) => categoryId === category.id,
+        ),
+      }))
+      .filter(({ members }) => members.length > 0)
+      .map(({ category, members }) => ({
+        category,
+        productIds: members.map(({ product }) => product.id),
+        status:
+          EXPIRY_STATUSES.find((status) =>
+            members.some((member) => member.statuses.includes(status)),
+          ) ?? null,
+        total: categoryTotal(
+          members.map((member) => ({
+            unit: member.product.unit,
+            ...(member.product.amount ? { amount: member.product.amount } : {}),
+            quantity: member.totalQuantity,
+          })),
+        ),
+      }))
+      .sort((a, b) => a.category.name.localeCompare(b.category.name));
   });
 
   /** Top level: products without category (all matches while searching). Sub page: the products of the category. */
@@ -284,7 +299,7 @@ export class StockOverview {
     if (choice === null || !this.canApply()) {
       return;
     }
-    this.assignCategory.emit({productIds: [...this.selectedIds()], choice});
+    this.assignCategory.emit({ productIds: [...this.selectedIds()], choice });
     this.stopSelecting();
   }
 

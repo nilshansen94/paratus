@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { IonButton, IonContent, IonIcon, IonInput, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import {Product, ProductCategory, Unit, UNITS, unitSchema} from '@paratus/shared';
-import {CategoryChoice, CategoryPicker} from '../category-picker/category-picker';
+import { amountSchema, Product, ProductCategory, Unit, UNITS, unitSchema } from '@paratus/shared';
+import { CategoryChoice, CategoryPicker } from '../category-picker/category-picker';
 import { selectedOf, textOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
 import { addIcons } from 'ionicons';
@@ -16,7 +16,7 @@ import { trash } from 'ionicons/icons';
 export type ProductFormValue = Omit<
   Product,
   'id' | 'source' | 'scope' | 'category'
-> & {categoryChoice: CategoryChoice};
+> & { categoryChoice: CategoryChoice };
 
 @Component({
   selector: 'app-product-form',
@@ -64,10 +64,19 @@ export class ProductForm {
   protected readonly unit = linkedSignal<Unit | null>(
     () => this.product()?.unit ?? null,
   );
-  protected readonly categoryChoice = linkedSignal<CategoryChoice>(() => ({
-    categoryId: this.categoryId(),
-    newName: null,
-  }));
+  protected readonly amount = linkedSignal(
+    () => this.product()?.amount?.toString() ?? '',
+  );
+  protected readonly needsAmount = computed(
+    () => this.unit() !== null && this.unit() !== 'pack',
+  );
+  protected readonly categoryChoice = linkedSignal<CategoryChoice>(() => {
+    this.categories();
+    return {
+      categoryId: this.categoryId(),
+      newName: null,
+    };
+  });
 
   protected readonly confirmingDelete = signal(false);
   protected readonly isCorrection = computed(() => this.product() !== null);
@@ -80,8 +89,18 @@ export class ProductForm {
       !this.loading() &&
       this.name().trim().length > 0 &&
       this.unit() !== null &&
+      (this.readOnly() ||
+        !this.needsAmount() ||
+        this.parsedAmount() !== null) &&
       this.categoryChoice().newName !== '',
   );
+
+  private parsedAmount(): number | null {
+    const parsed = amountSchema.safeParse(
+      Number(this.amount().trim().replace(',', '.')),
+    );
+    return this.amount().trim() !== '' && parsed.success ? parsed.data : null;
+  }
 
   protected confirmDelete(): void {
     this.confirmingDelete.set(false);
@@ -102,6 +121,9 @@ export class ProductForm {
     this.save.emit({
       name: this.name().trim(),
       unit,
+      ...(this.needsAmount()
+        ? { amount: this.parsedAmount() ?? undefined }
+        : {}),
       categoryChoice: this.categoryChoice(),
       ...(barcode ? { barcode } : {}),
     });
