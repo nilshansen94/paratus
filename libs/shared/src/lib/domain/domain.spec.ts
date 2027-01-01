@@ -1,5 +1,6 @@
 import {
   barcodeSchema,
+  categoryTotal,
   expiryDateSchema,
   getExpiryStatus,
   hasOtherStock,
@@ -145,6 +146,48 @@ describe('summarizeStockByProduct', () => {
     expect(summary.totalQuantity).toBe(0);
     expect(summary.status).toBeNull();
     expect(summary.nextExpiry).toBeNull();
+  });
+});
+
+describe('categoryTotal', () => {
+  it('sums mass in kg and volume in l', () => {
+    expect(
+      categoryTotal([
+        {unit: 'g', quantity: 500},
+        {unit: 'kg', quantity: 2},
+      ]),
+    ).toEqual({value: 2.5, unit: 'kg'});
+    expect(
+      categoryTotal([
+        {unit: 'ml', quantity: 250},
+        {unit: 'l', quantity: 1},
+      ]),
+    ).toEqual({value: 1.25, unit: 'l'});
+  });
+
+  it('converts 1 l = 1 kg towards the larger group and prefers kg on a tie', () => {
+    const kg = {unit: 'kg', quantity: 2} as const;
+    const l = {unit: 'l', quantity: 1} as const;
+    expect(categoryTotal([kg, kg, l])).toEqual({value: 5, unit: 'kg'});
+    expect(categoryTotal([kg, l, l])).toEqual({value: 4, unit: 'l'});
+    expect(categoryTotal([kg, l])).toEqual({value: 3, unit: 'kg'});
+  });
+
+  it('counts packs only if nothing else can be summed', () => {
+    const packs = [
+      {unit: 'pack', quantity: 2},
+      {unit: 'pack', quantity: 3},
+    ] as const;
+    expect(categoryTotal(packs)).toEqual({value: 5, unit: 'pack'});
+    expect(categoryTotal([...packs, {unit: 'kg', quantity: 1}])).toEqual({
+      value: 1,
+      unit: 'kg',
+    });
+  });
+
+  it('has no total without stock', () => {
+    expect(categoryTotal([])).toBeNull();
+    expect(categoryTotal([{unit: 'kg', quantity: 0}])).toBeNull();
   });
 });
 

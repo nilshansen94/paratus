@@ -16,6 +16,8 @@ import { ProductFormService } from './product-form-service';
   template: `<app-product-form
     [product]="service.product()"
     [barcode]="barcode() ?? null"
+    [categories]="service.categories()"
+    [categoryId]="service.categoryId()"
     [isAdmin]="service.isAdmin()"
     [loading]="service.loading()"
     (save)="save($event)"

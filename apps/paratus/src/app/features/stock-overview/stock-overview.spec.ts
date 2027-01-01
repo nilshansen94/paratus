@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {BATCHES, FREEZER, LOCATIONS, PANTRY} from '../../../testing/fixtures';
-import {buttonByText, host, isDisabled, settle, typeInto,} from '../../../testing/dom';
+import {BATCHES, CATEGORIZED_BATCHES, FREEZER, GRAINS, LOCATIONS, PANTRY} from '../../../testing/fixtures';
+import {buttonByText, choose, host, isDisabled, settle, typeInto,} from '../../../testing/dom';
 import {provideViewTesting} from '../../../testing/providers';
 import {StockOverview} from './stock-overview';
 import {StockOverviewContainer} from './stock-overview-container';
@@ -34,6 +34,7 @@ describe('StockOverview', () => {
 
   async function setup(batches = BATCHES, locationId: string | null = null) {
     const fixture = TestBed.createComponent(StockOverview);
+    fixture.componentRef.setInput('categories', [GRAINS]);
     fixture.componentRef.setInput('batches', batches);
     fixture.componentRef.setInput('locations', LOCATIONS);
     fixture.componentRef.setInput('selectedLocationId', locationId);
@@ -95,7 +96,7 @@ describe('StockOverview', () => {
 
     const row = host(fixture).querySelector('.search-row');
     expect(row?.querySelector('ion-searchbar')).not.toBeNull();
-    expect(row?.querySelectorAll('ion-button ion-icon')).toHaveLength(2);
+    expect(row?.querySelectorAll('ion-button ion-icon')).toHaveLength(3);
   });
 
   it('filters by expiry status via the dropdown', async () => {
@@ -167,6 +168,78 @@ describe('StockOverview', () => {
     const fixture = await setup([]);
 
     expect(host(fixture).textContent).toContain('Your stock is empty.');
+  });
+
+  it('lists category folders first, then the uncategorized products', async () => {
+    const fixture = await setup(CATEGORIZED_BATCHES);
+
+    expect(itemNames(host(fixture))).toEqual(['Grains', 'Frozen Peas']);
+    const folder = host(fixture).querySelector('ion-item.folder');
+    expect(folder?.textContent).toContain('1 product');
+    expect(folder?.textContent).toContain('3 kg');
+    expect(folder?.querySelector('.dot.expiring-soon')).not.toBeNull();
+  });
+
+  it('shows the pack count for a category of packs only', async () => {
+    const batches = BATCHES.map((batch) => ({...batch, categoryId: GRAINS.id}));
+    const fixture = await setup(batches.filter((b) => b.productId === BATCHES[2].productId));
+
+    expect(host(fixture).querySelector('ion-item.folder')?.textContent).toContain(
+      '3 Pack',
+    );
+  });
+
+  it('shows no total when none can be calculated', async () => {
+    const fixture = await setup([{...CATEGORIZED_BATCHES[0], quantity: 0}]);
+
+    expect(host(fixture).querySelector('.folder-total')).toBeNull();
+  });
+
+  it('opens a folder and lists only its products on the sub page', async () => {
+    const fixture = await setup(CATEGORIZED_BATCHES);
+    const opened = vi.fn();
+    fixture.componentInstance.folderSelected.subscribe(opened);
+    host(fixture).querySelector<HTMLElement>('ion-item.folder')?.click();
+    expect(opened).toHaveBeenCalledWith(GRAINS.id);
+
+    fixture.componentRef.setInput('categoryId', GRAINS.id);
+    await settle(fixture);
+
+    expect(host(fixture).querySelector('ion-item.folder')).toBeNull();
+    expect(itemNames(host(fixture))).toEqual(['Basmati Rice']);
+    expect(host(fixture).querySelector('.category-title')?.textContent).toContain(
+      'Grains',
+    );
+  });
+
+  it('finds categorized products by name on the top level', async () => {
+    const fixture = await setup(CATEGORIZED_BATCHES);
+
+    await typeInto(fixture, 'ion-searchbar', 'rice');
+
+    expect(itemNames(host(fixture))).toEqual(['Basmati Rice']);
+  });
+
+  it('moves the selected products into a category', async () => {
+    const fixture = await setup(CATEGORIZED_BATCHES);
+    const assigned = vi.fn();
+    fixture.componentInstance.assignCategory.subscribe(assigned);
+
+    host(fixture).querySelector<HTMLElement>('#stock-select-toggle')?.click();
+    await settle(fixture);
+    const rows = host(fixture).querySelectorAll<HTMLElement>('ion-content ion-item');
+    rows[1].click();
+    await settle(fixture);
+    expect(host(fixture).textContent).toContain('1 selected');
+    expect(isDisabled(buttonByText(host(fixture), 'Apply'))).toBe(true);
+
+    await choose(fixture, 'app-category-picker ion-select', GRAINS.id);
+    buttonByText(host(fixture), 'Apply').click();
+
+    expect(assigned).toHaveBeenCalledWith({
+      productIds: [BATCHES[2].productId],
+      choice: {categoryId: GRAINS.id, newName: null},
+    });
   });
 
   it('renders inside its container', async () => {

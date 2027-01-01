@@ -4,6 +4,7 @@ import { StockBatchDetail } from './stock-batch';
 
 export interface ProductStockSummary {
   product: Product;
+  categoryId?: string;
   /** Sum of all batch quantities of the product. */
   totalQuantity: number;
   /** Worst status among batches that hold stock; `null` if none does. */
@@ -28,6 +29,7 @@ export function summarizeStockByProduct(
   for (const batch of batches) {
     const summary = byProduct.get(batch.product.id) ?? {
       product: batch.product,
+      ...(batch.categoryId ? {categoryId: batch.categoryId} : {}),
       totalQuantity: 0,
       status: null,
       statuses: [],

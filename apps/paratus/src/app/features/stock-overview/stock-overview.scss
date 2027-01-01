@@ -72,3 +72,21 @@ ion-searchbar {
     font-size: 24px;
   }
 }
+
+.category-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.select-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.folder-total {
+  font-weight: 600;
+}

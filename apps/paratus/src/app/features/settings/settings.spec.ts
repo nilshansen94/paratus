@@ -10,7 +10,7 @@ describe('Settings', () => {
     TestBed.configureTestingModule({ providers: provideViewTesting() });
   });
 
-  it('lists members, profile, reminders, storage locations and language', async () => {
+  it('lists members, profile, reminders, storage locations, categories and language', async () => {
     const fixture = TestBed.createComponent(Settings);
     await settle(fixture);
 
@@ -22,6 +22,7 @@ describe('Settings', () => {
       'Profile',
       'Expiry reminders',
       'Storage locations',
+      'Categories',
       'Language',
     ]);
   });

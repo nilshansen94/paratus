@@ -1,6 +1,7 @@
 import {
   Member,
   Product,
+  ProductCategory,
   StockBatchDetail,
   StorageLocation,
 } from '@paratus/shared';
@@ -84,6 +85,16 @@ export const BATCHES: StockBatchDetail[] = [
     expiryStatus: 'long-lasting',
   },
 ];
+
+export const GRAINS: ProductCategory = {
+  id: 'e0000000-0000-4000-8000-000000000001',
+  name: 'Grains',
+};
+
+/** Same stock as `BATCHES`, with the rice sorted into `GRAINS`. */
+export const CATEGORIZED_BATCHES: StockBatchDetail[] = BATCHES.map((batch) =>
+  batch.productId === RICE.id ? {...batch, categoryId: GRAINS.id} : batch,
+);
 
 export const MEMBERS: Member[] = [
   {

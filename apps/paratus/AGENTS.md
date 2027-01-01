@@ -1,7 +1,7 @@
 # Mobile app instructions
 
 - Add stock via the scan flow; unit and name are product fields, quantity is a whole number (default 1). Handle "delete or keep at 0" prompt when quantity reaches 0, only if no other batch of the product holds stock (otherwise delete it silently). Use `app-quantity-input` (−/+ buttons) for whole-number fields, an inline `ion-datetime` for expiry dates, and trash icons instead of "Delete" texts in lists. The UI language (EN/DE) is chosen in Settings → Language, stored per device, default is the device language.
-- Overview: one row per product (total quantity + status dot), search, sort and filter as icon dropdowns next to the search bar, FAB with add/remove to `/scan?mode=`. Product detail handles per-batch +/−, moving batches and adding stock.
+- Overview: category folders first (count, status dot, kg/l or pack total via `categoryTotal`), then one row per uncategorized product (total quantity + status dot); `/stock/category/:categoryId` reuses the same page filtered to a category; a select mode moves several products into a category via `CategoryPicker`; search, sort and filter as icon dropdowns next to the search bar, FAB with add/remove to `/scan?mode=`. Product detail handles per-batch +/−, moving batches and adding stock.
 - Show errors via `NotificationService` (red, dismissible `ion-toast`), never inline.
 - UI strings via `ngx-translate` (EN, DE); no hardcoded text.
 - Barcode scanning with `@capacitor-mlkit/barcode-scanning` behind a service.

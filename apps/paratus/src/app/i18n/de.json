@@ -67,6 +67,14 @@
     "leave": "Haushalt verlassen"
   },
   "stockOverview": {
+    "select": "Auswählen",
+    "selectCancel": "Auswahl beenden",
+    "selectedCount": "{{count}} ausgewählt",
+    "moveTo": "In Kategorie verschieben",
+    "apply": "Übernehmen",
+    "productsOne": "1 Produkt",
+    "productsMany": "{{count}} Produkte",
+    "packs": "{{count}} Packung(en)",
     "location": "Lagerort",
     "search": "Produkte suchen",
     "sortLabel": "Sortieren nach",
@@ -197,7 +205,8 @@
       "profile": "Profil",
       "reminders": "Ablauf-Erinnerungen",
       "storage-locations": "Lagerorte",
-      "language": "Sprache"
+      "language": "Sprache",
+      "categories": "Kategorien"
     }
   },
   "language": {
@@ -224,5 +233,24 @@
     "deleteEntry": "Eintrag löschen",
     "keepEntry": "Bei 0 behalten",
     "edit": "Produkt bearbeiten"
+  },
+  "categoryPicker": {
+    "label": "Kategorie",
+    "none": "Keine Kategorie",
+    "new": "Neue Kategorie…",
+    "newName": "Name der neuen Kategorie"
+  },
+  "productCategories": {
+    "title": "Kategorien",
+    "empty": "Noch keine Kategorien. Lege eine an, um ähnliche Produkte zusammenzufassen.",
+    "newName": "Neue Kategorie",
+    "name": "Name",
+    "add": "Kategorie hinzufügen",
+    "fab": "Neue Kategorie",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "deleteHeading": "{{name}} löschen",
+    "deleteHint": "Die Produkte und ihr Vorrat bleiben erhalten; sie gehören nur keiner Kategorie mehr an.",
+    "confirmDelete": "Kategorie löschen"
   }
 }

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PEAS, RICE } from '../../../testing/fixtures';
+import {GRAINS, PEAS, RICE} from '../../../testing/fixtures';
 import {
   buttonByText,
   choose,
@@ -31,6 +31,7 @@ describe('ProductForm', () => {
     expect(saved).toHaveBeenCalledWith({
       name: 'Oat Milk',
       unit: 'l',
+      categoryChoice: {categoryId: null, newName: null},
     });
   });
 
@@ -50,20 +51,8 @@ describe('ProductForm', () => {
       name: 'Jam',
       unit: 'pack',
       barcode: '4001234567890',
+      categoryChoice: {categoryId: null, newName: null},
     });
-  });
-
-  it('lets only admins correct an existing product', async () => {
-    const fixture = TestBed.createComponent(ProductForm);
-    fixture.componentRef.setInput('product', RICE);
-    fixture.componentRef.setInput('isAdmin', false);
-    await settle(fixture);
-    expect(isDisabled(buttonByText(host(fixture), 'Save'))).toBe(true);
-    expect(host(fixture).textContent).toContain('Only household admins');
-
-    fixture.componentRef.setInput('isAdmin', true);
-    await settle(fixture);
-    expect(isDisabled(buttonByText(host(fixture), 'Save'))).toBe(false);
   });
 
   it('prefills the form from the product to correct', async () => {
@@ -79,6 +68,39 @@ describe('ProductForm', () => {
     expect(saved).toHaveBeenCalledWith({
       name: 'Frozen Peas',
       unit: 'pack',
+      categoryChoice: {categoryId: null, newName: null},
+    });
+  });
+
+  it('lets members only set the category of an existing product', async () => {
+    const fixture = TestBed.createComponent(ProductForm);
+    fixture.componentRef.setInput('product', RICE);
+    fixture.componentRef.setInput('isAdmin', false);
+    fixture.componentRef.setInput('categories', [GRAINS]);
+    await settle(fixture);
+    expect(host(fixture).textContent).toContain('Only household admins');
+
+    await choose(fixture, 'ion-select', GRAINS.id, 1);
+    expect(isDisabled(buttonByText(host(fixture), 'Save'))).toBe(false);
+  });
+
+  it('asks for a name when a new category is chosen', async () => {
+    const fixture = TestBed.createComponent(ProductForm);
+    fixture.componentRef.setInput('product', PEAS);
+    fixture.componentRef.setInput('isAdmin', true);
+    const saved = vi.fn();
+    fixture.componentInstance.save.subscribe(saved);
+    await settle(fixture);
+
+    await choose(fixture, 'ion-select', '__new__', 1);
+    expect(isDisabled(buttonByText(host(fixture), 'Save'))).toBe(true);
+    await typeInto(fixture, 'ion-input', 'Vegetables', 1);
+    buttonByText(host(fixture), 'Save').click();
+
+    expect(saved).toHaveBeenCalledWith({
+      name: 'Frozen Peas',
+      unit: 'pack',
+      categoryChoice: {categoryId: null, newName: 'Vegetables'},
     });
   });
 

@@ -1,6 +1,16 @@
 <ion-header>
   <ion-toolbar>
     <div class="search-row">
+      @if (categoryId() !== null) {
+        <ion-buttons>
+          <ion-button
+            [attr.aria-label]="'common.back' | translate"
+            (click)="back.emit()"
+          >
+            <ion-icon slot="icon-only" name="chevron-back"/>
+          </ion-button>
+        </ion-buttons>
+      }
       <ion-searchbar
         [placeholder]="'stockOverview.search' | translate"
         [value]="query()"
@@ -19,6 +29,14 @@
           [attr.aria-label]="'stockOverview.filterLabel' | translate"
         >
           <ion-icon slot="icon-only" name="funnel" />
+        </ion-button>
+        <ion-button
+          id="stock-select-toggle"
+          [color]="selecting() ? 'primary' : undefined"
+          [attr.aria-label]="(selecting() ? 'stockOverview.selectCancel' : 'stockOverview.select') | translate"
+          (click)="selecting() ? stopSelecting() : startSelecting()"
+        >
+          <ion-icon slot="icon-only" [name]="selecting() ? 'close' : 'checkbox-outline'"/>
         </ion-button>
       </ion-buttons>
     </div>
@@ -103,12 +121,69 @@
   <div class="empty ion-padding">
     <p>{{ 'stockOverview.empty' | translate }}</p>
   </div>
-  } @else if (products().length === 0) {
+  } @else if (products().length === 0 && folders().length === 0) {
   <p class="ion-padding">{{ 'stockOverview.noMatches' | translate }}</p>
   } @else {
+    @if (currentCategory(); as category) {
+      <h2 class="category-title ion-padding-horizontal">
+        <ion-icon name="folder" aria-hidden="true"/>
+        {{ category.name }}
+      </h2>
+    }
   <ion-list>
+    @for (folder of folders(); track folder.category.id) {
+      <ion-item button [detail]="!selecting()" class="folder" (click)="openFolder(folder)">
+        @if (selecting()) {
+          <ion-checkbox
+            slot="start"
+            class="select-box"
+            aria-hidden="true"
+            [checked]="isFolderSelected(folder)"
+          />
+        } @else {
+          <ion-icon slot="start" name="folder" aria-hidden="true"/>
+        }
+        <ion-label>
+          <h2>{{ folder.category.name }}</h2>
+          <p>
+            @if (folder.productIds.length === 1) {
+              {{ 'stockOverview.productsOne' | translate }}
+            } @else {
+              {{ 'stockOverview.productsMany' | translate: {count: folder.productIds.length} }}
+            }
+          </p>
+        </ion-label>
+        <div slot="end" class="amount">
+          @if (folder.total; as total) {
+            <span class="quantity folder-total">
+          @if (total.unit === 'pack') {
+            {{ 'stockOverview.packs' | translate: {count: total.value} }}
+          } @else {
+            {{ formatNumber(total.value) }} {{ 'units.' + total.unit | translate }}
+          }
+        </span>
+          }
+          @if (folder.status; as status) {
+            <span
+              class="dot"
+              [class]="status"
+              role="img"
+              [attr.aria-label]="'expiryStatus.' + status | translate"
+            ></span>
+          }
+        </div>
+      </ion-item>
+    }
     @for (summary of products(); track summary.product.id) {
-    <ion-item button detail (click)="productSelected.emit(summary.product.id)">
+      <ion-item button [detail]="!selecting()" (click)="openProduct(summary.product.id)">
+        @if (selecting()) {
+          <ion-checkbox
+            slot="start"
+            class="select-box"
+            aria-hidden="true"
+            [checked]="isSelected(summary.product.id)"
+          />
+        }
       <ion-thumbnail slot="start" class="thumb">
         @if (summary.product.imageUrl; as imageUrl) {
           <img [src]="imageUrl" [alt]="summary.product.name"/>
@@ -118,9 +193,7 @@
       </ion-thumbnail>
       <ion-label>
         <h2>{{ summary.product.name }}</h2>
-        @if (summary.product.category) {
-        <p>{{ summary.product.category }}</p>
-        } @if (summary.totalQuantity === 0) {
+        @if (summary.totalQuantity === 0) {
         <p>
           <ion-text color="medium">
             {{ 'stockOverview.refill' | translate }}
@@ -146,6 +219,7 @@
   </ion-list>
   }
 
+  @if (!selecting()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button
       [disabled]="locations().length === 0"
@@ -169,4 +243,23 @@
       </ion-fab-button>
     </ion-fab-list>
   </ion-fab>
+  }
 </ion-content>
+
+@if (selecting()) {
+  <ion-footer>
+    <ion-toolbar>
+      <div class="select-bar ion-padding-horizontal">
+        <span>{{ 'stockOverview.selectedCount' | translate: {count: selectedCount()} }}</span>
+        <app-category-picker
+          label="stockOverview.moveTo"
+          [categories]="categories()"
+          (choice)="pendingChoice.set($event)"
+        />
+        <ion-button expand="block" [disabled]="!canApply()" (click)="applyCategory()">
+          {{ 'stockOverview.apply' | translate }}
+        </ion-button>
+      </div>
+    </ion-toolbar>
+  </ion-footer>
+}

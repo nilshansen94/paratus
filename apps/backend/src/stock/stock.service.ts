@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import {DataSource, In} from 'typeorm';
 import {
   CreateStockBatchRequest,
   getExpiryStatus,
@@ -10,6 +10,7 @@ import {
 } from '@paratus/shared';
 import { MemberContext } from '../auth/auth-context';
 import { today } from '../common/db-errors';
+import {ProductCategoryAssignmentEntity} from '../product-categories/product-category.entities';
 import { ProductEntity } from '../products/product.entity';
 import { findVisibleProduct, toProduct } from '../products/products.service';
 import { StorageLocationEntity } from '../storage-locations/storage-location.entity';
@@ -38,21 +39,28 @@ export class StockService {
       order: { expiryDate: 'ASC', id: 'ASC' },
     });
     if (batches.length === 0) return [];
-    const [products, locations] = await Promise.all([
+    const productIds = [...new Set(batches.map((batch) => batch.productId))];
+    const [products, locations, assignments] = await Promise.all([
       manager.findBy(
         ProductEntity,
-        [...new Set(batches.map((batch) => batch.productId))].map((id) => ({
-          id,
-        })),
+        productIds.map((id) => ({id})),
       ),
       manager.findBy(StorageLocationEntity, { householdId: user.householdId }),
+      manager.findBy(ProductCategoryAssignmentEntity, {
+        householdId: user.householdId,
+        productId: In(productIds),
+      }),
     ]);
     const productById = new Map(products.map((p) => [p.id, toProduct(p)]));
     const locationById = new Map(locations.map((l) => [l.id, l]));
+    const categoryByProduct = new Map(
+      assignments.map((a) => [a.productId, a.categoryId]),
+    );
     const now = today();
     return batches.flatMap((batch) => {
       const product = productById.get(batch.productId);
       const location = locationById.get(batch.locationId);
+      const categoryId = categoryByProduct.get(batch.productId);
       return product && location
         ? [
             {
@@ -60,6 +68,7 @@ export class StockService {
               product,
               location: { id: location.id, name: location.name },
               expiryStatus: getExpiryStatus(batch.expiryDate, now),
+              ...(categoryId ? {categoryId} : {}),
             },
           ]
         : [];

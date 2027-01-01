@@ -1,18 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { IonButton, IonContent, IonIcon, IonInput, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Product, Unit, UNITS, unitSchema } from '@paratus/shared';
+import {Product, ProductCategory, Unit, UNITS, unitSchema} from '@paratus/shared';
+import {CategoryChoice, CategoryPicker} from '../category-picker/category-picker';
 import { selectedOf, textOf } from '../ionic-events';
 import { PageHeader } from '../page-header/page-header';
 import { addIcons } from 'ionicons';
 import { trash } from 'ionicons/icons';
 
-/** Manual products are always household-private, so the form has no scope. */
-export type ProductFormValue = Omit<Product, 'id' | 'source' | 'scope'>;
+/**
+ * Manual products are always household-private, so the form has no scope. The
+ * category is the household's own (see `category-picker`), not the Open Food
+ * Facts one.
+ */
+export type ProductFormValue = Omit<
+  Product,
+  'id' | 'source' | 'scope' | 'category'
+> & {categoryChoice: CategoryChoice};
 
 @Component({
   selector: 'app-product-form',
   imports: [
+    CategoryPicker,
     IonButton,
     IonContent,
     IonIcon,
@@ -37,6 +46,9 @@ export class ProductForm {
   readonly product = input<Product | null>(null);
   /** Scanned barcode used to prefill a new product. */
   readonly barcode = input<string | null>(null);
+  readonly categories = input<ProductCategory[]>([]);
+  /** Current category of an existing product. */
+  readonly categoryId = input<string | null>(null);
   readonly isAdmin = input(false);
   readonly loading = input(false);
 
@@ -52,22 +64,23 @@ export class ProductForm {
   protected readonly unit = linkedSignal<Unit | null>(
     () => this.product()?.unit ?? null,
   );
-  protected readonly category = linkedSignal(
-    () => this.product()?.category ?? '',
-  );
+  protected readonly categoryChoice = linkedSignal<CategoryChoice>(() => ({
+    categoryId: this.categoryId(),
+    newName: null,
+  }));
 
   protected readonly confirmingDelete = signal(false);
   protected readonly isCorrection = computed(() => this.product() !== null);
-  /** Only admins may correct existing product data. */
+  /** Only admins may correct existing product data; every member may set the category. */
   protected readonly readOnly = computed(
     () => this.isCorrection() && !this.isAdmin(),
   );
   protected readonly canSave = computed(
     () =>
-      !this.readOnly() &&
       !this.loading() &&
       this.name().trim().length > 0 &&
-      this.unit() !== null,
+      this.unit() !== null &&
+      this.categoryChoice().newName !== '',
   );
 
   protected confirmDelete(): void {
@@ -85,12 +98,11 @@ export class ProductForm {
     if (!this.canSave() || unit === null) {
       return;
     }
-    const category = this.category().trim();
     const barcode = this.product()?.barcode ?? this.barcode() ?? undefined;
     this.save.emit({
       name: this.name().trim(),
       unit,
-      ...(category ? { category } : {}),
+      categoryChoice: this.categoryChoice(),
       ...(barcode ? { barcode } : {}),
     });
   }
