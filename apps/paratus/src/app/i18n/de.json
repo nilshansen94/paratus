@@ -156,7 +156,8 @@
     "moveTarget": "Vorrat verschieben nach",
     "confirmDelete": "Lagerort löschen",
     "newName": "Neuer Lagerort",
-    "add": "Lagerort hinzufügen"
+    "add": "Lagerort hinzufügen",
+    "fab": "Neuer Lagerort"
   },
   "reminders": {
     "title": "Ablauf-Erinnerungen",
@@ -166,6 +167,7 @@
     "limitReached": "Du kannst bis zu {{max}} Erinnerungen einstellen.",
     "newLabel": "Tage vor Ablauf",
     "add": "Erinnerung hinzufügen",
+    "fab": "Neue Erinnerung",
     "onExpiryDay": "Am Ablauftag",
     "permissionDenied": "Benachrichtigungen sind blockiert. Aktiviere sie für Paratus in den Geräteeinstellungen, um Erinnerungen zu erhalten.",
     "channelName": "Ablauf-Erinnerungen",

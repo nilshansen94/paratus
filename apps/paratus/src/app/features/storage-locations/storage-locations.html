@@ -29,6 +29,7 @@
     </ion-list>
     }
 
+    @if (adding()) {
     <ion-input
       [label]="'storageLocations.newName' | translate"
       labelPlacement="stacked"
@@ -39,7 +40,21 @@
     <ion-button expand="block" [disabled]="!canAdd()" (click)="add()">
       {{ 'storageLocations.add' | translate }}
     </ion-button>
+      <ion-button expand="block" fill="clear" (click)="cancelAdd()">
+        {{ 'common.cancel' | translate }}
+      </ion-button>
+    }
   </section>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button
+      [disabled]="loading() || adding()"
+      [attr.aria-label]="'storageLocations.fab' | translate"
+      (click)="adding.set(true)"
+    >
+      <ion-icon name="add"/>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>
 
 <ion-popover class="dialog" [isOpen]="deleting() !== null" keepContentsMounted>
