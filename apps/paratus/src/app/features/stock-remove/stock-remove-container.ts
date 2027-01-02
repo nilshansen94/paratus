@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { notifyOnError } from '../../core/notification-service';
-import { StockRemove } from './stock-remove';
+import { StockRemove, StockRemoveValue } from './stock-remove';
 import { StockRemoveService } from './stock-remove-service';
 
 @Component({
@@ -18,9 +18,9 @@ import { StockRemoveService } from './stock-remove-service';
     [batches]="service.batches()"
     [zeroBatchId]="service.zeroBatchId()"
     [loading]="service.loading()"
-    (remove)="service.remove($event)"
+    (remove)="remove($event)"
     (deleteBatch)="deleteBatch($event)"
-    (keepBatch)="service.keepBatch()"
+    (keepBatch)="keepBatch()"
     (cancelled)="close()"
   />`,
   styles: ``,
@@ -39,9 +39,20 @@ export class StockRemoveContainer {
     effect(() => void this.service.load(this.productId()));
   }
 
+  protected async remove(value: StockRemoveValue): Promise<void> {
+    if (await this.service.remove(value)) {
+      this.close();
+    }
+  }
+
+  protected keepBatch(): void {
+    this.service.keepBatch();
+    this.close();
+  }
+
   protected async deleteBatch(batchId: string): Promise<void> {
     if (await this.service.deleteBatch(batchId)) {
-      void this.router.navigate(['/stock']);
+      this.close();
     }
   }
 

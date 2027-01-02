@@ -5,6 +5,7 @@ import { databaseOptions } from '../database/database';
 import { HouseholdsModule } from '../households/households.module';
 import { InvitesModule } from '../invites/invites.module';
 import { MembersModule } from '../members/members.module';
+import {ProductCategoriesModule} from '../product-categories/product-categories.module';
 import { ProductsModule } from '../products/products.module';
 import { RemindersModule } from '../reminders/reminders.module';
 import { StockModule } from '../stock/stock.module';
@@ -28,6 +29,7 @@ function databaseUrl(): string {
     InvitesModule,
     StorageLocationsModule,
     ProductsModule,
+    ProductCategoriesModule,
     StockModule,
     RemindersModule,
   ],

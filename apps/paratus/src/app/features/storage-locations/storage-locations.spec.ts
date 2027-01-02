@@ -1,21 +1,9 @@
-import { TestBed } from '@angular/core/testing';
-import {
-  BATCHES,
-  CELLAR,
-  FREEZER,
-  LOCATIONS,
-  PANTRY,
-} from '../../../testing/fixtures';
-import {
-  buttonByText,
-  host,
-  isDisabled,
-  settle,
-  typeInto,
-} from '../../../testing/dom';
-import { provideViewTesting } from '../../../testing/providers';
-import { StorageLocations } from './storage-locations';
-import { StorageLocationsContainer } from './storage-locations-container';
+import {TestBed} from '@angular/core/testing';
+import {BATCHES, CELLAR, FREEZER, LOCATIONS, PANTRY,} from '../../../testing/fixtures';
+import {buttonByText, host, isDisabled, settle, typeInto,} from '../../../testing/dom';
+import {provideViewTesting} from '../../../testing/providers';
+import {StorageLocations} from './storage-locations';
+import {StorageLocationsContainer} from './storage-locations-container';
 
 describe('StorageLocations', () => {
   // Presented popovers are moved out of the fixture into the document.
@@ -45,12 +33,40 @@ describe('StorageLocations', () => {
     await settle(fixture);
   }
 
+  async function openForm(fixture: ReturnType<typeof setup>): Promise<void> {
+    host(fixture).querySelector<HTMLElement>('ion-fab-button')?.click();
+    await settle(fixture);
+  }
+
+  it('shows the form only after pressing the plus button', async () => {
+    const fixture = setup();
+    await settle(fixture);
+    expect(host(fixture).querySelector('ion-input')).toBeNull();
+
+    await openForm(fixture);
+    expect(host(fixture).querySelector('ion-input')).not.toBeNull();
+
+    buttonByText(host(fixture), 'Cancel').click();
+    await settle(fixture);
+    expect(host(fixture).querySelector('ion-input')).toBeNull();
+  });
+
+  it('disables the plus button while loading', async () => {
+    const fixture = setup();
+    fixture.componentRef.setInput('loading', true);
+    await settle(fixture);
+
+    expect(
+      isDisabled(host(fixture).querySelector<HTMLElement>('ion-fab-button')!),
+    ).toBe(true);
+  });
+
   it('adds a trimmed location name', async () => {
     const fixture = setup();
     const added = vi.fn();
     fixture.componentInstance.addLocation.subscribe(added);
     await settle(fixture);
-
+    await openForm(fixture);
     await typeInto(fixture, 'ion-input', ' Garage ');
     buttonByText(host(fixture), 'Add location').click();
 

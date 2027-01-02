@@ -4,6 +4,7 @@ import {
   buttonByText,
   choose,
   host,
+  isDisabled,
   settle,
   typeInto,
 } from '../../../testing/dom';
@@ -27,15 +28,16 @@ describe('StockRemove', () => {
     return { fixture, removed };
   }
 
-  it('never removes without an explicit batch selection', async () => {
+  it('keeps the remove button disabled until a batch is selected', async () => {
     const { fixture, removed } = setup();
     await settle(fixture);
+    expect(isDisabled(buttonByText(host(fixture), 'Remove'))).toBe(true);
 
     buttonByText(host(fixture), 'Remove').click();
-    await settle(fixture);
-
     expect(removed).not.toHaveBeenCalled();
-    expect(host(fixture).textContent).toContain('Please choose an entry.');
+
+    await choose(fixture, 'ion-radio-group', riceBatches[0].id);
+    expect(isDisabled(buttonByText(host(fixture), 'Remove'))).toBe(false);
   });
 
   it('emits the chosen batch and amount', async () => {

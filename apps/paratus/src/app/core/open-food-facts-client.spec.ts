@@ -3,19 +3,18 @@ import {
   mapOffProduct,
   OffUnavailableError,
   OpenFoodFactsClient,
-  unitOfQuantity,
 } from './open-food-facts-client';
 
 const BARCODE = '4001234567890';
 
 describe('Open Food Facts mapping', () => {
-  it('derives the unit from the quantity text', () => {
-    expect(unitOfQuantity('500 g')).toBe('g');
-    expect(unitOfQuantity('1,5 L')).toBe('l');
-    expect(unitOfQuantity('1kg')).toBe('kg');
-    expect(unitOfQuantity('330 ml')).toBe('ml');
-    expect(unitOfQuantity('6 x 33 cl')).toBe('pack');
-    expect(unitOfQuantity(undefined)).toBe('pack');
+  it('derives unit and amount from the quantity text', () => {
+    const map = (quantity?: string) =>
+      mapOffProduct(BARCODE, { product_name: 'x', quantity });
+    expect(map('1,5 L')).toMatchObject({ unit: 'l', amount: 1.5 });
+    expect(map('6 x 33 cl')).toMatchObject({ unit: 'ml', amount: 1980 });
+    expect(map('6 slices')?.amount).toBeUndefined();
+    expect(map()).toMatchObject({ unit: 'pack' });
   });
 
   it('maps the fields and ignores incomplete products', () => {
@@ -33,6 +32,7 @@ describe('Open Food Facts mapping', () => {
       barcode: BARCODE,
       name: 'Nutella',
       unit: 'g',
+      amount: 450,
       brand: 'Ferrero',
       quantityText: '450 g',
       category: 'Spreads',

@@ -1,4 +1,5 @@
 export * from './household';
+export * from './product-category-requests';
 export * from './product-requests';
 export * from './session';
 export * from './stock-requests';

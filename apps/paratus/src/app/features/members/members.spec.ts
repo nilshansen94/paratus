@@ -28,6 +28,25 @@ describe('Members', () => {
     expect(removed).toHaveBeenCalledWith(MEMBERS[1].id);
   });
 
+  it('lets admins change the role of others but not their own', async () => {
+    const fixture = TestBed.createComponent(Members);
+    const changed = vi.fn();
+    fixture.componentInstance.changeRole.subscribe(changed);
+    fixture.componentRef.setInput('members', MEMBERS);
+    fixture.componentRef.setInput('currentUserId', MEMBERS[0].id);
+    await settle(fixture);
+
+    const labels = Array.from(
+      host(fixture).querySelectorAll<HTMLElement>('ion-button'),
+    ).map((button) => button.getAttribute('aria-label'));
+    expect(labels).toContain('Make admin');
+    expect(labels).not.toContain('Remove admin rights');
+    host(fixture)
+      .querySelector<HTMLElement>('ion-button[aria-label="Make admin"]')!
+      .click();
+    expect(changed).toHaveBeenCalledWith({ id: MEMBERS[1].id, role: 'admin' });
+  });
+
   it('hides admin actions for regular members', async () => {
     const fixture = TestBed.createComponent(Members);
     fixture.componentRef.setInput('members', MEMBERS);

@@ -1,0 +1,112 @@
+<app-page-header
+  title="productCategories.title"
+  backButton
+  (back)="back.emit()"
+/>
+<ion-content>
+  <section class="product-categories ion-padding">
+    @if (loading() && categories().length === 0) {
+      <ion-spinner name="dots" [attr.aria-label]="'common.loading' | translate"/>
+    } @else if (categories().length === 0) {
+      <p>{{ 'productCategories.empty' | translate }}</p>
+    } @else {
+      <ion-list>
+        @for (category of categories(); track category.id) {
+          <ion-item>
+            <ion-label>{{ category.name }}</ion-label>
+            <ion-button
+              slot="end"
+              fill="clear"
+              [attr.aria-label]="'productCategories.rename' | translate"
+              (click)="startRename(category)"
+            >
+              <ion-icon slot="icon-only" name="create"/>
+            </ion-button>
+            <ion-button
+              slot="end"
+              fill="clear"
+              color="danger"
+              [attr.aria-label]="'productCategories.delete' | translate"
+              (click)="deletingId.set(category.id)"
+            >
+              <ion-icon slot="icon-only" name="trash"/>
+            </ion-button>
+          </ion-item>
+        }
+      </ion-list>
+    }
+
+    @if (adding()) {
+      <ion-input
+        [label]="'productCategories.newName' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        [value]="newName()"
+        (ionInput)="newName.set(textOf($event))"
+      />
+      <ion-button expand="block" [disabled]="!canAdd()" (click)="add()">
+        {{ 'productCategories.add' | translate }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" (click)="cancelAdd()">
+        {{ 'common.cancel' | translate }}
+      </ion-button>
+    }
+  </section>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button
+      [disabled]="loading() || adding()"
+      [attr.aria-label]="'productCategories.fab' | translate"
+      (click)="adding.set(true)"
+    >
+      <ion-icon name="add"/>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
+
+<ion-popover class="dialog" [isOpen]="renamingId() !== null" keepContentsMounted>
+  <ng-template>
+    <div
+      class="dialog-content ion-padding"
+      role="group"
+      [attr.aria-label]="'productCategories.rename' | translate"
+    >
+      <ion-input
+        [label]="'productCategories.name' | translate"
+        labelPlacement="stacked"
+        fill="outline"
+        [value]="renameName()"
+        (ionInput)="renameName.set(textOf($event))"
+      />
+      <ion-button [disabled]="!canRename()" (click)="confirmRename()">
+        {{ 'common.save' | translate }}
+      </ion-button>
+      <ion-button fill="clear" (click)="cancelRename()">
+        {{ 'common.cancel' | translate }}
+      </ion-button>
+    </div>
+  </ng-template>
+</ion-popover>
+
+<ion-popover class="dialog" [isOpen]="deleting() !== null" keepContentsMounted>
+  <ng-template>
+    @if (deleting(); as category) {
+      <div
+        class="dialog-content ion-padding"
+        role="group"
+        [attr.aria-label]="'productCategories.deleteHeading' | translate: { name: category.name }"
+      >
+        <h2>
+          {{ 'productCategories.deleteHeading' | translate: {name: category.name} }}
+        </h2>
+        <p>{{ 'productCategories.deleteHint' | translate }}</p>
+        <ion-button color="danger" (click)="confirmDelete()">
+          {{ 'productCategories.confirmDelete' | translate }}
+        </ion-button>
+        <ion-button fill="clear" (click)="deletingId.set(null)">
+          {{ 'common.cancel' | translate }}
+        </ion-button>
+      </div>
+    }
+  </ng-template>
+</ion-popover>

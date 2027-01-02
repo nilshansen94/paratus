@@ -1,20 +1,27 @@
 import { z } from 'zod';
-import { barcodeSchema, OFF_MAX_LENGTH, productSchema } from '../../domain/product';
+import { amountSchema, barcodeSchema, OFF_MAX_LENGTH, productSchema } from '../../domain/product';
 
 /** `POST /api/v1/products`; manual creation. Manual products are always household-private. */
-export const createProductRequestSchema = productSchema.pick({
-  barcode: true,
-  name: true,
-  unit: true,
-  category: true,
-});
+export const createProductRequestSchema = productSchema
+  .pick({
+    barcode: true,
+    name: true,
+    unit: true,
+    amount: true,
+    category: true,
+  })
+  .refine((value) => value.unit === 'pack' || value.amount !== undefined, {
+    path: ['amount'],
+    message: 'Amount is required unless the unit is pack',
+  });
 export type CreateProductRequest = z.input<typeof createProductRequestSchema>;
 
-/** `PATCH /api/v1/products/:id` (admin only); `null` clears barcode or category. */
+/** `PATCH /api/v1/products/:id` (admin only); `null` clears barcode, amount or category. */
 export const updateProductRequestSchema = z
   .object({
     name: productSchema.shape.name,
     unit: productSchema.shape.unit,
+    amount: amountSchema.nullable(),
     barcode: z.string().min(1).nullable(),
     category: z.string().trim().min(1).nullable(),
   })
@@ -42,6 +49,7 @@ export const registerOffProductRequestSchema = z.object({
   barcode: barcodeSchema,
   name: productSchema.shape.name.max(OFF_MAX_LENGTH.name),
   unit: productSchema.shape.unit,
+  amount: productSchema.shape.amount,
   category: productSchema.shape.category
     .unwrap()
     .max(OFF_MAX_LENGTH.short)

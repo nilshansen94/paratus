@@ -41,13 +41,25 @@
       }
     </ion-select>
 
-    <ion-input
-      [label]="'productForm.category' | translate"
-      labelPlacement="stacked"
-      fill="outline"
-      [readonly]="readOnly()"
-      [value]="category()"
-      (ionInput)="category.set(textOf($event))"
+    @if (needsAmount()) {
+      <ion-input
+        [label]="'productForm.amount' | translate: { unit: 'units.' + unit() | translate }"
+        labelPlacement="stacked"
+        fill="outline"
+        type="text"
+        inputmode="decimal"
+        required
+        [readonly]="readOnly()"
+        [value]="amount()"
+        (ionInput)="amount.set(textOf($event))"
+      />
+    }
+
+    <app-category-picker
+      label="productForm.category"
+      [categories]="categories()"
+      [categoryId]="categoryId()"
+      (choice)="categoryChoice.set($event)"
     />
 
     <ion-button expand="block" [disabled]="!canSave()" (click)="submit()">

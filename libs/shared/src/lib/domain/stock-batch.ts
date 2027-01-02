@@ -19,5 +19,7 @@ export const stockBatchDetailSchema = stockBatchSchema.extend({
   product: productSchema,
   location: storageLocationSchema,
   expiryStatus: expiryStatusSchema,
+  /** The household's category of the product; absent if it has none. */
+  categoryId: z.uuid().optional(),
 });
 export type StockBatchDetail = z.infer<typeof stockBatchDetailSchema>;

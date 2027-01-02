@@ -36,8 +36,8 @@
 - Product catalogue data comes from Open Food Facts when a barcode is scanned: the backend checks its database first (404 if unknown), then the client asks Open Food Facts (max. 15 requests/minute, enforced client-side regardless of HTTP 429) and sends the result to the backend, which trusts and stores it as a global product.
 - If no product is found, allow manual product creation without an image.
 - Every product has an internal UUID. A barcode is optional (products without barcode are allowed).
-- Manually created products are always household-private, never global. Only household admins may correct product data (including cached Open Food Facts and global products).
-- Product requires name and unit; category is optional. Quantity is a whole number (integer). Units are a fixed list: `g`, `kg`, `ml`, `l`, `pack` (UI: Packung).
+- Manually created products are always household-private, never global. Only household admins may correct product data. Correcting a global (Open Food Facts) product creates a household-private copy with source `override`; global records are never edited by households.
+- Product requires name and unit. Categories are user-created, flat, household-scoped and separate from the Open Food Facts category; admins and members may manage and assign them. The stock list shows category folders first, then uncategorized products; a folder opens the same list filtered to it. Folder totals: kg/l (1 l = 1 kg), or the pack count for pack-only categories. Quantity is a whole number (integer). Units are a fixed list: `g`, `kg`, `ml`, `l`, `pack` (UI: Packung).
 - A stock entry always has a storage location, an expiry date (MHD), and a quantity.
 - Stock entries with the same product, location, and expiry date are merged into one entry.
 - Remember the last selected storage location per device and use it as the next-entry default.

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
 import { Router } from '@angular/router';
+import {LanguageService} from '../language/language-service';
 import { notifyOnError } from '../../core/notification-service';
 import { ScanMode } from '../scan/scan';
 import { StockOverview } from './stock-overview';
@@ -11,9 +12,15 @@ import { StockOverviewService } from './stock-overview-service';
   template: `<app-stock-overview
     [batches]="service.batches()"
     [locations]="service.locations()"
+    [categories]="service.categories()"
+    [categoryId]="categoryId() ?? null"
+    [language]="language.language()"
     [selectedLocationId]="service.selectedLocationId()"
     [loading]="service.loading()"
     (locationSelected)="service.selectLocation($event)"
+    (folderSelected)="openFolder($event)"
+    (assignCategory)="service.assignCategory($event.productIds, $event.choice)"
+    (back)="back()"
     (productSelected)="openProduct($event)"
     (scanRequested)="openScan($event)"
     (createLocation)="openLocations()"
@@ -22,7 +29,10 @@ import { StockOverviewService } from './stock-overview-service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StockOverviewContainer {
+  /** Route param of the category sub page; absent on the top level. */
+  readonly categoryId = input<string>();
   protected readonly service = inject(StockOverviewService);
+  protected readonly language = inject(LanguageService);
   private readonly router = inject(Router);
   private visited = false;
 
@@ -41,6 +51,14 @@ export class StockOverviewContainer {
 
   protected openProduct(productId: string): void {
     void this.router.navigate(['/stock', productId]);
+  }
+
+  protected openFolder(categoryId: string): void {
+    void this.router.navigate(['/stock/category', categoryId]);
+  }
+
+  protected back(): void {
+    void this.router.navigate(['/stock']);
   }
 
   protected openLocations(): void {

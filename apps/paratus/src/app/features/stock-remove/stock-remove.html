@@ -24,18 +24,13 @@
         <ion-item>
           <ion-radio [value]="batch.id" [disabled]="batch.quantity === 0">
             {{ batch.expiryDate }} · {{ batch.location.name }} · {{
-            batch.quantity }} {{ 'units.' + batch.product.unit | translate }}
+              batch.quantity
+            }}
           </ion-radio>
         </ion-item>
         }
       </ion-list>
     </ion-radio-group>
-    @if (submitted() && !selectedBatch()) {
-    <ion-note color="danger" role="alert"
-      >{{ 'stockRemove.selectRequired' | translate }}</ion-note
-    >
-    }
-
     <app-quantity-input
       [label]="'stockRemove.amount' | translate"
       [max]="selectedBatch()?.quantity ?? null"
@@ -48,7 +43,8 @@
     >
     }
 
-    <ion-button expand="block" [disabled]="loading()" (click)="submit()">
+      <ion-button expand="block" [disabled]="loading() || !selectedBatch()"
+                  (click)="submit()">
       @if (loading()) {
       <ion-spinner name="dots" slot="start" />
       } {{ 'stockRemove.remove' | translate }}

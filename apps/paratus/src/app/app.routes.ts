@@ -43,6 +43,13 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'stock/category/:categoryId',
+        loadComponent: () =>
+          import('./features/stock-overview/stock-overview-container').then(
+            (m) => m.StockOverviewContainer,
+          ),
+      },
+      {
         path: 'stock/:productId',
         loadComponent: () =>
           import('./features/product-detail/product-detail-container').then(
@@ -100,6 +107,11 @@ export const appRoutes: Route[] = [
       settingsPage('language', () =>
         import('./features/language/language-container').then(
           (m) => m.LanguageContainer,
+        ),
+      ),
+      settingsPage('categories', () =>
+        import('./features/product-categories/product-categories-container').then(
+          (m) => m.ProductCategoriesContainer,
         ),
       ),
       settingsPage('storage-locations', () =>

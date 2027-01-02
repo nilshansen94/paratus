@@ -4,7 +4,11 @@ import { unitSchema } from './unit';
 export const productScopeSchema = z.enum(['global', 'household']);
 export type ProductScope = z.infer<typeof productScopeSchema>;
 
-export const productSourceSchema = z.enum(['open-food-facts', 'manual']);
+export const productSourceSchema = z.enum([
+  'open-food-facts',
+  'manual',
+  'override',
+]);
 export type ProductSource = z.infer<typeof productSourceSchema>;
 
 export const NUTRI_SCORES = ['a', 'b', 'c', 'd', 'e'] as const;
@@ -25,11 +29,15 @@ export const OFF_MAX_LENGTH = {
 
 export const imageUrlSchema = z.url({ protocol: /^https$/ });
 
+export const amountSchema = z.number().positive().max(1_000_000);
+
 export const productSchema = z.object({
   id: z.uuid(),
   barcode: z.string().min(1).optional(),
   name: z.string().trim().min(1),
   unit: unitSchema,
+  /** Content of one package in `unit`; not used for `pack`. */
+  amount: amountSchema.optional(),
   category: z.string().trim().min(1).optional(),
   // Optional details cached from Open Food Facts.
   brand: z.string().trim().min(1).optional(),

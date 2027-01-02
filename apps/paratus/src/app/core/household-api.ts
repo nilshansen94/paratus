@@ -76,4 +76,9 @@ export class HouseholdApi {
   async leave(): Promise<void> {
     await firstValueFrom(this.http.post(`${API}/members/leave`, {}));
   }
+
+  /** Deletes the current user; created data stays in the household. */
+  async deleteAccount(): Promise<void> {
+    await firstValueFrom(this.http.delete(`${API}/members/me`));
+  }
 }

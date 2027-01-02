@@ -20,6 +20,26 @@
         <ion-button
           slot="end"
           fill="clear"
+          [attr.aria-label]="
+            (member.role === 'admin' ? 'members.removeAdmin' : 'members.makeAdmin')
+              | translate
+          "
+          (click)="
+            changeRole.emit({
+              id: member.id,
+              role: member.role === 'admin' ? 'member' : 'admin'
+            })
+          "
+        >
+          <ion-icon
+            slot="icon-only"
+            [name]="member.role === 'admin' ? 'shield-checkmark' : 'shield-outline'"
+            [color]="member.role === 'admin' ? 'primary' : undefined"
+          />
+        </ion-button>
+          <ion-button
+            slot="end"
+            fill="clear"
           color="danger"
           [attr.aria-label]="'members.remove' | translate"
           (click)="removeMember.emit(member.id)"

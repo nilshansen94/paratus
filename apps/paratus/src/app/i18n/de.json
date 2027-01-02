@@ -58,6 +58,8 @@
     "title": "Mitglieder",
     "empty": "Keine Mitglieder gefunden.",
     "remove": "Entfernen",
+    "makeAdmin": "Zum Admin ernennen",
+    "removeAdmin": "Admin-Rechte entziehen",
     "inviteValidUntil": "Gültig bis {{date}}",
     "copyInvite": "Link kopieren",
     "leaveHeading": "Haushalt verlassen",
@@ -67,6 +69,14 @@
     "leave": "Haushalt verlassen"
   },
   "stockOverview": {
+    "select": "Auswählen",
+    "selectCancel": "Auswahl beenden",
+    "selectedCount": "{{count}} ausgewählt",
+    "moveTo": "In Kategorie verschieben",
+    "apply": "Übernehmen",
+    "productsOne": "1 Produkt",
+    "productsMany": "{{count}} Produkte",
+    "packs": "{{count}} Packung(en)",
     "location": "Lagerort",
     "search": "Produkte suchen",
     "sortLabel": "Sortieren nach",
@@ -113,11 +123,12 @@
   },
   "productForm": {
     "titleNew": "Neues Produkt",
-    "titleCorrect": "Produkt korrigieren",
+    "titleCorrect": "Produkt bearbeiten",
     "barcode": "Barcode: {{barcode}}",
     "adminOnly": "Nur Haushalts-Admins können Produktdaten korrigieren.",
     "name": "Name",
     "unit": "Einheit",
+    "amount": "Menge pro Packung ({{unit}})",
     "category": "Kategorie (optional)",
     "delete": "Produkt löschen",
     "deleteConfirm": "Dieses Produkt für alle löschen, die es sehen können? Produkte mit Bestand können nicht gelöscht werden.",
@@ -142,7 +153,6 @@
     "keepEntry": "Bei 0 behalten",
     "empty": "Dieses Produkt ist nicht vorrätig.",
     "choose": "Wähle den Eintrag, von dem entnommen wird",
-    "selectRequired": "Bitte wähle einen Eintrag.",
     "amount": "Zu entnehmende Menge",
     "amountInvalid": "Gib eine ganze Zahl zwischen 1 und der vorhandenen Menge ein.",
     "remove": "Entnehmen"
@@ -156,7 +166,8 @@
     "moveTarget": "Vorrat verschieben nach",
     "confirmDelete": "Lagerort löschen",
     "newName": "Neuer Lagerort",
-    "add": "Lagerort hinzufügen"
+    "add": "Lagerort hinzufügen",
+    "fab": "Neuer Lagerort"
   },
   "reminders": {
     "title": "Ablauf-Erinnerungen",
@@ -166,6 +177,7 @@
     "limitReached": "Du kannst bis zu {{max}} Erinnerungen einstellen.",
     "newLabel": "Tage vor Ablauf",
     "add": "Erinnerung hinzufügen",
+    "fab": "Neue Erinnerung",
     "onExpiryDay": "Am Ablauftag",
     "permissionDenied": "Benachrichtigungen sind blockiert. Aktiviere sie für Paratus in den Geräteeinstellungen, um Erinnerungen zu erhalten.",
     "channelName": "Ablauf-Erinnerungen",
@@ -195,7 +207,8 @@
       "profile": "Profil",
       "reminders": "Ablauf-Erinnerungen",
       "storage-locations": "Lagerorte",
-      "language": "Sprache"
+      "language": "Sprache",
+      "categories": "Kategorien"
     }
   },
   "language": {
@@ -222,5 +235,24 @@
     "deleteEntry": "Eintrag löschen",
     "keepEntry": "Bei 0 behalten",
     "edit": "Produkt bearbeiten"
+  },
+  "categoryPicker": {
+    "label": "Kategorie",
+    "none": "Keine Kategorie",
+    "new": "Neue Kategorie…",
+    "newName": "Name der neuen Kategorie"
+  },
+  "productCategories": {
+    "title": "Kategorien",
+    "empty": "Noch keine Kategorien. Lege eine an, um ähnliche Produkte zusammenzufassen.",
+    "newName": "Neue Kategorie",
+    "name": "Name",
+    "add": "Kategorie hinzufügen",
+    "fab": "Neue Kategorie",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "deleteHeading": "{{name}} löschen",
+    "deleteHint": "Die Produkte und ihr Vorrat bleiben erhalten; sie gehören nur keiner Kategorie mehr an.",
+    "confirmDelete": "Kategorie löschen"
   }
 }

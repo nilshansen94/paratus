@@ -27,6 +27,7 @@
           slot="end"
           fill="clear"
           color="danger"
+          [disabled]="adding()"
           [attr.aria-label]="'common.remove' | translate"
           (click)="remove(day)"
         >
@@ -40,7 +41,7 @@
       >{{ 'reminders.limitReached' | translate: { max: maxLeadTimes }
       }}</ion-note
     >
-    } @else {
+  } @else if (adding()) {
     <app-quantity-input
       [label]="'reminders.newLabel' | translate"
       [min]="0"
@@ -50,6 +51,19 @@
     <ion-button [disabled]="!canAdd() || loading()" (click)="add()">
       {{ 'reminders.add' | translate }}
     </ion-button>
+    <ion-button fill="clear" (click)="cancelAdd()">
+      {{ 'common.cancel' | translate }}
+    </ion-button>
     }
   </section>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button
+      [disabled]="limitReached() || loading() || adding()"
+      [attr.aria-label]="'reminders.fab' | translate"
+      (click)="adding.set(true)"
+    >
+      <ion-icon name="add"/>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

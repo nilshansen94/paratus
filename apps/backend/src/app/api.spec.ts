@@ -32,7 +32,7 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
     (
       await user.api
         .post('/products')
-        .send({ name: 'Rice', unit: 'kg', ...body })
+        .send({ name: 'Rice', unit: 'kg', amount: 1, ...body })
         .expect(201)
     ).body;
 
@@ -161,7 +161,7 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
       await admin.api
         .patch(`/members/${admin.id}`)
         .send({ role: 'member' })
-        .expect(409);
+        .expect(400);
     });
 
     it('applies the last-admin rule when leaving', async () => {
@@ -179,6 +179,29 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
       // Last member leaving deletes the household together with its data.
       await member.api.post('/members/leave').expect(204);
       expect((await member.api.get('/me')).body.householdId).toBeNull();
+    });
+  });
+
+  describe('account deletion', () => {
+    it('applies the last-admin rule and removes the user', async () => {
+      const admin = await signUpWithHousehold(app, 'Rita');
+      const member = await joinAs(admin, 'Sven');
+      await admin.api
+        .patch(`/members/${admin.id}`)
+        .send({ role: 'member' })
+        .expect(400);
+      await admin.api.delete('/members/me').expect(409);
+      await member.api.delete('/members/me').expect(204);
+      await member.api.get('/me').expect(401);
+      expect((await admin.api.get('/members')).body).toHaveLength(1);
+
+      await admin.api.delete('/members/me').expect(204);
+      await admin.api.get('/me').expect(401);
+    });
+
+    it('deletes a user without household', async () => {
+      const user = await signUp(app, 'Tina');
+      await user.api.delete('/members/me').expect(204);
     });
   });
 
@@ -440,6 +463,273 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
       const unused = await createProduct(member);
       await admin.api.delete(`/products/${unused.id}`).expect(204);
       await admin.api.get(`/products/${unused.id}`).expect(404);
+    });
+
+    it('copies a global product on admin edit and moves only that household to the copy', async () => {
+      const admin = await signUpWithHousehold(app, 'Olga');
+      const member = await joinAs(admin, 'Otto');
+      const other = await signUpWithHousehold(app, 'Paul');
+      const barcode = '4000417025005';
+      const global = (
+        await admin.api
+          .post('/products/off')
+          .send({ barcode, name: 'Oats', unit: 'g', amount: 500 })
+          .expect(201)
+      ).body;
+      expect(global.scope).toBe('global');
+      const stockOf = async (user: TestUser, productId: string) => {
+        const [location] = (await user.api.get('/storage-locations')).body;
+        return user.api
+          .post('/stock-batches')
+          .send({
+            productId,
+            locationId: location.id,
+            expiryDate: EXPIRY,
+            quantity: 1,
+          })
+          .expect(201);
+      };
+      const batch = await stockOf(admin, global.id);
+      const otherBatch = await stockOf(other, global.id);
+      const category = (
+        await admin.api
+          .post('/product-categories')
+          .send({ name: 'Cereal' })
+          .expect(201)
+      ).body;
+      await admin.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [global.id], categoryId: category.id })
+        .expect(204);
+
+      await member.api
+        .patch(`/products/${global.id}`)
+        .send({ amount: 750 })
+        .expect(403);
+      const copy = (
+        await admin.api
+          .patch(`/products/${global.id}`)
+          .send({ amount: 750 })
+          .expect(200)
+      ).body;
+      expect(copy).toMatchObject({
+        scope: 'household',
+        source: 'override',
+        name: 'Oats',
+        amount: 750,
+        barcode,
+      });
+      expect(copy.id).not.toBe(global.id);
+
+      expect(
+        (await other.api.get(`/products/${global.id}`).expect(200)).body.amount,
+      ).toBe(500);
+      await other.api.get(`/products/${copy.id}`).expect(404);
+      const lookup = async (user: TestUser) =>
+        (await user.api.get('/products/lookup').query({ barcode }).expect(200))
+          .body;
+      expect((await lookup(admin)).id).toBe(copy.id);
+      expect((await lookup(other)).id).toBe(global.id);
+      const listed = async (user: TestUser) =>
+        (await user.api.get('/products').query({ barcode }).expect(200)).body;
+      expect((await listed(admin)).map((p: { id: string }) => p.id)).toEqual([
+        copy.id,
+      ]);
+      expect((await listed(other)).map((p: { id: string }) => p.id)).toEqual([
+        global.id,
+      ]);
+
+      const adminBatches = (await admin.api.get('/stock-batches').expect(200))
+        .body;
+      expect(
+        adminBatches.find((b: { id: string }) => b.id === batch.body.id),
+      ).toMatchObject({
+        productId: copy.id,
+        categoryId: category.id,
+      });
+      const otherBatches = (await other.api.get('/stock-batches').expect(200))
+        .body;
+      expect(
+        otherBatches.find((b: { id: string }) => b.id === otherBatch.body.id),
+      ).toMatchObject({
+        productId: global.id,
+      });
+
+      const again = await admin.api
+        .patch(`/products/${copy.id}`)
+        .send({ amount: 800 })
+        .expect(200);
+      expect(again.body).toMatchObject({ id: copy.id, amount: 800 });
+    });
+  });
+
+  describe('product categories', () => {
+    const stockOf = async (user: TestUser, product: { id: string }) => {
+      const [location] = (await user.api.get('/storage-locations')).body;
+      await user.api
+        .post('/stock-batches')
+        .send({
+          productId: product.id,
+          locationId: location.id,
+          expiryDate: EXPIRY,
+          quantity: 1,
+        })
+        .expect(201);
+    };
+
+    it('lets members manage categories and rejects duplicate or invalid names', async () => {
+      const admin = await signUpWithHousehold(app, 'Cat Admin');
+      const member = await joinAs(admin, 'Cat Member');
+      const created = await member.api
+        .post('/product-categories')
+        .send({ name: ' Pasta ' })
+        .expect(201);
+      expect(created.body.name).toBe('Pasta');
+      await admin.api
+        .post('/product-categories')
+        .send({ name: 'pasta' })
+        .expect(409);
+      await admin.api
+        .post('/product-categories')
+        .send({ name: ' ' })
+        .expect(400);
+      const renamed = await admin.api
+        .patch(`/product-categories/${created.body.id}`)
+        .send({ name: 'Noodles' })
+        .expect(200);
+      expect(renamed.body.name).toBe('Noodles');
+      expect((await member.api.get('/product-categories')).body).toEqual([
+        renamed.body,
+      ]);
+    });
+
+    it('assigns several products at once and reports the category with the stock', async () => {
+      const user = await signUpWithHousehold(app, 'Cat Bulk');
+      const category = (
+        await user.api
+          .post('/product-categories')
+          .send({ name: 'Baking' })
+          .expect(201)
+      ).body;
+      const flour = await createProduct(user, { name: 'Flour' });
+      const sugar = await createProduct(user, { name: 'Sugar' });
+      await stockOf(user, flour);
+      await stockOf(user, sugar);
+
+      await user.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [flour.id, sugar.id], categoryId: category.id })
+        .expect(204);
+      const categoryIds = (await user.api.get('/stock-batches')).body.map(
+        (batch: { categoryId?: string }) => batch.categoryId,
+      );
+      expect(categoryIds).toEqual([category.id, category.id]);
+
+      await user.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [flour.id], categoryId: null })
+        .expect(204);
+      const batches = (await user.api.get('/stock-batches')).body;
+      expect(
+        batches.find(
+          (b: { product: { id: string } }) => b.product.id === flour.id,
+        ).categoryId,
+      ).toBeUndefined();
+      expect(
+        batches.find(
+          (b: { product: { id: string } }) => b.product.id === sugar.id,
+        ).categoryId,
+      ).toBe(category.id);
+    });
+
+    it('keeps the stock when a category is deleted', async () => {
+      const user = await signUpWithHousehold(app, 'Cat Delete');
+      const category = (
+        await user.api
+          .post('/product-categories')
+          .send({ name: 'Tins' })
+          .expect(201)
+      ).body;
+      const product = await createProduct(user);
+      await stockOf(user, product);
+      await user.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [product.id], categoryId: category.id })
+        .expect(204);
+      await user.api.delete(`/product-categories/${category.id}`).expect(204);
+      await user.api.delete(`/product-categories/${category.id}`).expect(404);
+      const batches = (await user.api.get('/stock-batches')).body;
+      expect(batches).toHaveLength(1);
+      expect(batches[0].categoryId).toBeUndefined();
+    });
+
+    it('isolates households and keeps a global product per household', async () => {
+      const a = await signUpWithHousehold(app, 'Cat A');
+      const b = await signUpWithHousehold(app, 'Cat B');
+      const categoryA = (
+        await a.api
+          .post('/product-categories')
+          .send({ name: 'Drinks' })
+          .expect(201)
+      ).body;
+      const categoryB = (
+        await b.api
+          .post('/product-categories')
+          .send({ name: 'Drinks' })
+          .expect(201)
+      ).body;
+      expect((await b.api.get('/product-categories')).body).toEqual([
+        categoryB,
+      ]);
+
+      const privateOfB = await createProduct(b, { name: 'Secret' });
+      await a.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [privateOfB.id], categoryId: categoryA.id })
+        .expect(404);
+      await a.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [privateOfB.id], categoryId: categoryB.id })
+        .expect(404);
+      await a.api
+        .patch(`/product-categories/${categoryB.id}`)
+        .send({ name: 'Hijacked' })
+        .expect(404);
+      await a.api.delete(`/product-categories/${categoryB.id}`).expect(404);
+
+      const global = (
+        await a.api
+          .post('/products/off')
+          .send({ barcode: '4012345678901', name: 'Cola', unit: 'l' })
+          .expect(201)
+      ).body;
+      await a.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [global.id], categoryId: categoryA.id })
+        .expect(204);
+      await stockOf(a, global);
+      await stockOf(b, global);
+      expect((await a.api.get('/stock-batches')).body[0].categoryId).toBe(
+        categoryA.id,
+      );
+      expect(
+        (await b.api.get('/stock-batches')).body.find(
+          (batch: { product: { id: string } }) =>
+            batch.product.id === global.id,
+        ).categoryId,
+      ).toBeUndefined();
+    });
+
+    it('validates assignment requests', async () => {
+      const user = await signUpWithHousehold(app, 'Cat Valid');
+      await user.api
+        .put('/product-categories/assignments')
+        .send({ productIds: [], categoryId: null })
+        .expect(400);
+      await user.api
+        .put('/product-categories/assignments')
+        .send({ productIds: ['nope'], categoryId: null })
+        .expect(400);
     });
   });
 

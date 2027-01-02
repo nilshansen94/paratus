@@ -21,8 +21,8 @@ import {
 } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
-import { copy, trash } from 'ionicons/icons';
-import { ExpiryDate, Member } from '@paratus/shared';
+import { copy, shieldCheckmark, shieldOutline, trash } from 'ionicons/icons';
+import { ExpiryDate, Member, Role } from '@paratus/shared';
 import { PageHeader } from '../page-header/page-header';
 
 @Component({
@@ -60,11 +60,12 @@ export class Members {
   /** The container creates a new invite link if none is valid and copies it. */
   readonly copyInviteLink = output<void>();
   readonly removeMember = output<string>();
+  readonly changeRole = output<{ id: string; role: Role }>();
   readonly leaveHousehold = output<void>();
   readonly back = output<void>();
 
   constructor() {
-    addIcons({ copy, trash });
+    addIcons({ copy, shieldCheckmark, shieldOutline, trash });
   }
 
   protected readonly confirmingLeave = signal(false);
