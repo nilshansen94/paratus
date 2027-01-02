@@ -161,7 +161,7 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
       await admin.api
         .patch(`/members/${admin.id}`)
         .send({ role: 'member' })
-        .expect(409);
+        .expect(400);
     });
 
     it('applies the last-admin rule when leaving', async () => {
@@ -179,6 +179,29 @@ describe.skipIf(!TEST_DATABASE_URL)('API v1', () => {
       // Last member leaving deletes the household together with its data.
       await member.api.post('/members/leave').expect(204);
       expect((await member.api.get('/me')).body.householdId).toBeNull();
+    });
+  });
+
+  describe('account deletion', () => {
+    it('applies the last-admin rule and removes the user', async () => {
+      const admin = await signUpWithHousehold(app, 'Rita');
+      const member = await joinAs(admin, 'Sven');
+      await admin.api
+        .patch(`/members/${admin.id}`)
+        .send({ role: 'member' })
+        .expect(400);
+      await admin.api.delete('/members/me').expect(409);
+      await member.api.delete('/members/me').expect(204);
+      await member.api.get('/me').expect(401);
+      expect((await admin.api.get('/members')).body).toHaveLength(1);
+
+      await admin.api.delete('/members/me').expect(204);
+      await admin.api.get('/me').expect(401);
+    });
+
+    it('deletes a user without household', async () => {
+      const user = await signUp(app, 'Tina');
+      await user.api.delete('/members/me').expect(204);
     });
   });
 

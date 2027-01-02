@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthSession } from '../../core/auth-session';
+import { notifyOnError } from '../../core/notification-service';
 import { Profile } from './profile';
 import { ProfileService } from './profile-service';
 
@@ -10,8 +11,12 @@ import { ProfileService } from './profile-service';
   template: `<app-profile
     [displayName]="service.displayName()"
     [role]="service.role()"
+    [deletionBlocked]="service.deletionBlocked()"
+    [householdWillBeDeleted]="service.householdWillBeDeleted()"
+    [loading]="service.loading()"
     (back)="back()"
     (signOut)="signOut()"
+    (deleteProfile)="deleteProfile()"
   />`,
   styles: ``,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,8 +26,17 @@ export class ProfileContainer {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthSession);
 
+  constructor() {
+    notifyOnError(this.service.error);
+    void this.service.load();
+  }
+
   protected back(): void {
     void this.router.navigate(['/settings']);
+  }
+
+  protected async deleteProfile(): Promise<void> {
+    if (await this.service.deleteProfile()) await this.signOut();
   }
 
   protected async signOut(): Promise<void> {

@@ -58,6 +58,8 @@
     "title": "Members",
     "empty": "No members found.",
     "remove": "Remove",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin rights",
     "inviteValidUntil": "Valid until {{date}}",
     "copyInvite": "Copy link",
     "leaveHeading": "Leave household",

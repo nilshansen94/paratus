@@ -16,6 +16,7 @@ import { MembersService } from './members-service';
     [loading]="service.loading()"
     (copyInviteLink)="service.copyInviteLink()"
     (removeMember)="service.remove($event)"
+    (changeRole)="service.changeRole($event.id, $event.role)"
     (leaveHousehold)="leave()"
     (back)="back()"
   />`,

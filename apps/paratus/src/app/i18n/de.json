@@ -58,6 +58,8 @@
     "title": "Mitglieder",
     "empty": "Keine Mitglieder gefunden.",
     "remove": "Entfernen",
+    "makeAdmin": "Zum Admin ernennen",
+    "removeAdmin": "Admin-Rechte entziehen",
     "inviteValidUntil": "Gültig bis {{date}}",
     "copyInvite": "Link kopieren",
     "leaveHeading": "Haushalt verlassen",

@@ -1,5 +1,5 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { ExpiryDate, Member } from '@paratus/shared';
+import { ExpiryDate, Member, Role } from '@paratus/shared';
 import { errorKeyOf } from '../../core/api';
 import { HouseholdApi } from '../../core/household-api';
 import { inviteLinkOf } from '../../core/invite-link';
@@ -57,6 +57,13 @@ export class MembersService {
   remove(userId: string): Promise<unknown> {
     return this.run(async () => {
       await this.api.removeMember(userId);
+      this.membersState.set(await this.api.listMembers());
+    });
+  }
+
+  changeRole(userId: string, role: Role): Promise<unknown> {
+    return this.run(async () => {
+      await this.api.changeRole(userId, role);
       this.membersState.set(await this.api.listMembers());
     });
   }

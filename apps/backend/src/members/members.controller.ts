@@ -15,7 +15,7 @@ import {
   updateMemberRoleRequestSchema,
 } from '@paratus/shared';
 import { Access } from '../auth/access';
-import { CurrentUser, MemberContext } from '../auth/auth-context';
+import { AuthContext, CurrentUser, MemberContext } from '../auth/auth-context';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { MembersService } from './members.service';
 
@@ -32,6 +32,13 @@ export class MembersController {
   @HttpCode(204)
   leave(@CurrentUser() user: MemberContext): Promise<void> {
     return this.members.leave(user);
+  }
+
+  @Access('user')
+  @Delete('me')
+  @HttpCode(204)
+  deleteAccount(@CurrentUser() user: AuthContext): Promise<void> {
+    return this.members.deleteAccount(user);
   }
 
   @Access('admin')
